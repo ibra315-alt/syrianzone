@@ -150,7 +150,7 @@ export default function WildIndex({ species, stats, sources }: WildHubProps) {
                                     <BookOpenCheck className="h-5 w-5 text-primary" aria-hidden="true" />
                                     كيف نتحقق من المعلومات
                                 </h2>
-                                <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted-foreground">
+                                <ul className="mt-3 sz-list-node space-y-1.5 text-sm leading-relaxed text-muted-foreground">
                                     <li>
                                         لكل نوع مصدران على الأقل، ولكل معلومة رقم يشير إلى مصدرها في قائمة المراجع أسفل صفحته.
                                     </li>

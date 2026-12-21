@@ -12,7 +12,7 @@ export function EditorialNote({ missionsSourceUrl }: { missionsSourceUrl: string
             <h2 id="abroad-editorial" className="font-display text-lg font-extrabold text-foreground">
                 كيف نختار المصادر
             </h2>
-            <ul className="grid list-disc gap-1.5 ps-5">
+            <ul className="grid sz-list-node gap-1.5">
                 <li>
                     ندرج الجهات الحكومية، ومنظمات الأمم المتحدة، والمنظمات المسجّلة، والمؤسسات الإعلامية. ولا ندرج
                     المكاتب التجارية أو الوسطاء أو المجموعات غير الرسمية.

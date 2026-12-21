@@ -252,7 +252,7 @@ function DetailPanel({ selection }: { selection: MapSelection }) {
                     <div>
                         <dt className="font-semibold text-foreground">ما تقوله التقارير</dt>
                         <dd className="mt-1">
-                            <ul className="list-disc space-y-1.5 ps-5 leading-relaxed text-muted-foreground">
+                            <ul className="sz-list-node space-y-1.5 leading-relaxed text-muted-foreground">
                                 {data.facts.map((fact, idx) => (
                                     <li key={idx}>
                                         <BdiText text={fact} />

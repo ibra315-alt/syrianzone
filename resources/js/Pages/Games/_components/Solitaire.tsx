@@ -613,7 +613,7 @@ function Stat({ label, value, tone }: { label: string; value: React.ReactNode; t
 export function SolitaireRules() {
   return (
     <>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>الهدف: رتّب الأوراق على الأساسات الأربعة من الآس حتى الملك، كل لون على حدة.</li>
         <li>
           يُوزَّع السبعة أعمدة بأوراق متتالية 1 إلى 7، وآخر ورقة في كل عمود مكشوفة والباقي مقلوب.

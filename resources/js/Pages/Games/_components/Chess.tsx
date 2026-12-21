@@ -34,7 +34,7 @@ export function ChessRules() {
         <span className="font-bold">كش مات:</span> لا نقلة تنقذ الملك، فيخسر صاحبه.
       </p>
       <p className="font-bold">نقلات خاصة</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>
           <span className="font-bold">التبييت:</span> ينتقل الملك خانتين نحو قلعة لم تتحرك، وتقفز القلعة إلى جانبه،
           بشرط ألا يكون الملك قد تحرك أو في كش، وألا يمر بخانة مهدَّدة.
@@ -49,14 +49,14 @@ export function ChessRules() {
         </li>
       </ul>
       <p className="font-bold">التعادل</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>الجمود: لا نقلة قانونية لمن عليه الدور وملكه غير مهدَّد.</li>
         <li>تكرار الوضع نفسه ثلاث مرات، أو خمسون نقلة لكل طرف دون أكل أو تحريك بيدق.</li>
         <li>نقص القطع: لم يبقَ ما يكفي لكش مات (ملك ضد ملك، أو ملك وحصان أو فيل ضد ملك).</li>
         <li>أونلاين: بعرض تعادل يقبله الخصم.</li>
       </ul>
       <p className="font-bold">طرق اللعب</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>
           <span className="font-bold">مع صديق:</span> على الجهاز نفسه بالتناوب، واقلب الرقعة متى شئت.
         </li>
@@ -71,7 +71,7 @@ export function ChessRules() {
         </li>
       </ul>
       <p className="font-bold">طريقة التحريك</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>المس القطعة ثم الخانة، أو اسحبها إلى الخانة. تظهر الخانات المسموحة بعد اختيار القطعة.</li>
         <li>اسحب بزر الفأرة الأيمن لرسم سهم، أو انقر به لتلوين خانة. كرّر الحركة لإزالة العلامة، أو انقر بالزر الأيسر لمسح الكل. لا يرى خصمك هذه العلامات.</li>
         <li>بلوحة المفاتيح: الأسهم للتنقل بين الخانات، وEnter أو المسافة للاختيار والتحريك.</li>

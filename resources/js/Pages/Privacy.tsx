@@ -57,7 +57,7 @@ export default function Privacy() {
                             <p>
                                 لا يتطلب تصفح المنصة أو البحث في الخرائط والأدلة والاستطلاعات تسجيل الدخول. ولتسهيل مساهمتك في «استوديو ترانزيت» واقتراحات الأدلة و«عداد الوعود» وحفظ الأماكن في «مشوار» ومزامنة إعداداتك، نتيح تسجيل الدخول الاختياري عبر حساب Google (Google OAuth).
                             </p>
-                            <ul className="list-disc list-inside space-y-2 ms-4">
+                            <ul className="sz-list-node space-y-2 ms-4">
                                 <li><strong>البيانات التي نجمعها:</strong> الاسم الكامل، والبريد الإلكتروني، ومعرّف Google الفريد (Google ID)، ورابط الصورة الشخصية (Avatar URL).</li>
                                 <li><strong>الغرض:</strong> التحقق من الهوية، وحفظ تفضيلاتك ومساهماتك، وإدارة مسودات النقل والأماكن واقتراحات الأدلة.</li>
                                 <li>
@@ -127,7 +127,7 @@ export default function Privacy() {
                             الواجهات البرمجية ورموز الوصول (API وMCP)
                         </h2>
                         <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
-                            <ul className="list-disc list-inside space-y-2 ms-4">
+                            <ul className="sz-list-node space-y-2 ms-4">
                                 <li>
                                     <strong>الواجهات العامة للقراءة فقط (<span dir="ltr">/api/v1/*</span> و<span dir="ltr">/mcp/public</span>):</strong> متاحة للجميع دون تسجيل دخول أو جمع بيانات شخصية، وتخضع لحدود معدل الطلبات (Rate Limiting) لحماية الخدمة من الإغراق.
                                 </li>
@@ -180,7 +180,7 @@ export default function Privacy() {
                             <p>
                                 نستعين بعدد من الخدمات الخارجية الموثوقة لتقديم تجربة متكاملة:
                             </p>
-                            <ul className="list-disc list-inside space-y-2 ms-4">
+                            <ul className="sz-list-node space-y-2 ms-4">
                                 <li><strong>Google OAuth:</strong> لإدارة تسجيل الدخول الآمن.</li>
                                 <li><strong>Laravel Reverb (WebSockets):</strong> لبثّ حالة لعبة «من هو؟» والتحديثات اللحظية عبر خادم مستضاف ذاتياً.</li>
                                 <li><strong>خرائط MapLibre GL JS وOpenStreetMap:</strong> لتوفير خرائط تفاعلية متجهة في «ترانزيت» و«مشوار».</li>

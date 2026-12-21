@@ -435,7 +435,7 @@ export default function Tarneeb() {
 export function TarneebRules() {
   return (
     <>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>أربعة لاعبين في فريقين، والشريك يجلس مقابلًا لك.</li>
         <li>تُوزَّع الأوراق كلها، 13 ورقة لكل لاعب.</li>
         <li>

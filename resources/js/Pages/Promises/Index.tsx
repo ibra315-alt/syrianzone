@@ -238,7 +238,7 @@ export default function PromisesIndex({ promises, stats, filters, dueSoonDays, s
                     <AccordionItem value="method">
                         <AccordionTrigger>كيف يعمل العداد؟</AccordionTrigger>
                         <AccordionContent>
-                            <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed text-muted-foreground">
+                            <ul className="sz-list-node space-y-2 text-sm leading-relaxed text-muted-foreground">
                                 <li>نُدرج الوعود العلنية فقط: منشورات المسؤولين ومقابلاتهم ومؤتمراتهم الصحفية وخطاباتهم وبياناتهم الرسمية، ولكل وعد مصدر واحد على الأقل مع نسخة مؤرشفة متى أمكن.</li>
                                 <li>حين يذكر المسؤول موعداً غير دقيق (مثل «قبل الصيف») نحوّله إلى تاريخ محدد ونعرض عبارته الأصلية وطريقة التحويل إلى جانبه. وإن لم يذكر موعداً نعدّ الأيام منذ إطلاق الوعد.</li>
                                 <li>حين ينقضي الموعد دون حكم يظهر الوعد «متأخراً». لا يتحول أي وعد إلى «لم يتحقق» تلقائياً، بل يحكم المحررون بمصدر موثّق، ويُسجَّل كل تغيير في الحالة علناً.</li>

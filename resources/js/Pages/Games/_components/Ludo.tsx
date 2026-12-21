@@ -9,7 +9,7 @@ export default function Ludo() {
 
 export function LudoRules() {
   return (
-    <ul className="list-disc space-y-1 ps-5">
+    <ul className="sz-list-node space-y-1">
       <li>من لاعبين إلى أربعة، لكل لاعب لون وأربع قطع تبدأ في بيته في زاوية اللوح.</li>
       <li>تخرج القطعة من البيت إلى خانة البداية الملوّنة بلونها برمية 6 فقط.</li>
       <li>تدور القطع مع عقارب الساعة دورة كاملة حول اللوح، ثم تدخل عمود البيت الملوّن بلونها حتى المثلث في الوسط.</li>

@@ -424,12 +424,12 @@ export function TrixRules() {
   return (
     <>
       <p>تركس لعبة أربعة لاعبين بلا حكم، تُلعب عشرين مصفًا: أربع ممالك، لكل لاعب مملكة يختار فيها الطلبات الخمسة.</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         {CONTRACTS.map((contract) => (
           <li key={contract}>{CONTRACT_INFO[contract].name}</li>
         ))}
       </ul>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>البنات: كل بنت −25. الديناري: كل دينارية −10. اللطوش: كل لطش −15. شيخ الكبة: من يأخذه −75.</li>
         <li>التركس: ابدأ من الشاب، ومن أنهى أوراقه أولًا +200 ثم +150 ثم +100 ثم +50.</li>
         <li>يجب اتباع اللون، ولا يوجد حكم؛ وفي شيخ الكبة لا تبدأ بالكبة إلا إن كانت كل أوراقك كبة.</li>

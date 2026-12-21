@@ -27,6 +27,33 @@
     contain-intrinsic-size: auto 76px;
 }
 
+/* Reading-list bullet: the brand Node square (xs size) in place of the disc,
+   for lists whose items mix text, links and bold runs and so cannot take a
+   <Node /> element. Centred on each item's first line; the indent hangs. */
+@utility sz-list-node {
+    list-style: none;
+    & > li {
+        position: relative;
+        padding-inline-start: 1.25rem;
+    }
+    & > li::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0.375rem;
+        top: calc((1lh - 0.375rem) / 2);
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 2px;
+        background: var(--color-sz-node);
+    }
+    @media (forced-colors: active) {
+        & > li::before {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+    }
+}
+
 /* IBM Plex Sans Arabic — the UI webfont, served from this origin instead of
    fonts.googleapis.com (which cost two extra preconnects plus a render-blocking
    stylesheet). Files come from the @ibm/plex-sans-arabic npm package, OFL-1.1

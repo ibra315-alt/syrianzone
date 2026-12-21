@@ -551,7 +551,7 @@ function Stat({
 
 export function Game2048Rules() {
   return (
-    <ul className="list-disc space-y-1 ps-5">
+    <ul className="sz-list-node space-y-1">
       <li>حرّك المربعات بالأسهم أو بمفاتيح WASD، أو اسحب على اللوحة بإصبعك أو بالفأرة.</li>
       <li>المربّعان المتشابهان يندمجان عند تحريكهما نحو بعضهما، وتُجمع قيمتهما في مربّع واحد.</li>
       <li>الهدف بلوغ المربّع 2048، ويمكنك متابعة اللعب بعده إن أردت.</li>

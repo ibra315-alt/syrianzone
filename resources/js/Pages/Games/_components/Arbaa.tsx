@@ -71,7 +71,7 @@ export function ArbaaRules() {
         أربعة متتالية فالنتيجة تعادل.
       </p>
       <p className="font-bold">طرق اللعب</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>
           <span className="font-bold">مع صديق:</span> على الجهاز نفسه بالتناوب، أو عن بُعد: اضغط «مشاركة» وأرسل
           الرابط لصديقك، فيفتحه ويلعب حركته ثم يرسل لك الرابط الجديد.
@@ -86,7 +86,7 @@ export function ArbaaRules() {
         </li>
       </ul>
       <p className="font-bold">لوحة المفاتيح</p>
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className="sz-list-node space-y-1">
         <li>الأسهم لاختيار العمود، وEnter أو المسافة لإسقاط القرص.</li>
         <li>الأرقام من 1 إلى 7 تُسقط القرص في العمود المرقّم مباشرة.</li>
       </ul>

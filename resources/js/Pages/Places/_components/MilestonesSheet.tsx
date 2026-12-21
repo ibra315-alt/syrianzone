@@ -39,7 +39,7 @@ export function MilestonesSheet(props: { open: boolean; onOpenChange: (open: boo
         <div className="mt-4 space-y-4">
           <section>
             <h4 className="mb-2 text-sm font-semibold text-foreground">كيف تُحسب النقاط؟</h4>
-            <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+            <ul className="sz-list-node space-y-1 text-sm text-muted-foreground">
               {POINT_RULES.map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}
