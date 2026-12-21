@@ -182,7 +182,7 @@ export function ConverterCard({
                         <div
                             role="status"
                             aria-live="polite"
-                            className="rounded-xl bg-muted/35 p-4 sm:p-5"
+                            className="rounded-xl border border-border bg-muted/35 p-4 sm:p-5"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="min-w-0 space-y-1">

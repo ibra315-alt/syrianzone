@@ -63,7 +63,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                     </p>
                 ) : (
                     <>
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/35 px-3.5 py-2.5 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/35 px-3.5 py-2.5 text-sm">
                             <span>
                                 المبلغ المطلوب بالعملة الجديدة:{' '}
                                 <strong className="text-foreground tabular-nums">
@@ -88,7 +88,7 @@ export function PaymentBreakdown({ newAmount }: PaymentBreakdownProps) {
                                     return (
                                         <li
                                             key={row.denomination}
-                                            className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/35 p-3"
+                                            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-muted/35 p-3"
                                         >
                                             {info ? (
                                                 <img

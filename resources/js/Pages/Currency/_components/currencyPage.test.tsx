@@ -80,3 +80,19 @@ describe('banknote gallery', () => {
         expect(rows).toHaveLength(cards);
     });
 });
+
+describe('inner panels', () => {
+    const panels = (html: string) => html.match(/class="[^"]*rounded-xl[^"]*bg-muted\/35[^"]*"/g) ?? [];
+
+    it('outline the result box', () => {
+        const found = panels(converter('old-to-new'));
+        expect(found).toHaveLength(1);
+        expect(found[0]).toContain('border border-border');
+    });
+
+    it('outline the amount bar and every note tile', () => {
+        const found = panels(renderToStaticMarkup(<PaymentBreakdown newAmount={250} />));
+        expect(found).toHaveLength(3);
+        for (const panel of found) expect(panel).toContain('border border-border');
+    });
+});
