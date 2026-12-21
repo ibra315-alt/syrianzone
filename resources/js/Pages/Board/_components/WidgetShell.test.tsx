@@ -28,14 +28,17 @@ describe('WidgetShell', () => {
     expect(classes).not.toContain('[&>div]:!block');
   });
 
-  it('marks the header with a light accent in the theme colour, without making it taller', () => {
+  it('colours the tile, its header and its icon chip from the tile\'s category, without making the header taller', () => {
     const html = renderToStaticMarkup(<WidgetShell title="الساعة" icon={Timer} />);
+    const tile = html.match(/^<div [^>]*class="([^"]*)"/);
     const header = html.match(/<div class="([^"]*)"><span class="([^"]*)"><svg[^>]*aria-hidden="true"/);
-    if (!header) throw new Error('The header icon is not wrapped in its accent chip.');
+    if (!tile || !header) throw new Error('The tile or its header icon chip is missing.');
     const [, headerClasses, chipClasses] = header;
 
-    expect(headerClasses.split(' ')).toContain('bg-primary/5');
-    expect(chipClasses.split(' ')).toEqual(expect.arrayContaining(['bg-primary/15', 'text-primary']));
+    expect(tile[1].split(' ')).toContain('sz-tile');
+    expect(tile[1].split(' ')).not.toContain('border-border');
+    expect(headerClasses.split(' ')).toContain('sz-tile-head');
+    expect(chipClasses.split(' ')).toContain('sz-tile-chip');
     // the chip is taller than the title's line: the negative margin keeps the
     // header, and so every tile's body, the height it was
     expect(chipClasses.split(' ')).toContain('-my-1');

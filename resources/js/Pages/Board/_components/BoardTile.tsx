@@ -100,7 +100,7 @@ export function BoardTile(props: {
   ) : null;
 
   return (
-    <div ref={sortable.setNodeRef} style={style} className="relative h-full w-full">
+    <div ref={sortable.setNodeRef} style={style} data-tile-category={def?.category} className="relative h-full w-full">
       <TileChromeProvider actions={actions}>
         <TileBody {...props} def={def} authed={!!user} />
       </TileChromeProvider>
