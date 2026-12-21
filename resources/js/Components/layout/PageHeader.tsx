@@ -95,7 +95,7 @@ export function PageHeader({
                 )}
             >
                 {breadcrumbs && breadcrumbs.length > 0 && (
-                    <PageBreadcrumbs items={breadcrumbs} className="mb-2.5" />
+                    <PageBreadcrumbs items={breadcrumbs} className="mb-2.5 print:hidden" />
                 )}
 
                 <div
@@ -134,7 +134,7 @@ export function PageHeader({
                     </div>
 
                     {actions && (
-                        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 print:hidden">
                             {actions}
                         </div>
                     )}

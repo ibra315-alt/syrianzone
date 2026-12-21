@@ -36,7 +36,7 @@ export default function Show({ city, meta, rows, image, todayInfo }: RamadanCity
 
   return (
     <MainLayout>
-      <MuslimShell title={`إمساكية رمضان 1448 هـ / 2027 م في ${city.nameAr}`} icon={MuslimIcon} width="default">
+      <MuslimShell title={`إمساكية رمضان 1448 هـ / 2027 م في ${city.nameAr}`} icon={MuslimIcon} width="default" headerClassName="print:hidden">
         <div className="space-y-6">
           {/* Print-only title */}
           <div className="hidden border-b border-border pb-3 print:block">

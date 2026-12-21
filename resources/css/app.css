@@ -1590,11 +1590,11 @@ html[data-font="ibm-plex"] body {
 
 /* Print stylesheet: hide navigation chrome, consent/toast/player overlays, and
    non-print action controls so printable timetables (e.g. Ramadan imsakiya)
-   render cleanly on paper or PDF. */
+   render cleanly on paper or PDF. The site's top bars and footer opt out with
+   `print:hidden`; bare `header`/`footer` are not listed, because page titles,
+   card headings and source notes use those elements too and must print. */
 @media print {
-    header,
     nav.print\:hidden,
-    footer,
     [data-sonner-toaster],
     .print\:hidden {
         display: none !important;

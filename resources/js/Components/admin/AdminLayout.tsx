@@ -92,7 +92,7 @@ export function AdminLayout({
 
                 {fullBleed ? (
                     <>
-                        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 lg:px-5">
+                        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-2.5 lg:px-5 print:hidden">
                             <div className="min-w-0">
                                 <h1 className="font-display text-lg font-extrabold leading-tight text-foreground sm:text-xl">
                                     {title}

@@ -80,7 +80,7 @@ const SiteFooter = React.memo(function SiteFooter({
     if (variant === 'slim') {
         return (
             <footer
-                className="border-t border-border/60 bg-background text-foreground"
+                className="border-t border-border/60 bg-background text-foreground print:hidden"
                 dir="rtl"
             >
                 <div className="mx-auto flex w-full max-w-[76rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 text-xs text-muted-foreground md:px-8">
@@ -120,7 +120,7 @@ const SiteFooter = React.memo(function SiteFooter({
 
     return (
         <footer
-            className="border-t border-border bg-background text-foreground"
+            className="border-t border-border bg-background text-foreground print:hidden"
             dir="rtl"
         >
             <div className="mx-auto w-full max-w-[76rem] px-4 py-10 md:px-8 md:py-12">

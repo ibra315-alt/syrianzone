@@ -282,7 +282,7 @@ export default function Home() {
                     match the shared Navbar (h-16 row + border = `--sz-navbar-h`,
                     logo h-8 sm:h-10), so going between the homepage and any
                     other page does not resize the header or move the content. */}
-                <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+                <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 print:hidden">
                     {/* Desktop row */}
                     <div className="mx-auto hidden h-16 max-w-[76rem] items-center justify-between gap-3 px-4 md:px-8 lg:flex">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
