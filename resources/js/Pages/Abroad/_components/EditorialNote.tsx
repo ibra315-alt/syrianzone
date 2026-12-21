@@ -1,3 +1,5 @@
+import { SectionHeading } from '@/Components/brand/SectionHeading';
+
 /**
  * How the directory chooses and checks its sources. Stable statements only:
  * nothing here may become wrong when a rule, fee or deadline changes.
@@ -9,9 +11,9 @@ export function EditorialNote({ missionsSourceUrl }: { missionsSourceUrl: string
             aria-labelledby="abroad-editorial"
             className="grid gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground [contain-intrinsic-size:auto_none_auto_320px] [content-visibility:auto]"
         >
-            <h2 id="abroad-editorial" className="font-display text-lg font-extrabold text-foreground">
+            <SectionHeading id="abroad-editorial" className="[&_h2]:text-lg">
                 كيف نختار المصادر
-            </h2>
+            </SectionHeading>
             <ul className="grid list-disc gap-1.5 ps-5">
                 <li>
                     ندرج الجهات الحكومية، ومنظمات الأمم المتحدة، والمنظمات المسجّلة، والمؤسسات الإعلامية. ولا ندرج

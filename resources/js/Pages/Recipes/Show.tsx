@@ -41,6 +41,7 @@ import RecipeGrid from './_components/RecipeGrid';
 import RecipeRevisionsDialog from './_components/RecipeRevisionsDialog';
 import ReportRecipeDialog from './_components/ReportRecipeDialog';
 import ShareRecipeDialog from './_components/ShareRecipeDialog';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 
 export interface RecipeShowProps {
   recipe: RecipeDetail;
@@ -472,12 +473,9 @@ export default function RecipeShow({
           {hasVariations && (
             <section aria-labelledby="recipe-variations-heading" className="space-y-4 pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2
-                  id="recipe-variations-heading"
-                  className="font-display text-xl font-extrabold text-foreground"
-                >
+                <SectionHeading id="recipe-variations-heading" className="[&_h2]:text-xl">
                   وصفات مشابهة ونسخ أخرى
-                </h2>
+                </SectionHeading>
                 <Button asChild variant="outline" size="sm" className="gap-1.5">
                   <Link href={`/recipes/${recipe.slug}/variations`}>
                     <GitFork className="h-4 w-4" aria-hidden="true" />

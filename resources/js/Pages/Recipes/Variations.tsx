@@ -5,6 +5,7 @@ import { Button } from '@/Components/ui/button';
 import type { RecipeDetail, RecipeSummary } from '@/Domain/recipes/types';
 import MainLayout from '@/Layouts/MainLayout';
 import RecipeGrid from './_components/RecipeGrid';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 
 export interface RecipeVariationsProps {
   recipe: RecipeDetail;
@@ -42,12 +43,9 @@ export default function RecipeVariations({
         <PageBody width="default" className="space-y-10 pt-6">
           <section aria-labelledby="same-name-heading" className="space-y-4">
             <div>
-              <h2
-                id="same-name-heading"
-                className="font-display text-xl font-extrabold text-foreground"
-              >
+              <SectionHeading id="same-name-heading" className="[&_h2]:text-xl">
                 وصفات بنفس الاسم
-              </h2>
+              </SectionHeading>
               <p className="mt-1 text-sm text-muted-foreground">
                 طرق تحضير متعددة للطبق نفسه بحسب كل مدينة أو بيت سوري.
               </p>
@@ -62,12 +60,9 @@ export default function RecipeVariations({
 
           <section aria-labelledby="similar-ingredients-heading" className="space-y-4">
             <div>
-              <h2
-                id="similar-ingredients-heading"
-                className="font-display text-xl font-extrabold text-foreground"
-              >
+              <SectionHeading id="similar-ingredients-heading" className="[&_h2]:text-xl">
                 وصفات بمكونات مشابهة
-              </h2>
+              </SectionHeading>
               <p className="mt-1 text-sm text-muted-foreground">
                 أطباق أخرى تشترك مع هذه الوصفة في أبرز مكوناتها الأساسية.
               </p>

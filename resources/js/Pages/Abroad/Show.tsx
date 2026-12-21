@@ -12,6 +12,7 @@ import { EditorialNote } from './_components/EditorialNote';
 import { ResourceSections } from './_components/ResourceSections';
 import { resourceCountLabel } from './_lib/plural';
 import type { AbroadCountry, AbroadResource } from './_lib/types';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
 
@@ -163,9 +164,9 @@ export default function AbroadShow({
                     )}
 
                     <nav aria-labelledby="abroad-more" className="grid gap-2.5 border-t border-border pt-6">
-                        <h2 id="abroad-more" className="font-display text-lg font-extrabold text-foreground">
+                        <SectionHeading id="abroad-more" className="[&_h2]:text-lg">
                             بلدان أخرى
-                        </h2>
+                        </SectionHeading>
                         <ul className="flex flex-wrap gap-2">
                             {countries
                                 .filter((c) => c.slug !== country.slug)

@@ -10,6 +10,7 @@ import { EditorialNote } from './_components/EditorialNote';
 import { ResourceSections } from './_components/ResourceSections';
 import { resourceCountLabel } from './_lib/plural';
 import type { AbroadCountry, AbroadResource } from './_lib/types';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 
 const DirectorySuggestionDialog = React.lazy(() => import('@/Domain/suggestions/DirectorySuggestionDialog'));
 
@@ -81,9 +82,9 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                 <PageBody className="grid gap-10 pt-6">
                     <section aria-labelledby="abroad-countries" className="grid gap-3.5">
                         <div className="flex flex-wrap items-end justify-between gap-2">
-                            <h2 id="abroad-countries" className="font-display text-xl font-extrabold text-foreground">
+                            <SectionHeading id="abroad-countries" className="[&_h2]:text-xl">
                                 اختر بلد الإقامة
-                            </h2>
+                            </SectionHeading>
                             {verifiedAt && (
                                 <p className="text-xs text-muted-foreground">
                                     آخر تحقق من الروابط:{' '}
@@ -125,9 +126,9 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
 
                     <section aria-labelledby="abroad-global" className="grid gap-5">
                         <div>
-                            <h2 id="abroad-global" className="font-display text-2xl font-extrabold text-foreground">
+                            <SectionHeading id="abroad-global">
                                 لكل السوريين في الخارج
-                            </h2>
+                            </SectionHeading>
                             <p className="mt-1 max-w-[62ch] text-sm text-muted-foreground">
                                 جهات تخدم السوريين في أي بلد: الوزارات والهيئات السورية، ومنظمات الأمم المتحدة، وجهات
                                 البحث عن المفقودين.

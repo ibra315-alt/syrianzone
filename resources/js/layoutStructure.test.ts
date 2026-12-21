@@ -56,6 +56,27 @@ function hasPageHeaderInsidePageBody(source: string): boolean {
   return false;
 }
 
+/**
+ * Plain hand-styled display `<h2>`s that name a `<section>` or `<nav>`: the job
+ * of the brand `SectionHeading`. Left alone: icon-led headings (`flex …`), the
+ * profile pages' own style; focus targets (`ref` / `tabIndex`), which
+ * `SectionHeading` cannot carry; and lighter panel titles (`font-bold`).
+ */
+function handStyledSectionHeadings(source: string): string[] {
+  const labelled = new Set(
+    [...source.matchAll(/<(?:section|nav)\b[^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]),
+  );
+  return [...source.matchAll(/<h2\b[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => !/\b(?:ref|tabIndex)=/.test(tag))
+    .filter((tag) => {
+      const id = tag.match(/\bid="([^"]+)"/)?.[1];
+      const cls = tag.match(/className="([^"]*)"/)?.[1] ?? '';
+      return id !== undefined && labelled.has(id) && /\bfont-display\b/.test(cls) && /\bfont-extrabold\b/.test(cls) && !/\bflex\b/.test(cls);
+    })
+    .map((tag) => tag.match(/\bid="([^"]+)"/)![1]);
+}
+
 const PAGE_TSX_FILES = walkTsx(PAGES_DIR).map((file) => ({
   relative: toRelative(file),
   source: stripComments(readFileSync(file, 'utf8')),
@@ -66,6 +87,14 @@ describe('layout structural guardrails', () => {
     const offenders = PAGE_TSX_FILES.filter(({ source }) =>
       hasPageHeaderInsidePageBody(source),
     ).map(({ relative }) => relative);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('names sections with the brand SectionHeading, not a hand-styled <h2>', () => {
+    const offenders = PAGE_TSX_FILES.flatMap(({ relative, source }) =>
+      handStyledSectionHeadings(source).map((id) => `${relative}#${id}`),
+    );
 
     expect(offenders).toEqual([]);
   });

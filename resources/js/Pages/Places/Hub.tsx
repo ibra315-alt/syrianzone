@@ -23,6 +23,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent } from '@/Components/ui/card';
 import type { PlaceCategory, PlaceHubItem, PlaceHubProps } from '@/Domain/places/types';
+import { SectionHeading } from '@/Components/brand/SectionHeading';
 
 const CATEGORY_ICONS: Record<PlaceCategory, LucideIcon> = {
   historical: Landmark,
@@ -237,9 +238,9 @@ export default function PlaceHub({
         {/* Cross-links */}
         <section aria-labelledby="crosslinks-heading" className="space-y-4 border-t border-border pt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="crosslinks-heading" className="font-display text-lg font-extrabold tracking-tight text-foreground">
+            <SectionHeading id="crosslinks-heading" className="[&_h2]:text-lg">
               روابط ذات صلة
-            </h2>
+            </SectionHeading>
             <Link
               href={governorateUrl}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
