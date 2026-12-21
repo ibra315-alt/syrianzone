@@ -6,6 +6,7 @@ import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { formatCurrencyNumber } from '@/Domain/currency/converter';
 import type { CurrencyImage, NewDenomination, OldDenomination } from '@/Domain/currency/facts';
+import { newLiraEquivalent } from '@/Domain/currency/wording';
 
 interface NoteCardProps {
     title: string;
@@ -47,8 +48,10 @@ function BanknoteCard({
                         className="h-full w-full object-contain"
                     />
                 </div>
-                {backImage && (
-                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                {/* Notes with one face keep an empty row of the same height, so
+                    the titles of all cards in a grid row line up. */}
+                {backImage ? (
+                    <div className="mt-2.5 flex min-h-11 items-center justify-between gap-2 sm:min-h-9">
                         <span className="text-xs font-medium text-muted-foreground">
                             {showBack ? 'الوجه الخلفي' : 'الوجه الأمامي'}
                         </span>
@@ -64,6 +67,8 @@ function BanknoteCard({
                             <span>{showBack ? 'الوجه الأمامي' : 'الوجه الخلفي'}</span>
                         </Button>
                     </div>
+                ) : (
+                    <div className="mt-2.5 min-h-11 sm:min-h-9" aria-hidden="true" />
                 )}
             </div>
 
@@ -184,7 +189,7 @@ export function BanknoteGallery({
                         <BanknoteCard
                             key={`old-${note.value}`}
                             title={`${formatCurrencyNumber(note.value, 0)} ليرة سورية قديمة`}
-                            equivalentLabel={`تعادل ${formatCurrencyNumber(note.new_equivalent)} ليرة جديدة`}
+                            equivalentLabel={`تعادل ${newLiraEquivalent(note.new_equivalent)}`}
                             typeLabel={note.type_ar}
                             colorLabel={note.color_ar}
                             motifsLabel={note.motifs_ar}
