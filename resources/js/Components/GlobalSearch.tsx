@@ -500,7 +500,7 @@ export function SearchResultsContent({
     } = data;
 
     const tileClassName =
-        'group flex h-full select-none flex-col items-center gap-2 rounded-lg px-1 py-2 text-center no-underline outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring transition-colors';
+        'group flex h-full select-none flex-col items-center gap-2 rounded-lg px-1 py-2 text-center no-underline outline-none hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring transition-colors';
 
     /** One site-section tile; the palette wraps it in a cmdk item, the inline mounts in a link. */
     const siteLinkTile = (link: SiteLink, current: boolean) => {
@@ -511,7 +511,7 @@ export function SearchResultsContent({
                     <img
                         src="/flag-replacer/1f1f8-1f1fe.svg"
                         alt=""
-                        className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110"
+                        className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110"
                     />
                 ) : link.image && link.imageDark ? (
                     <>
@@ -520,14 +520,14 @@ export function SearchResultsContent({
                             alt=""
                             loading="lazy"
                             decoding="async"
-                            className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 dark:hidden"
+                            className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110 dark:hidden"
                         />
                         <img
                             src={link.imageDark}
                             alt=""
                             loading="lazy"
                             decoding="async"
-                            className="hidden h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 dark:block"
+                            className="hidden h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110 dark:block"
                         />
                     </>
                 ) : link.image ? (
@@ -536,22 +536,22 @@ export function SearchResultsContent({
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110"
+                        className="h-12 w-12 shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110"
                     />
                 ) : Icon ? (
                     <Icon
                         className={cn(
-                            'h-12 w-12 shrink-0 transition-all group-hover:scale-110',
-                            current ? 'text-primary' : 'text-foreground group-hover:text-primary',
+                            'h-12 w-12 shrink-0 transition-all group-hover:scale-110 group-focus-visible:scale-110',
+                            current ? 'text-primary' : 'text-foreground group-hover:text-primary group-focus-visible:text-primary',
                         )}
                     />
                 ) : (
-                    <Globe className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
+                    <Globe className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-focus-visible:scale-110 group-hover:text-primary group-focus-visible:text-primary" />
                 )}
                 <span
                     className={cn(
                         'line-clamp-2 text-xs font-medium leading-tight transition-colors',
-                        current ? 'text-primary' : 'text-foreground group-hover:text-primary',
+                        current ? 'text-primary' : 'text-foreground group-hover:text-primary group-focus-visible:text-primary',
                     )}
                 >
                     {link.text}

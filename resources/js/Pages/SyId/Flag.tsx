@@ -530,32 +530,32 @@ export default function SyidFlagPage({ syid }: SyidFlagPageProps) {
                     </h2>
                     <Link
                         href="/syid/logo"
-                        className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors"
+                        className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 focus-visible:border-primary/50 transition-colors"
                     >
                         <div className="space-y-1">
-                            <span className="text-sm font-bold text-foreground group-hover:text-primary transition-colors block">
+                            <span className="text-sm font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors block">
                                 شعار الجمهورية العربية السورية الجديد (العقاب الذهبي)
                             </span>
                             <span className="text-xs text-muted-foreground block">
                                 تحميل الشعار بصيغ SVG وPNG بدقة 4K وPDF بالنسخ الذهبية والأحادية مع دلالاته الرسمية.
                             </span>
                         </div>
-                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
+                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary shrink-0" aria-hidden="true" />
                     </Link>
 
                     <Link
                         href="/syid"
-                        className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors"
+                        className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 focus-visible:border-primary/50 transition-colors"
                     >
                         <div className="space-y-1">
-                            <span className="text-sm font-bold text-foreground group-hover:text-primary transition-colors block">
+                            <span className="text-sm font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors block">
                                 دليل الهوية البصرية السورية الشامل
                             </span>
                             <span className="text-xs text-muted-foreground block">
                                 الخطوط وأيقونات المحافظات الأربع عشرة وخريطة سوريا الرقمية.
                             </span>
                         </div>
-                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
+                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary shrink-0" aria-hidden="true" />
                     </Link>
                 </section>
 

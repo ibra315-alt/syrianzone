@@ -144,8 +144,8 @@ function MuslimNotFound({ path, onBack }: { path: string; onBack: () => void }) 
                 <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12">
                     {TOOLS.map((t) => (
                         <Link key={t.slug} href={toolHref(t.slug)} className={TILE_CLASS}>
-                            <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
-                            <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
+                            <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-focus-visible:scale-110 group-hover:text-primary group-focus-visible:text-primary" />
+                            <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                                 {t.title}
                             </span>
                         </Link>
@@ -460,9 +460,9 @@ function GeneralNotFound({ path, onBack }: { path: string; onBack: () => void })
                         return (
                             <Link key={tool.href} href={tool.href} className={TILE_CLASS}>
                                 {Icon && (
-                                    <Icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
+                                    <Icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-focus-visible:scale-110 group-hover:text-primary group-focus-visible:text-primary" />
                                 )}
-                                <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
+                                <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                                     {tool.text}
                                 </span>
                             </Link>

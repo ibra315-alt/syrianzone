@@ -58,7 +58,7 @@ export default function Index({ polls = [] }: PollsPageProps) {
                                 >
                                     <Card className="h-full transition-colors hover:border-primary/40">
                                         <CardContent className="p-5 flex flex-col justify-between gap-3 h-full">
-                                            <h2 className="text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                                            <h2 className="text-base font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors leading-snug">
                                                 {poll.title}
                                             </h2>
                                             <div className="flex items-center">

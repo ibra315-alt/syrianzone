@@ -99,7 +99,7 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                                     href={`/abroad/${country.slug}`}
                                     className="group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
-                                    <article className="flex h-full items-center justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
+                                    <article className="flex h-full items-center justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50 group-focus-visible:border-primary/50">
                                         <div className="min-w-0">
                                             <h3 className="font-display text-lg font-extrabold text-foreground">
                                                 السوريون في {country.name_ar}
@@ -110,7 +110,7 @@ export default function AbroadIndex({ countries, globalResources, verifiedAt, mi
                                             </p>
                                         </div>
                                         <ChevronLeft
-                                            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5"
+                                            className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5"
                                             aria-hidden="true"
                                         />
                                     </article>

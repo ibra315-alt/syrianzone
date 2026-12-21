@@ -374,12 +374,12 @@ export default function PlaceShow({
                             loading={isFirst ? 'eager' : 'lazy'}
                             fetchPriority={isFirst ? 'high' : 'auto'}
                             decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] group-focus-visible:scale-[1.02]"
                           />
                           {showMoreOverlay && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-0 hidden items-center justify-center gap-1.5 bg-background/70 text-lg font-bold text-foreground backdrop-blur-[2px] transition-colors group-hover:bg-background/55 md:flex"
+                              className="absolute inset-0 hidden items-center justify-center gap-1.5 bg-background/70 text-lg font-bold text-foreground backdrop-blur-[2px] transition-colors group-hover:bg-background/55 group-focus-visible:bg-background/55 md:flex"
                             >
                               <span dir="ltr" className="tabular-nums">+{remainingPhotos}</span>
                               <span>{formatRemainingPhotosWord(remainingPhotos)}</span>
@@ -449,7 +449,7 @@ export default function PlaceShow({
                 <CardContent>
                   <Link
                     href={contributorUrl}
-                    className="group flex items-center gap-3 rounded-xl bg-muted/35 p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex items-center gap-3 rounded-xl bg-muted/35 p-3 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <Avatar className="h-10 w-10 shrink-0">
                       <AvatarImage src={place.user.avatar_url ?? undefined} alt={place.user.name} />
@@ -457,7 +457,7 @@ export default function PlaceShow({
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                        <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary group-focus-visible:text-primary">
                           {place.user.name}
                         </span>
                         <LevelBadge level={place.user.level} showLabel />
@@ -466,7 +466,7 @@ export default function PlaceShow({
                         عرض مساهمات المرشد على خريطة مشوار
                       </span>
                     </div>
-                    <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                    <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:text-primary group-focus-visible:text-primary" aria-hidden="true" />
                   </Link>
                 </CardContent>
               </Card>
@@ -646,7 +646,7 @@ export default function PlaceShow({
                     <li key={item.id}>
                       <Link
                         href={item.url}
-                        className="group flex h-full items-center gap-3 rounded-xl border border-border/70 bg-card p-3 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="group flex h-full items-center gap-3 rounded-xl border border-border/70 bg-card p-3 transition-colors hover:border-primary/40 focus-visible:border-primary/40 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {item.thumb_url ? (
                           <img
@@ -664,7 +664,7 @@ export default function PlaceShow({
                           </div>
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
-                          <p className="truncate text-sm font-bold text-foreground group-hover:text-primary">
+                          <p className="truncate text-sm font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary">
                             {item.name}
                           </p>
                           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

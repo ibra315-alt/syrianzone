@@ -46,7 +46,7 @@ function GovernorateIcon({ cityId }: { cityId: string }) {
   return (
     <svg
       viewBox={svgData.viewBox}
-      className="h-6 w-6 transition-transform duration-300 group-hover:scale-110"
+      className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110"
       style={{
         width: '24px',
         height: '24px',
@@ -67,14 +67,14 @@ export default function CityCard({ city, index }: CityCardProps) {
 
   const base = cn(
     'city-card group relative flex flex-col items-center justify-center text-center gap-3 rounded-xl border border-border bg-card p-5 transition-all duration-200',
-    isReady ? 'hover:-translate-y-0.5 hover:border-primary/50 cursor-pointer' : 'opacity-55 cursor-not-allowed'
+    isReady ? 'hover:-translate-y-0.5 focus-visible:-translate-y-0.5 hover:border-primary/50 focus-visible:border-primary/50 cursor-pointer' : 'opacity-55 cursor-not-allowed'
   )
 
   const cardContent = (
     <>
       <span className={cn(
         "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-muted text-primary transition-colors duration-200",
-        isReady && "group-hover:bg-primary group-hover:text-primary-foreground"
+        isReady && "group-hover:bg-primary group-focus-visible:bg-primary group-hover:text-primary-foreground group-focus-visible:text-primary-foreground"
       )}>
         <GovernorateIcon cityId={city.id} />
       </span>

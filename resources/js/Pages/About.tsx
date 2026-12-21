@@ -287,7 +287,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         title={`${c.login}: ${c.contributions} مساهمة`}
-                                        className="group flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pe-3 ps-1.5 transition-colors hover:border-primary/40 hover:bg-muted/40"
+                                        className="group flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pe-3 ps-1.5 transition-colors hover:border-primary/40 focus-visible:border-primary/40 hover:bg-muted/40 focus-visible:bg-muted/40"
                                     >
                                         <img
                                             src={c.avatar}
@@ -295,7 +295,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                             loading="lazy"
                                             className="h-8 w-8 shrink-0 rounded-full border border-border bg-muted object-cover"
                                         />
-                                        <span className="text-xs font-semibold text-foreground transition-colors group-hover:text-primary" dir="ltr">
+                                        <span className="text-xs font-semibold text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary" dir="ltr">
                                             {c.login}
                                         </span>
                                         <span className="text-[11px] tabular-nums text-muted-foreground">{c.contributions}</span>
@@ -366,7 +366,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                             type="button"
                                             onClick={() => handleCopyHex(swatch)}
                                             aria-label={`نسخ لون ${swatch.name} ${swatch.hex}`}
-                                            className="group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-start transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className="group flex items-center gap-2.5 rounded-lg border border-border bg-card px-2.5 py-2 text-start transition-colors hover:border-primary/40 focus-visible:border-primary/40 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         >
                                             <span
                                                 data-theme={swatch.theme}
@@ -384,7 +384,7 @@ export default function About({ contributors = [] }: { contributors?: Contributo
                                             {isCopied ? (
                                                 <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
                                             ) : (
-                                                <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground" aria-hidden="true" />
+                                                <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground group-focus-visible:text-foreground" aria-hidden="true" />
                                             )}
                                         </button>
                                     );

@@ -331,7 +331,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <Link
                             href="/syid/logo"
-                            className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors shadow-2xs"
+                            className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 focus-visible:border-primary/50 transition-colors shadow-2xs"
                         >
                             <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-muted/35 p-2.5">
                                 <img
@@ -343,7 +343,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1">
-                                <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                                <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors">
                                     شعار الجمهورية العربية السورية (العقاب الذهبي)
                                 </h3>
                                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -353,12 +353,12 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     SVG · PNG 4K (3840×3840) · PDF
                                 </p>
                             </div>
-                            <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
+                            <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary shrink-0" aria-hidden="true" />
                         </Link>
 
                         <Link
                             href="/syid/flag"
-                            className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 transition-colors shadow-2xs"
+                            className="group flex items-center gap-4 rounded-xl border border-border bg-card p-5 hover:border-primary/50 focus-visible:border-primary/50 transition-colors shadow-2xs"
                         >
                             <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-xl bg-muted/35 p-2 overflow-hidden">
                                 <img
@@ -370,7 +370,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                 />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1">
-                                <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary transition-colors">
+                                <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors">
                                     علم سوريا الجديد: النسخ والتحميل والنسب
                                 </h3>
                                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -380,7 +380,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                     SVG · PNG 4K (3840×2560) · DWG
                                 </p>
                             </div>
-                            <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0" aria-hidden="true" />
+                            <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary shrink-0" aria-hidden="true" />
                         </Link>
                     </div>
 
@@ -987,7 +987,7 @@ export default function SyidClient({ syid }: SyidClientProps) {
                                         onClick={handleDownload}
                                         title={`تحميل أيقونة محافظة ${icon.name} (${icon.landmark}) بصيغة SVG بنمط ${currentTheme.name}`}
                                         style={{ backgroundColor: currentTheme.bg }}
-                                        className="w-full aspect-[312/436] flex items-center justify-center transition-transform hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer group p-1.5 rounded-xl border border-border/40 overflow-hidden shadow-2xs"
+                                        className="w-full aspect-[312/436] flex items-center justify-center transition-transform hover:scale-[1.06] focus-visible:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer group p-1.5 rounded-xl border border-border/40 overflow-hidden shadow-2xs"
                                     >
                                         {recoloredSvg ? (
                                             // An image, not inline markup: each SVG keeps its own
@@ -1206,14 +1206,14 @@ export default function SyidClient({ syid }: SyidClientProps) {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:bg-muted/30 transition-colors"
+                                className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 hover:border-primary/40 focus-visible:border-primary/40 hover:bg-muted/30 focus-visible:bg-muted/30 transition-colors"
                             >
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                                        <span className="font-bold text-sm text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors">
                                             {item.title}
                                         </span>
-                                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0 transition-colors" aria-hidden="true" />
+                                        <ArrowLeft className="h-4 w-4 text-muted-foreground group-hover:text-primary group-focus-visible:text-primary shrink-0 transition-colors" aria-hidden="true" />
                                     </div>
                                     <p className="text-xs text-muted-foreground leading-relaxed">
                                         {item.description}

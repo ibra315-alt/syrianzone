@@ -195,7 +195,7 @@ export default function AmanIndex() {
                     href={tool.href}
                     className="group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <article className="flex h-full items-start gap-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
+                    <article className="flex h-full items-start gap-3.5 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50 group-focus-visible:border-primary/50">
                       <span
                         aria-hidden="true"
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-muted/40"
@@ -206,7 +206,7 @@ export default function AmanIndex() {
                         <div className="flex items-center justify-between gap-2">
                           <h3
                             className={cn(
-                              'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                              'font-display font-extrabold text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary',
                               comfortMode ? 'text-xl' : 'text-lg',
                             )}
                           >
@@ -222,7 +222,7 @@ export default function AmanIndex() {
                               </span>
                             )}
                             <ChevronLeft
-                              className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                              className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:text-primary group-focus-visible:text-primary"
                               aria-hidden="true"
                             />
                           </div>
@@ -266,11 +266,11 @@ export default function AmanIndex() {
                   href={`/aman/reels?track=${track.id}`}
                   className="group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <article className="flex h-full items-start justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
+                  <article className="flex h-full items-start justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50 group-focus-visible:border-primary/50">
                     <div className="min-w-0 space-y-1">
                       <h3
                         className={cn(
-                          'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                          'font-display font-extrabold text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary',
                           comfortMode ? 'text-lg' : 'text-base',
                         )}
                       >
@@ -286,7 +286,7 @@ export default function AmanIndex() {
                       </p>
                     </div>
                     <ChevronLeft
-                      className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                      className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:text-primary group-focus-visible:text-primary"
                       aria-hidden="true"
                     />
                   </article>
@@ -310,20 +310,20 @@ export default function AmanIndex() {
                     href={dir.href}
                     className="group rounded-[calc(var(--radius)+4px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <article className="flex h-full flex-col justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50">
+                    <article className="flex h-full flex-col justify-between gap-3 rounded-[calc(var(--radius)+4px)] border border-border bg-card p-4 transition-colors group-hover:border-primary/50 group-focus-visible:border-primary/50">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-muted/40">
                             <Icon className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:text-primary group-focus-visible:text-primary"
                             aria-hidden="true"
                           />
                         </div>
                         <h3
                           className={cn(
-                            'font-display font-extrabold text-foreground transition-colors group-hover:text-primary',
+                            'font-display font-extrabold text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary',
                             comfortMode ? 'text-lg' : 'text-base',
                           )}
                         >

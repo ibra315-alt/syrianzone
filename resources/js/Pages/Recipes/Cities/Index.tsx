@@ -103,7 +103,7 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
                   >
                     <article
                       className={cn(
-                        'flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4 transition-colors group-hover:border-primary/50',
+                        'flex h-full flex-col justify-between gap-3 rounded-xl border bg-card p-4 transition-colors group-hover:border-primary/50 group-focus-visible:border-primary/50',
                         tone.borderClass,
                       )}
                     >
@@ -130,7 +130,7 @@ export default function RecipeCitiesIndex({ cities, stats }: RecipeCitiesIndexPr
                           {formatRecipeCount(city.recipes_count)}
                         </span>
                         <ChevronLeft
-                          className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
+                          className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 motion-reduce:transition-none"
                           aria-hidden="true"
                         />
                       </div>

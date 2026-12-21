@@ -114,10 +114,10 @@ export default function ListsIndex({ lists, filters }: ListsIndexProps) {
                   href={`/recipes/lists/${list.id}`}
                   className="group block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
                 >
-                  <Card className="flex h-full flex-col transition-colors group-hover:border-primary/40">
+                  <Card className="flex h-full flex-col transition-colors group-hover:border-primary/40 group-focus-visible:border-primary/40">
                     <CardHeader className="space-y-2 pb-3">
                       <div className="flex items-start justify-between gap-2">
-                        <CardTitle className="line-clamp-2 text-lg font-bold leading-snug text-foreground group-hover:text-primary transition-colors">
+                        <CardTitle className="line-clamp-2 text-lg font-bold leading-snug text-foreground group-hover:text-primary group-focus-visible:text-primary transition-colors">
                           {list.name}
                         </CardTitle>
                         <Badge variant="secondary" className="shrink-0 text-xs">

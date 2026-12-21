@@ -595,7 +595,7 @@ export default function Dashboard({
                 <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <Link
                     href="/board"
-                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65 focus-visible:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -604,12 +604,12 @@ export default function Dashboard({
                         <p className="text-xs text-muted-foreground">تصفّح وساهم في السبورة</p>
                       </div>
                     </div>
-                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                   </Link>
 
                   <Link
                     href="/mishwar"
-                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65 focus-visible:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -618,13 +618,13 @@ export default function Dashboard({
                         <p className="text-xs text-muted-foreground">استكشف الأماكن وأضف جديداً</p>
                       </div>
                     </div>
-                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                   </Link>
 
                   {canSubmitTransit && (
                     <a
                       href="/transit/studio"
-                      className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
+                      className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65 focus-visible:bg-muted/65"
                     >
                       <div className="flex items-center gap-3">
                         <Route className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -633,13 +633,13 @@ export default function Dashboard({
                           <p className="text-xs text-muted-foreground">اقترح خط نقل جديد</p>
                         </div>
                       </div>
-                      <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                     </a>
                   )}
 
                   <Link
                     href="/recipes/create"
-                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65 focus-visible:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <UtensilsCrossed className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -648,12 +648,12 @@ export default function Dashboard({
                         <p className="text-xs text-muted-foreground">شارك وصفة سورية جديدة</p>
                       </div>
                     </div>
-                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                   </Link>
 
                   <Link
                     href="/recipes/meal-plans/create"
-                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65"
+                    className="group flex items-center justify-between rounded-xl bg-muted/35 p-4 transition-colors hover:bg-muted/65 focus-visible:bg-muted/65"
                   >
                     <div className="flex items-center gap-3">
                       <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -662,13 +662,13 @@ export default function Dashboard({
                         <p className="text-xs text-muted-foreground">نظّم وجباتك اليومية</p>
                       </div>
                     </div>
-                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    <ArrowUpLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                   </Link>
 
                   {showAdminWorkspace && (
                     <Link
                       href="/admin"
-                      className="group flex items-center justify-between rounded-xl bg-primary/10 p-4 transition-colors hover:bg-primary/15"
+                      className="group flex items-center justify-between rounded-xl bg-primary/10 p-4 transition-colors hover:bg-primary/15 focus-visible:bg-primary/15"
                     >
                       <div className="flex items-center gap-3">
                         <Shield className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -681,7 +681,7 @@ export default function Dashboard({
                           </p>
                         </div>
                       </div>
-                      <ArrowUpLeft className="h-4 w-4 text-primary transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                      <ArrowUpLeft className="h-4 w-4 text-primary transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true" />
                     </Link>
                   )}
                 </CardContent>

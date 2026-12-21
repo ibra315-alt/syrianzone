@@ -231,8 +231,8 @@ export default function Index() {
                 {...(t.slug === 'quran' ? quranWarmProps : {})}
                 className="group flex flex-col items-center gap-2 py-1 text-center no-underline"
               >
-                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" aria-hidden="true" />
-                <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
+                <t.icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-focus-visible:scale-110 group-hover:text-primary group-focus-visible:text-primary" aria-hidden="true" />
+                <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                   {t.title}
                 </span>
               </Link>

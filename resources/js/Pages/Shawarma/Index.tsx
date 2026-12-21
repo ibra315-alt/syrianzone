@@ -86,7 +86,7 @@ export default function ShawarmaPage() {
                                                     href={spot.href}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="group relative flex flex-col items-center gap-2 transition-transform duration-300 hover:-translate-y-1"
+                                                    className="group relative flex flex-col items-center gap-2 transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1"
                                                     title={spot.name}
                                                 >
                                                     <img
@@ -98,7 +98,7 @@ export default function ShawarmaPage() {
                                                     <span className="text-sm font-semibold text-foreground">
                                                         {spot.name}
                                                     </span>
-                                                    <span className="absolute -end-2 -top-2 flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-primary opacity-0 transition-all duration-300 group-hover:opacity-100">
+                                                    <span className="absolute -end-2 -top-2 flex h-7 w-7 items-center justify-center rounded-lg border border-border bg-background text-primary opacity-0 transition-all duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                                                         <SocialIcon className="h-4 w-4" />
                                                     </span>
                                                 </a>

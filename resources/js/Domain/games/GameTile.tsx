@@ -11,8 +11,8 @@ function GameTile({ game }: { game: GameEntry }) {
     const Icon = game.icon;
     return (
         <>
-            <Icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-hover:text-primary" />
-            <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary">
+            <Icon className="h-12 w-12 shrink-0 text-foreground transition-all group-hover:scale-110 group-focus-visible:scale-110 group-hover:text-primary group-focus-visible:text-primary" />
+            <span className="text-xs font-medium text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                 {game.title}
             </span>
             {/* A coming-soon tile shows one badge only: "قريباً" is the state, and

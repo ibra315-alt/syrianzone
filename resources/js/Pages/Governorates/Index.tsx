@@ -85,7 +85,7 @@ export default function GovernoratesIndex({
                                     href={`/governorates/${gov.id}`}
                                     className="group flex w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
-                                    <Card className="w-full border-border bg-card/70 transition-all group-hover:border-primary/50 group-hover:shadow-sm">
+                                    <Card className="w-full border-border bg-card/70 transition-all group-hover:border-primary/50 group-focus-visible:border-primary/50 group-hover:shadow-sm group-focus-visible:shadow-sm">
                                         <CardContent className="flex items-center gap-4 p-4">
                                             {gov.icon_path && (
                                                 <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-background p-1.5">
@@ -107,11 +107,11 @@ export default function GovernoratesIndex({
 
                                             <div className="min-w-0 flex-1 space-y-1.5">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <h3 className="truncate text-base font-bold text-foreground group-hover:text-primary">
+                                                    <h3 className="truncate text-base font-bold text-foreground group-hover:text-primary group-focus-visible:text-primary">
                                                         محافظة {gov.name_ar}
                                                     </h3>
                                                     <ChevronLeft
-                                                        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
+                                                        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-focus-visible:-translate-x-0.5 group-hover:text-primary group-focus-visible:text-primary"
                                                         aria-hidden="true"
                                                     />
                                                 </div>
@@ -175,9 +175,9 @@ export default function GovernoratesIndex({
                                 <Link
                                     key={gov.id}
                                     href={`/governorates/${gov.id}`}
-                                    className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-card/70 px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                    className="group flex items-center justify-between gap-2 rounded-xl border border-border bg-card/70 px-3 py-2.5 transition-colors hover:border-primary/50 focus-visible:border-primary/50 hover:bg-card focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
-                                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary group-focus-visible:text-primary">
                                         {gov.name_ar}
                                     </span>
                                     <span
