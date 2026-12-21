@@ -172,6 +172,7 @@ function TileBody(props: {
         instanceId={props.widget.i}
         config={props.widget.c}
         span={spanAt(props.widget.w, props.breakpoint)}
+        rows={props.widget.h}
         breakpoint={props.breakpoint}
         editing={props.editing}
         onConfigChange={props.onConfigChange}

@@ -59,6 +59,7 @@ export interface WidgetProps<C = Record<string, unknown>> {
   instanceId: string;
   config: C;
   span: number;                    // resolved column span at the current breakpoint
+  rows: number;                    // the tile's height in grid rows (every breakpoint keeps it)
   breakpoint: Breakpoint;
   editing: boolean;
   onConfigChange: (patch: Partial<C>) => void;

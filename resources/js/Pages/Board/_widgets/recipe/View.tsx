@@ -7,7 +7,7 @@ import { sources } from '../../_lib/sources';
 import type { WidgetProps } from '../../_lib/types';
 import { recipeWidget } from './index';
 
-export default function RecipeView({}: WidgetProps) {
+export default function RecipeView({ rows }: WidgetProps) {
   const query = useWidgetQuery(recipeWidget, 'today', () => sources.recipeOfTheDay());
   const recipe = query.data;
 
@@ -16,6 +16,9 @@ export default function RecipeView({}: WidgetProps) {
   const showImage = Boolean(recipe?.image_url) && !imageBroken;
 
   const firstTime = recipe?.time_needed?.[0];
+  // a two-row tile is too short for the photo above the text: it moves beside
+  // it, so the photo and the details both show without scrolling
+  const compact = rows <= 2;
 
   return (
     <WidgetShell
@@ -32,7 +35,7 @@ export default function RecipeView({}: WidgetProps) {
         <Link
           href={recipe.url}
           dir="rtl"
-          className="flex h-full flex-col gap-2 p-3 hover:bg-accent/50"
+          className={`flex h-full gap-2 p-3 hover:bg-accent/50 ${compact ? 'flex-row' : 'flex-col'}`}
         >
           {showImage && (
             <img
@@ -40,11 +43,11 @@ export default function RecipeView({}: WidgetProps) {
               alt={recipe.name}
               loading="lazy"
               onError={() => setImageBroken(true)}
-              className="h-24 w-full shrink-0 rounded-lg object-cover"
+              className={`shrink-0 rounded-lg object-cover ${compact ? 'h-full w-28' : 'h-24 w-full'}`}
             />
           )}
 
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
             <p className="truncate text-sm font-semibold text-foreground">{recipe.name}</p>
 
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -72,11 +75,13 @@ export default function RecipeView({}: WidgetProps) {
                 ))}
               </div>
             )}
-          </div>
 
-          <span className="shrink-0 text-xs text-muted-foreground">
-            وصفاتنا
-          </span>
+            {/* inside the text column, so beside a photo it stays under the
+                details instead of becoming a third column */}
+            <span className="mt-auto shrink-0 pt-2 text-xs text-muted-foreground">
+              وصفاتنا
+            </span>
+          </div>
         </Link>
       )}
     </WidgetShell>

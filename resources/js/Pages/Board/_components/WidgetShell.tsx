@@ -58,7 +58,11 @@ export function WidgetShell(props: {
           </div>
         )}
 
-        {showBody && (scroll ? <ScrollArea className="h-full">{props.children}</ScrollArea> : props.children)}
+        {/* Radix wraps the children in a div of its own; as a block it is only
+            as tall as its content, so a widget's h-full resolved to nothing and
+            centred or bottom-pinned bodies sat at the top. A grid at least the
+            viewport's height lets the body fill the tile and still grow to scroll. */}
+        {showBody && (scroll ? <ScrollArea className="h-full" viewportClassName="[&>div]:!grid [&>div]:min-h-full">{props.children}</ScrollArea> : props.children)}
       </div>
     </div>
   );

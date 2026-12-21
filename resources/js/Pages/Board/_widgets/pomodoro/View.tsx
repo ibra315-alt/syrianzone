@@ -27,7 +27,7 @@ function mmss(ms: number): string {
 // it would sync a half finished timer to every other device and push a document
 // write every second through the sync layer. It is React state only and resets
 // on reload. Do not "fix" this by moving it into `c`.
-export default function PomodoroView({ config }: WidgetProps<PomodoroConfig>) {
+export default function PomodoroView({ config, rows }: WidgetProps<PomodoroConfig>) {
   const workMin = clamp(config.work, 5, 90, 25);
   const restMin = clamp(config.rest, 1, 30, 5);
 
@@ -82,28 +82,35 @@ export default function PomodoroView({ config }: WidgetProps<PomodoroConfig>) {
   }
 
   const elapsed = total > 0 ? Math.min(1, (total - remaining) / total) : 0;
+  // a two-row tile has no room for the switch on a row of its own: it joins
+  // the buttons, so the controls stay whole instead of scrolling out of view
+  const compact = rows <= 2;
+
+  const phaseSwitch = (
+    <div className="flex shrink-0 items-center gap-1 rounded-md border border-border p-0.5">
+      <button
+        type="button"
+        onClick={() => setPhase('work')}
+        aria-pressed={phase === 'work'}
+        className={`rounded px-2 py-0.5 text-xs ${phase === 'work' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+      >
+        عمل
+      </button>
+      <button
+        type="button"
+        onClick={() => setPhase('rest')}
+        aria-pressed={phase === 'rest'}
+        className={`rounded px-2 py-0.5 text-xs ${phase === 'rest' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+      >
+        راحة
+      </button>
+    </div>
+  );
 
   return (
     <WidgetShell title="مؤقّت بومودورو" icon={Timer}>
       <div dir="rtl" className="flex h-full flex-col items-center justify-center gap-2 p-3">
-        <div className="flex shrink-0 items-center gap-1 rounded-md border border-border p-0.5">
-          <button
-            type="button"
-            onClick={() => setPhase('work')}
-            aria-pressed={phase === 'work'}
-            className={`rounded px-2 py-0.5 text-xs ${phase === 'work' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            عمل
-          </button>
-          <button
-            type="button"
-            onClick={() => setPhase('rest')}
-            aria-pressed={phase === 'rest'}
-            className={`rounded px-2 py-0.5 text-xs ${phase === 'rest' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            راحة
-          </button>
-        </div>
+        {!compact && phaseSwitch}
 
         <p dir="ltr" className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">
           {mmss(remaining)}
@@ -113,7 +120,8 @@ export default function PomodoroView({ config }: WidgetProps<PomodoroConfig>) {
           <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${elapsed * 100}%` }} />
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={`flex shrink-0 items-center ${compact ? 'gap-2' : 'gap-1'}`}>
+          {compact && phaseSwitch}
           <Button type="button" variant="outline" size="sm" onClick={running ? pause : start} disabled={!running && remaining <= 0}>
             {running ? <Pause className="ms-1 h-3.5 w-3.5" /> : <Play className="me-1 h-3.5 w-3.5" />}
             {running ? 'إيقاف مؤقت' : 'ابدأ'}

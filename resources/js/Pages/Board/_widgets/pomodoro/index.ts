@@ -12,8 +12,8 @@ export const pomodoroWidget: WidgetDeclaration = {
   description: 'جلسات عمل وراحة بمؤقّت بسيط',
   icon: Timer,
   category: 'personal',
-  // phase label, the MM:SS readout, the progress bar and one row of buttons:
-  // h:3 is the smallest that fits all four without scrolling.
+  // the phase switch, the MM:SS readout, the progress bar and the buttons. At
+  // h:2 the view moves the switch into the button row so all of it fits.
   defaultSize: { w: 4, h: 2 },
   minSize: { w: 3, h: 2 },
   maxSize: { w: 6, h: 4 },

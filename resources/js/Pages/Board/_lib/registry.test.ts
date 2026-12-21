@@ -145,6 +145,24 @@ describe('seeded board', () => {
       expect(widget.c).toEqual(Object.fromEntries(seeded[index].fields.map((field) => [field.key, field.default])));
     }
   });
+
+  it('fills each row of the grid with tiles of one height, so the first visit shows no holes', () => {
+    const rows: { w: number; heights: number[] }[] = [];
+    for (const widget of activeDashboard(defaultDoc()).widgets) {
+      const row = rows.at(-1);
+      if (row && row.w + widget.w <= GRID_COLS) {
+        row.w += widget.w;
+        row.heights.push(widget.h);
+      } else {
+        rows.push({ w: widget.w, heights: [widget.h] });
+      }
+    }
+
+    for (const row of rows) {
+      expect(row.w).toBe(GRID_COLS);
+      expect(new Set(row.heights).size, `row heights ${row.heights.join(', ')}`).toBe(1);
+    }
+  });
 });
 
 describe('stored document', () => {
