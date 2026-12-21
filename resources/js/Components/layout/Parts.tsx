@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Pattern } from '@/Components/brand/Pattern';
 import { cn } from '@/Lib/utils';
 
 /** Above any list or table: result count at the start; sort, view toggle, etc. at the end. */
@@ -119,7 +120,10 @@ export function CardGrid({
     return <div className={cn('grid grid-cols-1 gap-3.5', colClass, className)}>{children}</div>;
 }
 
-/** Standard empty state: icon, one clear sentence, optional action. */
+/**
+ * Standard empty state: icon, one clear sentence, optional action, over the
+ * brand `orbit` texture (one per page, as `Pattern` asks).
+ */
 export function EmptyState({
     icon,
     title,
@@ -136,14 +140,15 @@ export function EmptyState({
     return (
         <div
             className={cn(
-                'rounded-[calc(var(--radius)+4px)] border border-dashed border-border bg-card/40 px-5 py-12 text-center',
+                'relative isolate overflow-hidden rounded-[calc(var(--radius)+4px)] border border-dashed border-border bg-card/40 px-5 py-12 text-center',
                 className,
             )}
         >
-            {icon && <div className="mx-auto mb-3 flex size-12 items-center justify-center text-muted-foreground">{icon}</div>}
-            <p className="font-display text-lg font-extrabold text-foreground">{title}</p>
-            {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
-            {action && <div className="mt-4">{action}</div>}
+            <Pattern variant="orbit" opacity={0.06} />
+            {icon && <div className="relative mx-auto mb-3 flex size-12 items-center justify-center text-muted-foreground">{icon}</div>}
+            <p className="relative font-display text-lg font-extrabold text-foreground">{title}</p>
+            {description && <p className="relative mt-1 text-sm text-muted-foreground">{description}</p>}
+            {action && <div className="relative mt-4">{action}</div>}
         </div>
     );
 }
