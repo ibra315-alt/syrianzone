@@ -46,7 +46,7 @@ export default function RecipeCard({
         <Link
           href={recipe.url}
           aria-label={`عرض وصفة ${recipe.name}`}
-          className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="relative block h-full w-full focus-visible:outline-none after:pointer-events-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
         >
           {imageSrc ? (
             <img
