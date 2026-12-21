@@ -1292,6 +1292,10 @@ html body[data-scroll-locked] {
         text-wrap-style: balance;
     }
 
+    p {
+        text-wrap-style: pretty;
+    }
+
     button, 
     [role="button"],
     .button {
