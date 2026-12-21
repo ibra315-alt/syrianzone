@@ -28,6 +28,19 @@ describe('WidgetShell', () => {
     expect(classes).not.toContain('[&>div]:!block');
   });
 
+  it('marks the header with a light accent in the theme colour, without making it taller', () => {
+    const html = renderToStaticMarkup(<WidgetShell title="الساعة" icon={Timer} />);
+    const header = html.match(/<div class="([^"]*)"><span class="([^"]*)"><svg[^>]*aria-hidden="true"/);
+    if (!header) throw new Error('The header icon is not wrapped in its accent chip.');
+    const [, headerClasses, chipClasses] = header;
+
+    expect(headerClasses.split(' ')).toContain('bg-primary/5');
+    expect(chipClasses.split(' ')).toEqual(expect.arrayContaining(['bg-primary/15', 'text-primary']));
+    // the chip is taller than the title's line: the negative margin keeps the
+    // header, and so every tile's body, the height it was
+    expect(chipClasses.split(' ')).toContain('-my-1');
+  });
+
   it('leaves the body unwrapped for a widget that owns its scroll region', () => {
     const html = renderToStaticMarkup(
       <WidgetShell title="ملاحظات" icon={Timer} scroll={false}>

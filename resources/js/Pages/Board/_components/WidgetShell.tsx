@@ -34,8 +34,12 @@ export function WidgetShell(props: {
       {/* No live region here: a board of polling tiles would talk on every
           background refetch. aria-busy is enough for the loading state. */}
 
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
-        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      {/* A light accent in the theme colour marks each tile's header. The chip
+          is taller than the title's line; -my-1 keeps the header the same height. */}
+      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-primary/5 px-3 py-2">
+        <span className="-my-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{props.title}</h2>
         {tileActions}
       </div>
