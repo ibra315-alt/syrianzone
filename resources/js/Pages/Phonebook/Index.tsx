@@ -327,7 +327,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopy(item)}
-                                                className="w-full text-center py-2 bg-muted/45 hover:bg-muted/75 rounded-xl font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
+                                                className="w-full text-center py-2 bg-muted/45 hover:bg-muted/75 focus-visible:bg-muted/75 rounded-xl font-mono text-base font-extrabold text-foreground tracking-wide transition-colors cursor-pointer group flex items-center justify-center gap-2"
                                                 title="انقر لنسخ الرقم"
                                             >
                                                 <bdi dir="ltr">{item.number}</bdi>
@@ -335,7 +335,7 @@ export default function Index({ initialData, categories: serverCategories = [] }
                                                 {copiedId === item.id ? (
                                                     <Check className="h-4 w-4 text-success animate-in zoom-in-50" aria-hidden="true" />
                                                 ) : (
-                                                    <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true" />
+                                                    <Copy className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground transition-colors" aria-hidden="true" />
                                                 )}
                                             </button>
 

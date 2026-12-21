@@ -261,7 +261,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                     return (
                                     <Card
                                         key={site.id}
-                                        className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between h-full text-center"
+                                        className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 has-[:focus-visible]:border-primary/40 hover:shadow-sm has-[:focus-visible]:shadow-sm transition-all duration-200 flex flex-col justify-between h-full text-center"
                                     >
                                         <CardContent className="p-4 flex flex-col items-center h-full w-full justify-between">
                                             <div className="flex flex-col items-center w-full">
@@ -273,7 +273,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                         className="flex flex-col items-center w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
                                                     >
                                                         {/* Light-surface chip using semantic tokens so dark favicons stay legible on dark themes */}
-                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 group-hover:scale-105 transition-transform shrink-0">
+                                                        <div className="w-14 h-14 mb-3.5 bg-background dark:bg-foreground/95 rounded-xl p-2.5 flex items-center justify-center relative overflow-hidden shadow-xs ring-1 ring-border/80 group-hover:scale-105 group-has-[:focus-visible]:scale-105 transition-transform shrink-0">
                                                             <img
                                                                 src={iconSrc}
                                                                 alt=""
@@ -291,7 +291,7 @@ export default function SitesClient({ initialWebsites }: SitesClientProps) {
                                                             <Globe className="w-8 h-8 text-muted-foreground dark:text-background hidden" aria-hidden="true" />
                                                         </div>
 
-                                                        <h2 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                                                        <h2 className="font-bold text-sm text-foreground mb-1.5 group-hover:text-primary group-has-[:focus-visible]:text-primary transition-colors line-clamp-2 leading-snug">
                                                             {site.name}
                                                             <span className="sr-only"> (يفتح في نافذة جديدة)</span>
                                                         </h2>

@@ -410,7 +410,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                             {items.map(item => (
                                                 <Card
                                                     key={item.id}
-                                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
+                                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 has-[:focus-visible]:border-primary/40 hover:shadow-sm has-[:focus-visible]:shadow-sm transition-all duration-200 flex flex-col justify-between"
                                                 >
                                                     <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
                                                         {canEditEntries && (
@@ -438,7 +438,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
                                                             alt=""
                                                             loading="lazy"
                                                             decoding="async"
-                                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 group-has-[:focus-visible]:scale-105"
                                                             onError={(e) => {
                                                                 (e.target as HTMLImageElement).src = '/placeholder-user.jpg';
                                                             }}
@@ -447,7 +447,7 @@ export default function SyOfficialIndex({ initialData = [], categories = [] }: S
 
                                                     <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
                                                         <div>
-                                                            <h3 lang={contentLang} dir={contentDir} className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                                                            <h3 lang={contentLang} dir={contentDir} className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary group-has-[:focus-visible]:text-primary transition-colors">
                                                                 {item.ministry_slug ? (
                                                                     <Link
                                                                         href={`/ministries/${item.ministry_slug}`}

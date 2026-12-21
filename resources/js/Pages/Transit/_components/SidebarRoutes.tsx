@@ -81,14 +81,14 @@ export function SidebarRoutes({ city, cities, routes, lastUpdated = null, return
         e.preventDefault()
         handleRouteClick(route.id)
       }}
-      className={`group flex items-stretch rounded-xl border transition-all duration-200 hover:shadow-sm overflow-hidden w-full text-start no-underline ${
+      className={`group flex items-stretch rounded-xl border transition-all duration-200 hover:shadow-sm focus-visible:shadow-sm overflow-hidden w-full text-start no-underline ${
         selectedRouteId === route.id
           ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/20'
-          : 'border-border bg-card hover:border-primary/40'
+          : 'border-border bg-card hover:border-primary/40 focus-visible:border-primary/40'
       }`}
     >
       <span
-        className="w-1 shrink-0 transition-all duration-200 group-hover:w-1.5"
+        className="w-1 shrink-0 transition-all duration-200 group-hover:w-1.5 group-focus-visible:w-1.5"
         style={{ backgroundColor: getRouteColor(route.colorIndex) }}
       />
       <div className="flex-1 min-w-0 p-4">

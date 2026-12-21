@@ -37,7 +37,7 @@ export default function PromiseCard({ promise, returnUrl = '/promises', layout =
     );
 
     return (
-        <Card className={cn('group relative flex h-full transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring', list ? 'flex-row' : 'flex-col')}>
+        <Card className={cn('group relative flex h-full transition-colors hover:border-primary/50 has-[:focus-visible]:border-primary/50 focus-within:ring-2 focus-within:ring-ring', list ? 'flex-row' : 'flex-col')}>
             <CardContent className={cn('flex flex-1 flex-col', list ? 'min-w-0 gap-1.5 p-3 sm:gap-3 sm:p-5' : 'gap-4 p-5')}>
                 <div className={cn('flex justify-between gap-3', list ? 'items-center' : 'items-start')}>
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -76,7 +76,7 @@ export default function PromiseCard({ promise, returnUrl = '/promises', layout =
                                 router.remember({ detailUrl: page.url, listUrl: returnUrl }, PROMISE_LIST_VISIT_KEY);
                             }
                         }}
-                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary"
+                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary group-has-[:focus-visible]:text-primary"
                     >
                         {promise.title}
                     </Link>

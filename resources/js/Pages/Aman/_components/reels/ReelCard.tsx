@@ -262,13 +262,13 @@ export default function ReelCard({
                   type="button"
                   onClick={() => onAnswer(reel, choice)}
                   className={cn(
-                    'group flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-background px-3.5 py-2.5 text-start font-bold text-foreground transition-all hover:border-primary hover:bg-primary/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    'group flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-background px-3.5 py-2.5 text-start font-bold text-foreground transition-all hover:border-primary focus-visible:border-primary hover:bg-primary/[0.06] focus-visible:bg-primary/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                     comfortMode ? 'py-3 text-base leading-7' : 'text-sm sm:text-[15px]',
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-xs font-extrabold text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-xs font-extrabold text-foreground transition-colors group-hover:border-primary group-focus-visible:border-primary group-hover:bg-primary group-focus-visible:bg-primary group-hover:text-primary-foreground group-focus-visible:text-primary-foreground"
                   >
                     {marker}
                   </span>

@@ -219,7 +219,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                         {directory.results.map((app) => (
                             <Card
                                 key={app.id}
-                                className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
+                                className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-xs hover:border-primary/40 has-[:focus-visible]:border-primary/40 hover:shadow-sm has-[:focus-visible]:shadow-sm transition-all duration-200 flex flex-col justify-between"
                             >
                                 <div className="relative aspect-square w-full overflow-hidden bg-muted/40">
                                     {canEditEntries && (
@@ -245,7 +245,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
                                     <Link href={`/govapps/${app.id}`} tabIndex={-1} aria-hidden="true" className="block w-full h-full">
                                         <AppIcon
                                             app={app}
-                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 group-has-[:focus-visible]:scale-105"
                                             placeholderClassName="h-10 w-10 text-muted-foreground/30"
                                         />
                                     </Link>
@@ -253,7 +253,7 @@ export default function GovAppsClient({ initialData, faqs = [] }: GovAppsClientP
 
                                 <CardContent className="p-3.5 text-center flex-1 flex flex-col justify-between">
                                     <div>
-                                        <h2 className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                                        <h2 className="font-bold text-sm sm:text-base text-foreground mb-1.5 leading-snug line-clamp-2 group-hover:text-primary group-has-[:focus-visible]:text-primary transition-colors">
                                             <Link href={`/govapps/${app.id}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                                                 {app.name}
                                             </Link>

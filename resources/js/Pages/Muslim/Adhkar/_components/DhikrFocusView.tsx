@@ -70,7 +70,7 @@ export default function DhikrFocusView({
                 aria-hidden="true"
                 className={cn(
                   'h-2.5 rounded-full transition-all',
-                  isCurrent ? 'w-7' : 'w-2.5 group-hover:opacity-80',
+                  isCurrent ? 'w-7' : 'w-2.5 group-hover:opacity-80 group-focus-visible:opacity-80',
                   itemDone
                     ? 'bg-success'
                     : isCurrent

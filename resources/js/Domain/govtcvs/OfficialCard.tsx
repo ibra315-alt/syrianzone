@@ -33,7 +33,7 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
     return (
         <Card
             className={cn(
-                'sz-cv-auto group relative flex h-full transition-colors hover:border-primary/50 focus-within:ring-2 focus-within:ring-ring',
+                'sz-cv-auto group relative flex h-full transition-colors hover:border-primary/50 has-[:focus-visible]:border-primary/50 focus-within:ring-2 focus-within:ring-ring',
                 list ? 'flex-row' : 'flex-col',
                 className,
             )}
@@ -55,7 +55,7 @@ export default function OfficialCard({ official, layout = 'grid', className }: P
                             <h2 className="text-base font-bold leading-snug text-foreground">
                                 <Link
                                     href={`/govtcvs/${official.slug}`}
-                                    className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary"
+                                    className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary group-has-[:focus-visible]:text-primary"
                                 >
                                     {fullTitle}
                                 </Link>

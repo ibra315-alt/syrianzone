@@ -38,7 +38,7 @@ export default function RecipeCard({
   return (
     <Card
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden transition-colors hover:border-primary/40',
+        'group relative flex h-full flex-col overflow-hidden transition-colors hover:border-primary/40 has-[:focus-visible]:border-primary/40',
         className,
       )}
     >
@@ -53,7 +53,7 @@ export default function RecipeCard({
               src={imageSrc}
               alt={recipe.name}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] group-has-[:focus-visible]:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground/45">

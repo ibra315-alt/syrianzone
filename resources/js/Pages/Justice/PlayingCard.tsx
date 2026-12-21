@@ -127,13 +127,13 @@ export function PlayingCard({
             aria-describedby={hasSect ? sectDetailId : undefined}
             className={cn(
                 'group relative flex w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border bg-card px-3 py-6 text-center shadow-sm transition-all duration-200',
-                'hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'hover:-translate-y-1 focus-visible:-translate-y-1 hover:shadow-md focus-visible:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 !hasSect && 'aspect-[5/7]',
                 card.isAce
                     ? 'border-primary/60 ring-1 ring-primary/20'
                     : card.status === 'death'
                       ? 'border-destructive/50'
-                      : 'border-border hover:border-foreground/30',
+                      : 'border-border hover:border-foreground/30 focus-visible:border-foreground/30',
             )}
         >
             {/* Mirrored playing-card corners */}
@@ -165,7 +165,7 @@ export function PlayingCard({
                             alt=""
                             loading="lazy"
                             className={cn(
-                                'h-full w-full object-cover transition-transform duration-300 group-hover:scale-105',
+                                'h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 group-focus-visible:scale-105',
                                 (card.status === 'death' || card.status === 'detained') && 'grayscale-[25%]',
                             )}
                         />

@@ -542,7 +542,7 @@ export default function PrioritiesApp() {
                                 key={sub.id}
                                 className={`group relative flex items-start gap-2.5 p-2.5 rounded-lg transition-colors cursor-pointer ${isChecked
                                   ? 'bg-primary/10 ring-1 ring-primary/40'
-                                  : 'bg-background/75 hover:bg-background'
+                                  : 'bg-background/75 hover:bg-background has-[:focus-visible]:bg-background'
                                   }`}
                               >
                                 <input
@@ -554,13 +554,13 @@ export default function PrioritiesApp() {
                                 <div
                                   className={`w-4 h-4 shrink-0 rounded-sm border mt-0.5 flex items-center justify-center transition-all peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring ${isChecked
                                     ? 'bg-primary border-primary text-primary-foreground'
-                                    : 'border-input bg-background group-hover:border-primary/50'
+                                    : 'border-input bg-background group-hover:border-primary/50 group-has-[:focus-visible]:border-primary/50'
                                     }`}
                                 >
                                   {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                                 </div>
                                 <div className="flex-grow">
-                                  <span className="text-xs font-bold text-foreground block group-hover:text-primary transition-colors">{sub.name}</span>
+                                  <span className="text-xs font-bold text-foreground block group-hover:text-primary group-has-[:focus-visible]:text-primary transition-colors">{sub.name}</span>
                                   <span className="text-[10px] text-muted-foreground leading-relaxed block mt-0.5">{sub.desc}</span>
                                 </div>
                               </label>

@@ -345,7 +345,7 @@ export default function SmartphoneOS({
             <button
               type="button"
               onClick={onStartOrOpenActiveApp}
-              className="aman-notif-drop group flex w-full items-start gap-3 rounded-2xl border-2 border-primary/40 bg-card/95 p-3.5 text-start shadow-lg backdrop-blur transition-all hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="aman-notif-drop group flex w-full items-start gap-3 rounded-2xl border-2 border-primary/40 bg-card/95 p-3.5 text-start shadow-lg backdrop-blur transition-all hover:border-primary focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 aria-hidden="true"
@@ -493,7 +493,7 @@ export default function SmartphoneOS({
                   >
                     <span
                       className={cn(
-                        'relative flex h-14 w-14 items-center justify-center rounded-[1.15rem] shadow-md transition-transform group-hover:scale-105 group-active:scale-95',
+                        'relative flex h-14 w-14 items-center justify-center rounded-[1.15rem] shadow-md transition-transform group-hover:scale-105 group-focus-visible:scale-105 group-active:scale-95',
                         appTile.toneClass,
                         isTargetApp && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
                       )}
@@ -710,11 +710,11 @@ export default function SmartphoneOS({
                         key={choice.id}
                         type="button"
                         onClick={() => onSelectChoice(choice)}
-                        className="group flex min-h-11 w-full items-start gap-2.5 rounded-2xl border-2 border-border bg-card p-3 text-start transition-all hover:border-primary hover:bg-primary/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="group flex min-h-11 w-full items-start gap-2.5 rounded-2xl border-2 border-border bg-card p-3 text-start transition-all hover:border-primary focus-visible:border-primary hover:bg-primary/[0.06] focus-visible:bg-primary/[0.06] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-extrabold text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
+                          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-extrabold text-foreground transition-colors group-hover:bg-primary group-focus-visible:bg-primary group-hover:text-primary-foreground group-focus-visible:text-primary-foreground"
                         >
                           {CHOICE_LETTERS[choiceIdx] ?? String(choiceIdx + 1)}
                         </span>

@@ -386,10 +386,10 @@ export default function GharsIndex({ plants, stats, campaignsCount = 0, sources,
                             {visible.map((plant, index) => (
                                 <PlantCard key={plant.slug} plant={plant} priority={index < EAGER_CARDS} />
                             ))}
-                            <li className="group relative flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center transition-colors hover:border-primary/50 hover:bg-primary/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background">
+                            <li className="group relative flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center transition-colors hover:border-primary/50 has-[:focus-visible]:border-primary/50 hover:bg-primary/5 has-[:focus-visible]:bg-primary/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background">
                                 <span
                                     aria-hidden="true"
-                                    className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-primary/40 bg-background text-primary transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                                    className="flex h-11 w-11 items-center justify-center rounded-full border border-dashed border-primary/40 bg-background text-primary transition-transform duration-300 group-hover:scale-105 group-has-[:focus-visible]:scale-105 motion-reduce:transition-none"
                                 >
                                     <Plus className="h-5 w-5" />
                                 </span>

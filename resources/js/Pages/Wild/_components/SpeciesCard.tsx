@@ -18,7 +18,7 @@ export const SpeciesCard = memo(function SpeciesCard({
     priority?: boolean;
 }) {
     return (
-        <li className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background">
+        <li className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background">
             <div className="aspect-[4/3] overflow-hidden bg-muted">
                 <img
                     src={imageUrl(species.image, 500)}
@@ -30,7 +30,7 @@ export const SpeciesCard = memo(function SpeciesCard({
                     loading={priority ? 'eager' : 'lazy'}
                     fetchPriority={priority ? 'high' : 'auto'}
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] group-has-[:focus-visible]:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-has-[:focus-visible]:scale-100"
                 />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-4">

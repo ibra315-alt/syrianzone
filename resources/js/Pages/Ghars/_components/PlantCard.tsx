@@ -33,7 +33,7 @@ export const PlantCard = memo(function PlantCard({
     return (
         <li
             className={cn(
-                'group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
+                'group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-foreground/25 has-[:focus-visible]:border-foreground/25 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background',
                 !priority && '[content-visibility:auto] [contain-intrinsic-size:auto_360px]',
             )}
         >
@@ -48,7 +48,7 @@ export const PlantCard = memo(function PlantCard({
                     loading={priority ? 'eager' : 'lazy'}
                     fetchPriority={priority ? 'high' : 'auto'}
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] group-has-[:focus-visible]:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-has-[:focus-visible]:scale-100"
                 />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-4">
