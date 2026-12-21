@@ -1289,6 +1289,7 @@ html body[data-scroll-locked] {
 
     h1, h2, h3 {
         font-family: var(--site-display-font, 'Beiruti', var(--site-font));
+        text-wrap-style: balance;
     }
 
     button, 
