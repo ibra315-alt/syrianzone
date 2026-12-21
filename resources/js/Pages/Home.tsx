@@ -182,12 +182,12 @@ export default function Home() {
             Boolean(link.image) && !link.image!.includes('/assets/icons/modules/');
         const showInlineIcon = Boolean(Icon) && !hasCustomImage;
         const tileClass =
-            'group relative flex min-h-[44px] h-full flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+            'group relative flex min-h-[44px] h-full flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
         const body = (
             <>
                 {showInlineIcon && Icon ? (
                     <Icon
-                        className="h-8 w-8 shrink-0 text-foreground transition-transform group-hover:scale-105 group-hover:text-primary"
+                        className="h-8 w-8 shrink-0 text-foreground transition-transform group-hover:scale-105 group-focus-visible:scale-105 group-hover:text-primary group-focus-visible:text-primary"
                         aria-hidden="true"
                     />
                 ) : link.image && link.imageDark ? (
@@ -199,7 +199,7 @@ export default function Home() {
                             height={32}
                             loading="lazy"
                             decoding="async"
-                            className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 dark:hidden"
+                            className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 group-focus-visible:scale-105 dark:hidden"
                         />
                         <img
                             src={link.imageDark}
@@ -208,7 +208,7 @@ export default function Home() {
                             height={32}
                             loading="lazy"
                             decoding="async"
-                            className="hidden h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 dark:block"
+                            className="hidden h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 group-focus-visible:scale-105 dark:block"
                         />
                     </>
                 ) : link.image ? (
@@ -219,7 +219,7 @@ export default function Home() {
                         height={32}
                         loading="lazy"
                         decoding="async"
-                        className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105"
+                        className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 group-focus-visible:scale-105"
                     />
                 ) : null}
                 {lastPage === link.href && (
@@ -230,7 +230,7 @@ export default function Home() {
                         <History className="h-3 w-3" aria-hidden="true" />
                     </span>
                 )}
-                <span className="line-clamp-2 text-[11.5px] sm:text-xs font-medium leading-tight text-foreground transition-colors group-hover:text-primary">
+                <span className="line-clamp-2 text-[11.5px] sm:text-xs font-medium leading-tight text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                     {link.text}
                 </span>
             </>
@@ -623,7 +623,7 @@ export default function Home() {
                                                         href={safeUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="group flex min-h-[44px] h-full flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                                        className="group flex min-h-[44px] h-full flex-col items-center justify-start gap-1.5 rounded-xl px-1.5 py-2 text-center transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                                     >
                                                         {useFavicon ? (
                                                             <>
@@ -634,20 +634,20 @@ export default function Home() {
                                                                     height={32}
                                                                     loading="lazy"
                                                                     referrerPolicy="no-referrer"
-                                                                    className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105"
+                                                                    className="h-8 w-8 shrink-0 object-contain transition-transform group-hover:scale-105 group-focus-visible:scale-105"
                                                                     onError={(e) => {
                                                                         e.currentTarget.style.display = 'none';
                                                                         e.currentTarget.nextElementSibling?.classList.remove('hidden');
                                                                     }}
                                                                 />
-                                                                <Globe className="hidden h-8 w-8 text-muted-foreground transition-transform group-hover:scale-105" />
+                                                                <Globe className="hidden h-8 w-8 text-muted-foreground transition-transform group-hover:scale-105 group-focus-visible:scale-105" />
                                                             </>
                                                         ) : (
-                                                            <span className="text-[30px] leading-8 transition-transform group-hover:scale-105">
+                                                            <span className="text-[30px] leading-8 transition-transform group-hover:scale-105 group-focus-visible:scale-105">
                                                                 {link.icon}
                                                             </span>
                                                         )}
-                                                        <span className="line-clamp-2 text-[11.5px] sm:text-xs font-medium leading-tight text-foreground transition-colors group-hover:text-primary">
+                                                        <span className="line-clamp-2 text-[11.5px] sm:text-xs font-medium leading-tight text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
                                                             {link.name}
                                                         </span>
                                                     </a>

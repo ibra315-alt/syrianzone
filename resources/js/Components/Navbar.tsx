@@ -128,7 +128,7 @@ const NavTile = React.forwardRef<
   };
   const iconSize = compact ? 'h-9 w-9' : 'h-12 w-12';
   const className =
-    'group flex h-full select-none flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-center no-underline outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring';
+    'group flex h-full select-none flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-center no-underline outline-none transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring';
   const body = (
     <>
       {isFlag ? (
@@ -137,7 +137,7 @@ const NavTile = React.forwardRef<
           alt=""
           loading="lazy"
           decoding="async"
-          className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110')}
+          className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110')}
         />
       ) : image && imageDark ? (
         <>
@@ -146,14 +146,14 @@ const NavTile = React.forwardRef<
             alt=""
             loading="lazy"
             decoding="async"
-            className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110 dark:hidden')}
+            className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110 dark:hidden')}
           />
           <img
             src={imageDark}
             alt=""
             loading="lazy"
             decoding="async"
-            className={cn(iconSize, 'hidden shrink-0 object-contain transition-transform group-hover:scale-110 dark:block')}
+            className={cn(iconSize, 'hidden shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110 dark:block')}
           />
         </>
       ) : image ? (
@@ -162,21 +162,21 @@ const NavTile = React.forwardRef<
           alt=""
           loading="lazy"
           decoding="async"
-          className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110')}
+          className={cn(iconSize, 'shrink-0 object-contain transition-transform group-hover:scale-110 group-focus-visible:scale-110')}
         />
       ) : Icon ? (
         <Icon
           className={cn(
             iconSize,
-            'shrink-0 transition-all group-hover:scale-110',
-            current ? 'text-primary' : 'text-foreground group-hover:text-primary',
+            'shrink-0 transition-all group-hover:scale-110 group-focus-visible:scale-110',
+            current ? 'text-primary' : 'text-foreground group-hover:text-primary group-focus-visible:text-primary',
           )}
         />
       ) : null}
       <span
         className={cn(
           'line-clamp-2 text-xs font-medium leading-tight transition-colors',
-          current ? 'text-primary' : 'text-foreground group-hover:text-primary',
+          current ? 'text-primary' : 'text-foreground group-hover:text-primary group-focus-visible:text-primary',
         )}
       >
         {text}
@@ -400,7 +400,7 @@ function DomainPanel({
           const Icon = link.icon;
           const active = isActive(link.href, pathname);
           const itemClass = cn(
-            'group flex items-start gap-2.5 rounded-md px-2.5 py-2 text-start transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'group flex items-start gap-2.5 rounded-md px-2.5 py-2 text-start transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             active && 'bg-accent text-primary',
           );
           const body = (
@@ -418,7 +418,7 @@ function DomainPanel({
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={cn('block text-sm font-semibold leading-snug', active ? 'text-primary' : 'text-foreground group-hover:text-primary')}>
+                <span className={cn('block text-sm font-semibold leading-snug', active ? 'text-primary' : 'text-foreground group-hover:text-primary group-focus-visible:text-primary')}>
                   {link.text}
                 </span>
                 {link.subtitle && (
