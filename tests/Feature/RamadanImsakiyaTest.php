@@ -59,3 +59,19 @@ test('sitemap and llms.txt include ramadan pages', function () {
     expect($llms)->toContain('/muslim/ramadan')
         ->and($llms)->toContain('/muslim/ramadan/{city}');
 });
+
+test('ramadan hub carries every maghrib of the timetable for the iftar wave', function () {
+    $timetable = Facts::imsakiya(1448)['governorates'];
+
+    $this->get('/muslim/ramadan')->assertInertia(function (Assert $page) use ($timetable) {
+        $days = $page->toArray()['props']['iftarDays'];
+        expect($days)->toHaveCount(29);
+
+        foreach ($timetable as $id => $rows) {
+            foreach ($rows as $index => $row) {
+                expect($days[$index]['date'])->toBe($row['date'])
+                    ->and($days[$index]['maghrib'][$id])->toBe($row['maghrib']);
+            }
+        }
+    });
+});

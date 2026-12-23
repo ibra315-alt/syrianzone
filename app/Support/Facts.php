@@ -535,6 +535,24 @@ final class Facts
     }
 
     /**
+     * Each day's Maghrib in every governorate, for the iftar wave on the Ramadan hub.
+     *
+     * @return list<array{date: string, maghrib: array<string, string>}>
+     */
+    public static function iftarDays(int $hijriYear = 1448): array
+    {
+        $days = [];
+        foreach (self::imsakiya($hijriYear)['governorates'] as $id => $rows) {
+            foreach ($rows as $index => $row) {
+                $days[$index]['date'] = $row['date'];
+                $days[$index]['maghrib'][$id] = $row['maghrib'];
+            }
+        }
+
+        return $days;
+    }
+
+    /**
      * SANA-sourced Ramadan governorate photos and attribution metadata.
      *
      * @return array<string, array{

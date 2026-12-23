@@ -22,6 +22,7 @@ gone, and its shared links 301 to the matching sub-page.
 | GET | `/muslim/adhkar` | `Muslim/Adhkar/Index` | Morning & Evening Adhkar with daily counters |
 | GET | `/muslim/sham` | `Muslim/Sham/Index` | Authentic hadiths that name al-Sham, with references |
 | GET | `/muslim/radio` | `Muslim/Radio/Index` | Followed recitation |
+| GET | `/muslim/ramadan` | `Muslim/Ramadan/Index` | Ramadan timetable hub and the iftar wave |
 
 All are public closures in `routes/web.php` on the standard web middleware stack.
 `/roznama` is its own top-level page
@@ -47,6 +48,16 @@ Bundled offline dataset (`resources/data/sham-hadiths.json`) read through `Domai
 - **Long narrations** carry an `excerpt`, an exact passage of `text` that names al-Sham. The card opens on it and expands to the full text.
 - **Reading controls**: a sticky bar sets the text size (seven steps in rem) and shows or hides the tashkeel. Both live in `localStorage` (`sz-muslim-hadith-prefs`). Copying always gives the vowelled text with its reference.
 - **Links**: `/muslim/sham#<id>` opens one hadith, so an `id` must not change once published.
+
+### Iftar wave (`/muslim/ramadan`)
+
+`_components/IftarWave.tsx` draws Maghrib crossing the atlas map from east to west, one day at a time. The rules live in `Domain/prayer/iftarWave.ts`.
+
+- **The timetable is the only source of the minutes** (`resources/data/imsakiya/<year>.json`, sent by `Facts::iftarDays()`). A governorate lights on its own minute, never before, and `iftarWave.test.ts` checks every governorate on every day to the second.
+- **The line is a drawing.** It is fitted to the day's fourteen minutes and held back until it reaches no governorate centre early. Ground west of the line stays dark even in a governorate that has lit.
+- **Live or replay.** From midnight in Syria until the evening's wave has crossed, a day in the timetable follows the clock and offers no replay. On any other day it replays the timetable's nearest day, named by its Gregorian date.
+- **The server lights nothing**, because the page is edge cached and can be read at any minute.
+- **Reduced motion** shows a still frame and never starts by itself; the slider and the play button still work.
 
 ### Qibla compass
 

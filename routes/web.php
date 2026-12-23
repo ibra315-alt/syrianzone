@@ -178,6 +178,7 @@ Route::get('/muslim/ramadan', function () {
     return Inertia::render('Muslim/Ramadan/Index', [
         'meta' => $imsakiya['meta'],
         'images' => \App\Support\Facts::ramadanImages(),
+        'iftarDays' => \App\Support\Facts::iftarDays(1448),
         'todayInfo' => \App\Http\Controllers\PrayerController::todaySyriaInfo(),
     ]);
 });

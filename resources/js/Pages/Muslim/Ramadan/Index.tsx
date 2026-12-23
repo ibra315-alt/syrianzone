@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
-import { Calendar, ChevronLeft, HelpCircle, Info, MapPin, MoonStar } from 'lucide-react';
+import { Calendar, ChevronLeft, HelpCircle, Info, MapPin, MoonStar, Sunset } from 'lucide-react';
 import MainLayout from '@/Layouts/MainLayout';
 import { MuslimIcon } from '@/Components/Icons/ProjectIcons';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/Components/ui/accordion';
 import { Alert, AlertDescription } from '@/Components/ui/alert';
 import { Badge } from '@/Components/ui/badge';
 import { Card, CardContent } from '@/Components/ui/card';
+import IftarWave from '../_components/IftarWave';
 import MuslimShell from '../_components/MuslimShell';
 import { governoratesByPickerOrder } from '@/Domain/geography/governorates';
 import {
@@ -16,15 +17,17 @@ import {
   type RamadanImageCredit,
   type TodaySyriaInfo,
 } from '@/Domain/prayer/ramadan';
+import type { IftarDay } from '@/Domain/prayer/iftarWave';
 import { formatGregorianSyrianShort } from '@/Lib/syrian-date';
 
 interface RamadanHubProps {
   meta: ImsakiyaMeta;
   images: Record<string, RamadanImageCredit>;
+  iftarDays: IftarDay[];
   todayInfo: TodaySyriaInfo;
 }
 
-export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
+export default function Index({ meta, images, iftarDays, todayInfo }: RamadanHubProps) {
   const cities = governoratesByPickerOrder();
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
@@ -111,6 +114,14 @@ export default function Index({ meta, images, todayInfo }: RamadanHubProps) {
               </div>
             </CardContent>
           </Card>
+
+          <section aria-labelledby="ramadan-wave-heading">
+            <h2 id="ramadan-wave-heading" className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
+              <Sunset className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span>موجة الإفطار</span>
+            </h2>
+            <IftarWave days={iftarDays} today={todayInfo.iso} />
+          </section>
 
           {/* Official moon-sighting note */}
           <Alert>

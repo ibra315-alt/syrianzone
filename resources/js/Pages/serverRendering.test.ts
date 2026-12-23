@@ -13,6 +13,7 @@ import {
     AMAN_REELS,
 } from '@/Domain/aman/content';
 import { SHAM_HADITHS } from '@/Domain/shamHadiths/data';
+import imsakiya from '../../data/imsakiya/1448.json';
 import telecom from '../../data/atlas-telecom.json';
 
 /**
@@ -471,6 +472,36 @@ describe('pages render their content on the server', () => {
         expect(html).toContain('173.4°');
         expect(html).toContain('/muslim/ramadan/aleppo');
         expect(html).toContain('مواقيت الصلاة في محافظات أخرى');
+    });
+
+    it('renders the iftar wave on the server with every Maghrib in order and nothing lit', async () => {
+        const iftarDays = imsakiya.governorates.damascus.map(({ date }, index) => ({
+            date,
+            maghrib: Object.fromEntries(
+                Object.entries(imsakiya.governorates).map(([id, rows]) => [id, rows[index].maghrib]),
+            ),
+        }));
+        const html = await renderOnServer(
+            'Muslim/Ramadan/Index',
+            {
+                meta: imsakiya.meta,
+                images: {},
+                iftarDays,
+                // An edge-cached page can be read at any minute of a fasting day.
+                todayInfo: { iso: '2027-02-08', gregorian_ar: 'الاثنين، 8 شباط 2027' },
+            },
+            '/muslim/ramadan',
+        );
+        const wave = html.slice(html.indexOf('ramadan-wave-heading'), html.indexOf('تنويه حول تحرّي الهلال'));
+
+        expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+        expect(wave).toContain('الاثنين، 8 شباط 2027');
+        expect(wave.slice(wave.indexOf('<ol')).match(/\d\d:\d\d/g)).toEqual([
+            '17:50', '17:54', '17:58', '18:05', '18:07', '18:08', '18:09',
+            '18:11', '18:12', '18:13', '18:13', '18:13', '18:15', '18:15',
+        ]);
+        expect(wave).not.toContain('opacity-100');
+        expect(wave).not.toContain('حان المغرب');
     });
 
     it('renders Morning and Evening Adhkar on the server with one h1, one main, and authentic entries', async () => {
