@@ -629,6 +629,10 @@ describe('pages render their content on the server', () => {
         expect(cleanHouse).toContain('أسماء أعضاء مجلس الشعب السوري حسب المحافظة');
         expect(cleanHouse).toContain('href="/house/members/73"');
         expect(cleanHouse).toContain('مصطفى عبدالوهاب موسى');
+        // One spelling per governorate, whatever the roster's source wrote.
+        expect(cleanHouse).toContain('إدلب');
+        expect(cleanHouse).not.toContain('ادلب');
+        expect(cleanHouse).not.toContain('حماه');
 
         const memberHtml = await renderOnServer(
             'House/Show',
