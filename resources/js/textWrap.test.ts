@@ -24,4 +24,13 @@ describe('text line wrap', () => {
 
     expect(rule).toContain('text-wrap-style: pretty');
   });
+
+  it('gives the display font the word space it lacks, and no extra to the system font', () => {
+    const rule = css.match(/\n\s*h1, h2, h3, \.font-display, \.sz-display \{[^}]*\}/)?.[0] ?? '';
+    const systemFont = css.match(/html\[data-font="system"\] body \{[^}]*\}/)?.[0] ?? '';
+
+    expect(rule).toContain('word-spacing: var(--site-display-word-spacing)');
+    expect(css).toContain('--site-display-word-spacing: 0.14em;');
+    expect(systemFont).toContain('--site-display-word-spacing: 0;');
+  });
 });
