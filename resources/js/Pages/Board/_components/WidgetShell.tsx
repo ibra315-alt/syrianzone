@@ -34,13 +34,20 @@ export function WidgetShell(props: {
   const tileActions = useTileActions();
 
   return (
-    <div dir="rtl" aria-busy={props.loading || props.refreshing} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-card">
+    <div dir="rtl" aria-busy={props.loading || props.refreshing} className="sz-tile relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border bg-card">
       {/* No live region here: a board of polling tiles would talk on every
           background refetch. aria-busy is enough for the loading state. */}
 
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
+      {/* The border, the header and the icon chip take the tile's category
+          colour (sz-tile* in app.css). The chip is taller than the title's
+          line; -my-1 keeps the header the same height. */}
+      <div className="sz-tile-head flex shrink-0 items-center gap-2 border-b px-3 py-2">
         {/* the narrowest tile has no room for the icon beside the edit controls */}
-        {!tileActions && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+        {!tileActions && (
+          <span className="sz-tile-chip -my-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+        )}
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{props.title}</h2>
         {tileActions}
       </div>
