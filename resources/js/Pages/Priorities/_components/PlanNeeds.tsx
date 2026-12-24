@@ -3,7 +3,7 @@ import { Check, Plus } from 'lucide-react';
 import { Card } from '@/Components/ui/card';
 import { cn } from '@/Lib/utils';
 import { needs, tangle, type Need, type Plan } from '../_lib/plan';
-import { tileToken } from '../_lib/tiles';
+import ScaffoldSign from './ScaffoldSign';
 
 function NeedRow({ need, onAdd }: { need: Need; onAdd: (id: string) => void }) {
   const row = useRef<HTMLLIElement>(null);
@@ -16,11 +16,11 @@ function NeedRow({ need, onAdd }: { need: Need; onAdd: (id: string) => void }) {
   return (
     <li ref={row} tabIndex={-1} className="py-3.5 first:pt-0 last:pb-0">
       <p className="flex items-start gap-2.5 text-[15px] font-bold leading-snug text-foreground">
-        <span className="mt-1.5 size-2.5 shrink-0 rounded-[3px]" style={{ background: `hsl(${tileToken(need.topic.id)})` }} aria-hidden="true" />
+        <ScaffoldSign topicId={need.topic.id} waiting={need.missing.length > 0} />
         {need.sub.name}
       </p>
       {need.missing.length > 0 && (
-        <div className="ps-5">
+        <div className="ps-8.5">
           <p className="mt-1.5 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">{need.warning}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {need.missing.map((sub) => (
@@ -34,7 +34,7 @@ function NeedRow({ need, onAdd }: { need: Need; onAdd: (id: string) => void }) {
         </div>
       )}
       {need.dependent && need.missing.length === 0 && (
-        <p className="mt-1 flex items-center gap-1.5 ps-5 text-sm text-muted-foreground">
+        <p className="mt-1 flex items-center gap-1.5 ps-8.5 text-sm text-muted-foreground">
           <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
           اخترت ما يجب أن يسبقه
         </p>

@@ -10,6 +10,7 @@ import { tileToken } from '../_lib/tiles';
 import City from './City';
 import Rosette from './Rosette';
 import RosetteHeart from './RosetteHeart';
+import ScaffoldSign from './ScaffoldSign';
 import SkyPanel from './SkyPanel';
 import ThreeStars from './ThreeStars';
 import { TOPIC_ICONS } from './topicIcons';
@@ -52,8 +53,16 @@ export default function SharedPlan({ plan, sky, onStart }: { plan: Plan; sky: Sk
         {chosen.length > 0 && (
           <div className="mt-4">
             <h3 className="text-sm font-semibold text-muted-foreground">الأكثر إلحاحاً</h3>
-            <ul className="mt-1.5 list-disc space-y-1 ps-5 text-[15px] leading-relaxed text-foreground">
-              {chosen.map((need) => <li key={need.sub.id}>{need.sub.name}</li>)}
+            <ul className="mt-2 space-y-1.5 text-[15px] leading-snug text-foreground">
+              {chosen.map((need) => (
+                <li key={need.sub.id} className="flex items-start gap-2.5">
+                  <ScaffoldSign topicId={need.topic.id} waiting={need.missing.length > 0} />
+                  <span>
+                    {need.sub.name}
+                    {need.missing.length > 0 && <span className="sr-only">، ينقصه ما يجب أن يسبقه</span>}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
         )}

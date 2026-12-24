@@ -36,7 +36,11 @@ const standing = ({ side, height }: SkyPlace, between: boolean): CSSProperties =
   marginTop: -24,
 });
 
-/** The sky behind a street, with what is really up there. Night brings its own dark colours in every theme. */
+/**
+ * The sky behind a street, with what is really up there. Night brings its own
+ * dark colours in every theme. It starts a pixel above the panel, which cuts it
+ * off: html2canvas repeats a gradient, and leaves a row of its end at the top.
+ */
 export default function SkyPanel({ sky, ink, between = false, className, style, children }: Props) {
   const light = sky && (sky.sun ?? sky.moon);
 
@@ -45,7 +49,7 @@ export default function SkyPanel({ sky, ink, between = false, className, style, 
       className={className} style={{ position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', ...style }}>
       {sky && (
         <div dir="ltr" aria-hidden="true" className="sz-sky"
-          style={{ position: 'absolute', inset: 0, background: `linear-gradient(${ink.ground}, ${ink.low})` }}>
+          style={{ position: 'absolute', inset: '-1px 0 0', background: `linear-gradient(${ink.ground}, ${ink.low})` }}>
           {sky.phase === 'night' && STARS.map(([left, top, size]) => (
             <span key={left} style={{ position: 'absolute', left: `${left}%`, top: `${top}%`, width: size, height: size, borderRadius: size, background: ink.moon, opacity: 0.75 }} />
           ))}

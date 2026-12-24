@@ -47,7 +47,7 @@ export default function PlanResult({ plan, sky, onGovernorate, linkTo, onSave, c
         </div>
         <div className={cn('relative mx-auto mt-1 w-[58%] max-w-60 sm:-mt-7', complete && !risen && 'sz-star-rise')}
           onAnimationEnd={(event) => event.animationName === 'sz-star-rise' && setRisen(true)}>
-          {complete && <span aria-hidden="true" className="sz-halo absolute -inset-[16%]" />}
+          {complete && !risen && <span aria-hidden="true" className="sz-halo absolute -inset-[16%]" />}
           <Rosette plan={plan} ink={ink} marked pointed={pointed} onPoint={setPointed}
             className={cn('sz-rosette', complete && 'sz-rosette-complete')}>
             <RosetteHeart plan={plan} pointed={pointed} />

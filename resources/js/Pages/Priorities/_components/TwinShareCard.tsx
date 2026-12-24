@@ -7,6 +7,8 @@ import { TOPICS } from '../data';
 import { shareInk } from '../_lib/ink';
 import { INVITER, agreement, pointsOf, type Plan } from '../_lib/plan';
 import { shareSky } from '../_lib/sky';
+import StreetNames from './StreetNames';
+import { TOPIC_ICONS } from './topicIcons';
 import TwinStreets from './TwinStreets';
 
 interface Props {
@@ -57,16 +59,19 @@ function PointsFacing({ mine, theirs, tokens }: { mine: Plan; theirs: Plan; toke
   );
 }
 
-/** Which file each colour is, for the square picture, which has no room for the points. */
-function ColourKey({ tokens }: { tokens: ShareBrandTokens }) {
+/** Which file each icon is, for the square picture, whose streets are too small for names. */
+function FileKey({ tokens }: { tokens: ShareBrandTokens }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-      {TOPICS.map((topic) => (
-        <span key={topic.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: tokens.ink }}>
-          <span style={{ width: 11, height: 11, borderRadius: 3, backgroundColor: shareInk(tokens).tile(topic.id) }} />
-          {topic.shortName}
-        </span>
-      ))}
+      {TOPICS.map((topic) => {
+        const Icon = TOPIC_ICONS[topic.id];
+        return (
+          <span key={topic.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: tokens.ink }}>
+            <Icon width={14} height={14} color={shareInk(tokens).tile(topic.id)} style={{ flexShrink: 0 }} />
+            {topic.shortName}
+          </span>
+        );
+      })}
     </div>
   );
 }
@@ -74,26 +79,42 @@ function ColourKey({ tokens }: { tokens: ShareBrandTokens }) {
 /** Two finished plans in one picture: both streets on one ground, and how far they agree. */
 const TwinShareCard = forwardRef<HTMLDivElement, Props>(function TwinShareCard({ mine, theirs, moonAngle, themeId, format }, ref) {
   const isStory = format === 'story';
+  const percent = `${agreement(mine, theirs)}%`;
+  const display = { fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: 30, lineHeight: 1.2 };
 
   return (
     <BrandShareFrame ref={ref} id="story-card-canvas" themeId={themeId} moduleLabel="أولويات سوريا" shareUrl="syrian.zone/priorities" format={format}>
       {(tokens) => (
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: isStory ? 12 : 6, flex: '1 1 auto' }}>
-          <div>
-            {isStory && <div style={{ fontSize: 14, fontWeight: 700, color: tokens.primary }}>أولوياتنا لسوريا</div>}
-            <div style={{ fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT, fontSize: 30, lineHeight: 1.2, marginTop: isStory ? 4 : 0, color: tokens.ink }}>
-              اتفقنا على {agreement(mine, theirs)}%
+          {isStory && (
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: tokens.primary }}>أولوياتنا لسوريا</div>
+              <div style={{ ...display, marginTop: 4, color: tokens.ink }}>اتفقنا على {percent}</div>
             </div>
-          </div>
-          <div>
-            <TwinStreets plans={[mine, theirs]} sky={shareSky(tokens.isDark, moonAngle)} ink={shareInk(tokens)}
-              rosette={isStory ? '64%' : '40%'} style={{ margin: '0 -26px' }} />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: 10 }}>
+          )}
+          <div style={{ position: 'relative' }}>
+            <TwinStreets plans={[mine, theirs]} sky={{ ...shareSky(tokens.isDark, moonAngle), ...(!isStory && { sun: null, moon: null }) }} ink={shareInk(tokens)}
+              rosette={isStory ? '64%' : '46%'} style={{ margin: '0 -26px' }} />
+            {!isStory && (
+              <div style={{ position: 'absolute', top: 32, left: 0, right: 0, textAlign: 'center', color: tokens.ink }}>
+                <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>اتفقنا على</div>
+                {/* The Arabic letter mark sets the sign where it stands after words. */}
+                <div style={{ ...display, fontSize: 36 }}>{`\u061c${percent}`}</div>
+              </div>
+            )}
+            {!isStory && (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', margin: '6px -26px 0' }}>
+                {[mine, theirs].map((plan, i) => (
+                  <StreetNames key={i} plan={plan} size={12} ink={tokens.ink} muted={tokens.muted} tile={shareInk(tokens).tile} />
+                ))}
+              </div>
+            )}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: isStory ? 10 : 6 }}>
               <Owner name="أنا" plan={mine} tokens={tokens} inline={!isStory} />
               <Owner name={INVITER} plan={theirs} tokens={tokens} inline={!isStory} />
             </div>
           </div>
-          {isStory ? <PointsFacing mine={mine} theirs={theirs} tokens={tokens} /> : <ColourKey tokens={tokens} />}
+          {isStory ? <PointsFacing mine={mine} theirs={theirs} tokens={tokens} /> : <FileKey tokens={tokens} />}
         </div>
       )}
     </BrandShareFrame>
