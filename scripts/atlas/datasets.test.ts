@@ -115,6 +115,8 @@ describe('lib/dtm.mjs', () => {
         expect(parseRoundName('Syrian Arab Republic - Baseline Assessment - Round 2 - March 2025')).toEqual({ round: 2, period: '2025-03' });
         expect(parseRoundName('Syrian Arab Republic - Mobility snapshot')).toBeNull();
         expect(newestRound([{ name: '… Baseline Assessment - Round 9 - Oct 2025' }, { name: '… Baseline Assessment - Round 12 - January 2026' }]).round).toBe(12);
+        // A round it cannot read is not «nothing new».
+        expect(() => newestRound([{ name: '… Baseline Assessment - Round 9 - Oct 2025' }, { name: '… Baseline Assessment – Round 21 – Oct 2026' }])).toThrow('Round 21');
     });
 });
 

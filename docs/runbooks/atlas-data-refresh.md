@@ -8,9 +8,41 @@ deploy. The fetchers are in `scripts/atlas/`, the importers in
 [reference/database-schema.md](../reference/database-schema.md).
 
 Two steps are kept apart on purpose. **Fetching** needs the internet and is
-run by a person; it writes a dated snapshot under `storage/app/seed_data/atlas/`
-that is committed. **Importing** reads only committed files, so it also runs
+run by a person, or for a new DTM round by the [weekly workflow](#the-weekly-check);
+it writes a dated snapshot under `storage/app/seed_data/atlas/` that is
+committed. **Importing** reads only committed files, so it also runs
 in tests, in CI and on a fresh database.
+
+## The weekly check
+
+[`atlas-refresh.yml`](../../.github/workflows/atlas-refresh.yml) runs
+`check-freshness.mjs` every Monday, or by hand from the Actions tab. It never
+writes to `main` and never deploys.
+
+| It finds | It does |
+|---|---|
+| A new DTM round | Fetches it with the history, rebuilds `/atlas/my-town` and opens a **draft** pull request with the figures before and after |
+| Any other stale source | Lists it on the run's page as a warning and stays green: a person refreshes it with the steps below |
+| A source that does not answer, or a workbook whose layout changed | Fails, so it is not mistaken for "nothing new" |
+
+**Reviewing the pull request.** Its text lists the steps. Two things are
+different from an ordinary one:
+
+- **Some tests fail on purpose.** `AtlasImportSnapshotsTest` and the tests
+  named in `PINNED` (`scripts/atlas/dtm-pull-request.mjs`) hold the last
+  round's figures, so that no new figure goes live unread. Update them on the
+  pull request's branch, taking the national totals from IOM's own summary.
+  The text lists any other failure apart, as a fault. A new test that holds a
+  round's figures belongs in `PINNED`.
+- **The checks wait for a person.** GitHub holds the checks of a pull request
+  opened by a workflow until someone with write access presses "Approve
+  workflows to run".
+
+A round is proposed once: closing its pull request rejects it, and the next
+weekly run does not open it again. To get it back, reopen that pull request.
+
+It needs one repository setting: Settings → Actions → General → "Allow GitHub
+Actions to create and approve pull requests". It uses no secret.
 
 ## When
 
@@ -21,6 +53,7 @@ in tests, in CI and on a fresh database.
 | WFP rainfall (CHIRPS) | `rainfall/<newest dekad>/` | Every 2 weeks from October to May; monthly otherwise | `node scripts/atlas/fetch-rainfall.mjs`, then `node scripts/atlas/fetch-chirps.mjs` (the changed districts; the first run takes an hour or more, see below) |
 | WorldPop (modelled population) | `worldpop/<year>/` | Once a year, in January (the grid is modelled to 2030; a new WorldPop release also calls for a re-run) | `node scripts/atlas/fetch-worldpop.mjs <year>` |
 | ERA5 climate (Open-Meteo) | `climate/<month>/` | Monthly | `node scripts/atlas/fetch-climate.mjs` (≈ 5 minutes: it waits for Open-Meteo's rate limit) |
+| NASA night lights (`/atlas/nights`, `/atlas/my-town`) | `resources/data/atlas-nights.json` | Monthly, about 10 days after the month ends | By hand, with the maintainer's `EARTHDATA_TOKEN`: [modules/atlas.md](../modules/atlas.md) § Stage and review a continuity refresh, then `npm run map:towns` |
 | Ookla speed tests (`/atlas/telecom`) | `telecom/ookla/<quarter>/` | Quarterly, if the new quarter covers Syria (see § Telecom) | `python3 scripts/atlas/fetch-ookla.py <year> <quarter>`, then `npm run map:telecom -- --snapshot <year>-q<n>` |
 | OCHA populated places (Arabic town names, `/atlas/my-town`) | `place-names/` | When OCHA publishes a new list (rare) | `node scripts/atlas/fetch-place-names.mjs`, then `npm run map:towns` |
 | Official administrative divisions | `admin-divisions/<date>/`, `districts.json` | When `check-admin-divisions` reports a change | `node scripts/atlas/fetch-admin-divisions.mjs`, then a review of `districts.json` |
@@ -30,9 +63,13 @@ in tests, in CI and on a fresh database.
 1. **See what is stale.**
 
    ```bash
-   node scripts/atlas/check-freshness.mjs      # exits 1 when a source has a newer release
+   node scripts/atlas/check-freshness.mjs      # exits 1 when a source has a newer release, 2 when one did not answer
    node scripts/atlas/check-admin-divisions.mjs
    ```
+
+   A month of night lights counts only when NASA made both of Syria's tiles
+   after the month ended. NASA put November 2026 online on 13 November, with
+   at most 13 of its 30 nights: do not publish such a month.
 
 2. **Fetch.** Run the fetcher of each stale source. It writes a new folder next
    to the old one; keep the old one (the importer reads the newest, and the

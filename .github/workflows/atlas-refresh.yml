@@ -1,0 +1,127 @@
+name: atlas refresh
+
+# Looks every week for newer figures behind /atlas and /atlas/my-town. A new
+# IOM survey round is fetched and proposed as a draft pull request; every other
+# stale source is only reported, because it needs a person (a NASA sign-in, an
+# hour of downloads). It never writes to main and never deploys: a person
+# reviews the figures and merges. Runbook: docs/runbooks/atlas-data-refresh.md.
+on:
+  schedule:
+    - cron: '0 6 * * 1' # monday 09:00 damascus
+  workflow_dispatch:
+
+concurrency:
+  group: atlas-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: look for newer releases
+    # Forks run it by hand only.
+    if: github.repository == 'syrianzone/syrianzone' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      dtm: ${{ steps.freshness.outputs.dtm }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      # Exit 1 with a STALE line is news, not a failure. Anything else but 0
+      # means a source could not be read: the job fails at the end, after a new
+      # round found before that is passed on.
+      - name: check every source
+        id: freshness
+        run: |
+          code=0
+          node scripts/atlas/check-freshness.mjs >freshness.txt 2>errors.txt || code=$?
+          if [ "$code" = 1 ] && grep -q '^STALE' freshness.txt; then code=0; fi
+          cat freshness.txt errors.txt
+          {
+            echo '## Atlas sources'
+            echo '```'
+            cat freshness.txt errors.txt
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          grep '^STALE' freshness.txt | sed 's/^/::warning title=Atlas source out of date::/' || true
+          if grep -q '^STALE dtm' freshness.txt; then echo 'dtm=stale' >>"$GITHUB_OUTPUT"; fi
+          echo "code=$code" >>"$GITHUB_OUTPUT"
+
+      - name: fail when a source could not be read
+        if: steps.freshness.outputs.code != '0'
+        run: exit 1
+
+  propose:
+    name: propose the new IOM round
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.dtm == 'stale' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      - name: fetch the round and rebuild the page's figures
+        id: round
+        run: |
+          node scripts/atlas/fetch-dtm.mjs
+          node scripts/atlas/fetch-dtm-history.mjs
+          npm run map:towns
+          # The history is fetched whole: drop the rounds where only the date of the fetch changed.
+          git diff --name-only -- storage/app/seed_data/atlas/dtm-history | while read -r file; do
+            if [ -z "$(git diff -I'"retrieved_at"' -- "$file")" ]; then git checkout -- "$file"; fi
+          done
+          round=$(ls storage/app/seed_data/atlas/dtm | sed 's/^round-//' | sort -n | tail -1)
+          echo "round=$round" >>"$GITHUB_OUTPUT"
+
+      # Tests that hold the last round's figures fail here by design. The pull
+      # request lists them, apart from any failure that is not expected.
+      - name: write the pull request text
+        run: |
+          npx vitest run --reporter=json --outputFile="$RUNNER_TEMP/vitest.json" || true
+          history=$(git diff --name-only -- storage/app/seed_data/atlas/dtm-history)
+          # shellcheck disable=SC2086 # one argument per file; the names have no spaces
+          node scripts/atlas/dtm-pull-request.mjs "$RUNNER_TEMP/vitest.json" $history >"$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >>"$GITHUB_STEP_SUMMARY"
+
+      # A round is proposed once: while its pull request is open the reviewer's
+      # edits stay, and one a person closed is not opened again. A fork's branch
+      # of the same name does not count.
+      - name: open a draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROUND: ${{ steps.round.outputs.round }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          branch="data/atlas-dtm-round-$ROUND"
+          existing=$(gh pr list --head "$branch" --state all --json url,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .url')
+          if [ -n "$existing" ]; then
+            echo "Round $ROUND already has a pull request: $existing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add storage/app/seed_data/atlas resources/data public/assets/atlas/nights
+          git commit -m "data(atlas): DTM round $ROUND"
+          gh auth setup-git
+          git push origin "$branch"
+          # Without its pull request the branch would block next week's try.
+          gh pr create --draft --base "$BASE" --head "$branch" --title "data(atlas): DTM round $ROUND" --body-file "$RUNNER_TEMP/body.md" ||
+            { git push origin --delete "$branch"; exit 1; }

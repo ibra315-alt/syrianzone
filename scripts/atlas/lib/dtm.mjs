@@ -118,8 +118,14 @@ export function parseRoundName(name) {
   return { round: Number(match[1]), period: `${match[3]}-${String(month + 1).padStart(2, '0')}` }
 }
 
-/** The newest "Baseline Assessment - Round N" resource of the HDX dataset. */
+/**
+ * The newest "Baseline Assessment - Round N" resource of the HDX dataset. A
+ * round whose name cannot be read throws: skipped, it would pass for no news.
+ */
 export function newestRound(resources) {
+  const unread = resources.find(({ name }) => /Baseline Assessment/i.test(name ?? '') && !parseRoundName(name))
+  if (unread) throw new Error(`HDX has a round whose name parseRoundName cannot read: "${unread.name}"`)
+
   return resources
     .map((resource) => ({ resource, ...parseRoundName(resource.name) }))
     .filter((item) => item.round)
