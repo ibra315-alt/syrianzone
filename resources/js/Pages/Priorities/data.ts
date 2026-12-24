@@ -11,9 +11,7 @@ export interface SubFile {
     desc: string;
 }
 
-export interface Persona {
-    emoji: string;
-    tag: string;
+interface Persona {
     title: string;
     desc: string;
 }
@@ -23,13 +21,13 @@ export interface Topic {
     name: string;
     shortName: string;
     persona: Persona;
-    emoji: string;
-    points: number;
     desc: string;
     subFiles: SubFile[];
 }
 
+/** A model plan to compare with: written by the site, not measured from people. */
 interface Comparison {
+    id: string;
     title: string;
     points: Record<string, number>;
 }
@@ -39,16 +37,13 @@ interface Dependency {
     warning: string;
 }
 
-export const INITIAL_TOPICS: Topic[] = facts.topics.map(({ sub_files, short_name, ...topic }) => ({
+export const TOPICS: Topic[] = facts.topics.map(({ sub_files, short_name, ...topic }) => ({
     ...topic,
     shortName: short_name,
-    points: 0,
     subFiles: sub_files,
 }));
 
-export const COMPARISONS: Record<string, Comparison> = Object.fromEntries(
-    facts.comparisons.map(({ id, ...comparison }) => [id, comparison as Comparison])
-);
+export const COMPARISONS: Comparison[] = facts.comparisons;
 
 export const DEPENDENCIES: Record<string, Dependency> = Object.fromEntries(
     facts.dependencies.map(({ sub_file, ...dependency }) => [sub_file, dependency])
