@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EMPTY_PLAN, agreement, decodePlan, headline, isComplete, leaders, needs, planText, remaining, stepped,
-  tangle, toggledSubFile, withPoints, type Plan,
+  EMPTY_PLAN, agreement, decodePlan, encodePlan, headline, isComplete, isSamePlan, leaders, needs, planText, remaining,
+  stepped, tangle, toggledSubFile, unready, withPoints, type Plan,
 } from './plan';
 import { encodeShareState } from '../shareState';
 
@@ -72,6 +72,13 @@ describe('sub-files', () => {
     expect(met[1].dependent).toBe(false);
   });
 
+  it('keeps a file waiting until everything its choices need is chosen', () => {
+    expect([...unready(EMPTY_PLAN)]).toEqual([]);
+    expect([...unready(plan({}, ['corruption_trials']))]).toEqual(['economy']);
+    expect([...unready(plan({}, ['corruption_trials', 'digital_banking']))]).toEqual(['economy']);
+    expect([...unready(plan({}, ['corruption_trials', 'digital_banking', 'civil_registry_digital']))]).toEqual([]);
+  });
+
   it('measures how tangled the plan is, up to 100', () => {
     expect(tangle(EMPTY_PLAN).value).toBe(10);
     expect(tangle(plan({}, ['drug_rehab'])).value).toBe(43);
@@ -90,11 +97,19 @@ describe('comparing two plans', () => {
 describe('plans kept in a link or on the device', () => {
   it('reads what it wrote and refuses anything else', () => {
     const mine = plan({ economy: 60, justice: 40 }, ['salaries']);
-    const state = encodeShareState(mine.points, mine.subFiles);
+    const state = encodeShareState(mine);
     expect(decodePlan(state)).toEqual(mine);
+    expect(decodePlan(encodePlan({ ...mine, governorate: 'hama' }))?.governorate).toBe('hama');
+    expect(decodePlan(encodePlan({ ...EMPTY_PLAN, governorate: 'hama' }))?.governorate).toBe('hama');
     expect(decodePlan('')).toBeNull();
     expect(decodePlan('not a plan')).toBeNull();
-    expect(decodePlan(encodeShareState({ bogus: 5 }, []))).toBeNull();
+    expect(decodePlan(encodeShareState({ points: { bogus: 5 }, subFiles: [] }))).toBeNull();
+  });
+
+  it('knows a plan again after its owner says where they are from', () => {
+    const mine = plan({ economy: 60, justice: 40 }, ['salaries']);
+    expect(isSamePlan(mine, { ...mine, governorate: 'hama' })).toBe(true);
+    expect(isSamePlan(mine, plan({ economy: 55, justice: 45 }, ['salaries']))).toBe(false);
   });
 });
 

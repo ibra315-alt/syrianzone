@@ -17,6 +17,9 @@ interface Props {
 
 const CHOSEN = { one: 'اخترت ملفاً فرعياً', two: 'اخترت ملفين فرعيين', few: 'ملفات فرعية مختارة', many: 'ملفاً فرعياً مختاراً' };
 
+// Stays focusable at its limit, so the keyboard keeps its place.
+const STEP_BUTTON = 'size-11 shrink-0 rounded-full bg-muted/60 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:size-10';
+
 /** One file: its points, and folded under its name the sub-files to choose from. */
 export default function TopicRow({ topic, plan, onChange, onToggleSubFile }: Props) {
   const [open, setOpen] = useState(false);
@@ -46,18 +49,18 @@ export default function TopicRow({ topic, plan, onChange, onToggleSubFile }: Pro
         </h3>
 
         <div className="flex items-center gap-2">
-          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 rounded-full bg-muted/60 sm:size-10"
-            aria-label={`أنقص ${topic.shortName}`} disabled={points === 0}
-            onClick={() => onChange((current) => stepped(current, topic.id, -1))}>
+          <Button type="button" variant="ghost" size="icon" className={STEP_BUTTON}
+            aria-label={`أنقص ${topic.shortName}`} aria-disabled={points === 0}
+            onClick={() => points > 0 && onChange((current) => stepped(current, topic.id, -1))}>
             <Minus aria-hidden="true" />
           </Button>
           <input type="range" min={0} max={BUDGET_LIMIT} value={points}
             aria-label={`نقاط ${topic.shortName}`} aria-valuetext={countPoints(points)}
             onChange={(event) => onChange((current) => withPoints(current, topic.id, Number(event.target.value)))}
-            className="sz-points-range min-w-0 flex-1" style={{ '--points': `${points}%` } as React.CSSProperties} />
-          <Button type="button" variant="ghost" size="icon" className="size-11 shrink-0 rounded-full bg-muted/60 sm:size-10"
-            aria-label={`زِد ${topic.shortName}`} disabled={remaining(plan) === 0}
-            onClick={() => onChange((current) => stepped(current, topic.id, 1))}>
+            className="sz-points-range w-0 flex-1" style={{ '--points': `${points}%` } as React.CSSProperties} />
+          <Button type="button" variant="ghost" size="icon" className={STEP_BUTTON}
+            aria-label={`زِد ${topic.shortName}`} aria-disabled={remaining(plan) === 0}
+            onClick={() => remaining(plan) > 0 && onChange((current) => stepped(current, topic.id, 1))}>
             <Plus aria-hidden="true" />
           </Button>
           <span className="sz-display w-10 shrink-0 text-center text-2xl tabular-nums text-foreground" aria-hidden="true">{points}</span>

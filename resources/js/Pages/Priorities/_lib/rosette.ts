@@ -18,6 +18,7 @@ const FIRST_RING = 3;
 const LAST_RING = FIRST_RING + PIECES_PER_PETAL - 1;
 const TURN = (2 * Math.PI) / PETALS;
 const CENTRE = ROSETTE_SIZE / 2;
+const MARK_REACH = CENTRE * 0.7;
 
 export interface Piece {
   /** The rhombus. */
@@ -71,6 +72,19 @@ function piece(petal: number, ring: number): Piece {
 export const PIECES: readonly Piece[] = Array.from({ length: PETALS }, (_, petal) =>
   Array.from({ length: PIECES_PER_PETAL }, (_, ring) => piece(petal, ring)),
 ).flat();
+
+/** Below this many points a file has no room for its mark. */
+const MARK_NEEDS = 5;
+
+/** Where each file's mark sits: half way round its pieces, half way out from the heart. */
+export function markPlaces(points: ReadonlyArray<readonly [id: string, points: number]>): Array<{ id: string; x: number; y: number }> {
+  let before = 0;
+  return points.flatMap(([id, count]) => {
+    const angle = ((before + count / 2) / PIECES.length) * 2 * Math.PI;
+    before += count;
+    return count < MARK_NEEDS ? [] : [{ id, x: CENTRE + MARK_REACH * Math.sin(angle), y: CENTRE - MARK_REACH * Math.cos(angle) }];
+  });
+}
 
 /** Who owns each piece: every file takes as many neighbouring pieces as it has points. */
 export function assignPieces(points: ReadonlyArray<readonly [id: string, points: number]>): Array<string | null> {

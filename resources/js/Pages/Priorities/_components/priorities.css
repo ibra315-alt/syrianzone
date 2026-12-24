@@ -48,8 +48,10 @@
     border-radius: 9999px;
 }
 
-/* A piece is laid from the heart of its petal outwards. */
-.sz-piece {
+/* Everything that moves is kept to the page: the picture being saved is a fresh
+   copy, caught at the first frame of whatever would play in it.
+   A piece is laid from the heart of its petal outwards. */
+.sz-scene-live .sz-piece {
     transform-box: fill-box;
     transform-origin: center;
     animation: sz-piece-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
@@ -57,12 +59,12 @@
 }
 
 /* A plan that arrives whole is laid petal by petal, around the clock. */
-.sz-rosette-sweep .sz-piece {
+.sz-scene-live .sz-rosette-sweep .sz-piece {
     animation-delay: calc(var(--petal) * 30ms + var(--ring) * 35ms);
 }
 
 /* The hundredth piece sends one wave of light through all of them. */
-.sz-rosette-complete .sz-piece {
+.sz-scene-live .sz-rosette-complete .sz-piece {
     animation: sz-piece-shine 620ms ease-in-out backwards;
     animation-delay: calc(var(--ring) * 90ms);
 }
@@ -81,14 +83,79 @@
     }
 }
 
+/* The hour is known only in the browser: its sky fades in over the card. */
+.sz-scene-live .sz-sky {
+    animation: sz-fade-in 500ms ease-out backwards;
+}
+
+/* A night panel re-scopes the tokens; the utilities read them through these. */
+.sz-scene-live[data-theme] {
+    --color-foreground: hsl(var(--foreground));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-card: hsl(var(--card));
+    --color-border: hsl(var(--border));
+    --color-ring: hsl(var(--ring));
+}
+
+.sz-scene-live .sz-scaffold {
+    animation: sz-fade-in 260ms ease-out backwards;
+}
+
+.sz-halo {
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, hsl(var(--sky-sun) / 0) 42%, hsl(var(--sky-sun) / 0.55) 72%, hsl(var(--sky-sun) / 0));
+}
+
+/* The hundredth point: the finished rosette sinks behind the street and rises
+   over it, then the wave of light crosses it. The last part of the time is that
+   wave, so the class can go when the animation ends. */
+.sz-star-rise {
+    animation: sz-star-rise 2600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sz-scene-live .sz-star-rise .sz-rosette-complete .sz-piece {
+    animation-delay: calc(1300ms + var(--ring) * 90ms);
+}
+
+@keyframes sz-star-rise {
+    0% {
+        opacity: 1;
+        transform: none;
+    }
+
+    8% {
+        opacity: 0;
+        transform: none;
+    }
+
+    8.1% {
+        opacity: 0;
+        transform: translateY(62%) scale(0.86);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    55% {
+        transform: none;
+    }
+}
+
+@keyframes sz-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
 /* A floor rises into place, and the roof rides up on it. */
-.sz-floor {
+.sz-scene-live .sz-floor {
     transform-box: fill-box;
     transform-origin: bottom;
     animation: sz-floor-in 260ms ease-out backwards;
 }
 
-.sz-roof {
+.sz-scene-live .sz-roof {
     transition: transform 260ms ease-out;
 }
 
@@ -100,15 +167,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sz-floor {
+    .sz-star-rise,
+    .sz-scene-live .sz-sky,
+    .sz-scene-live .sz-scaffold,
+    .sz-scene-live .sz-floor,
+    .sz-scene-live .sz-rosette .sz-piece {
         animation: none;
     }
 
-    .sz-roof {
+    .sz-scene-live .sz-roof {
         transition: none;
-    }
-
-    .sz-rosette .sz-piece {
-        animation: none;
     }
 }

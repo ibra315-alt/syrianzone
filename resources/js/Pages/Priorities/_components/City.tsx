@@ -1,31 +1,15 @@
 import type { ReactNode } from 'react';
 import { TOPICS } from '../data';
-import { STEP, pointsOf, type Plan } from '../_lib/plan';
-import { tileToken } from '../_lib/tiles';
+import type { SceneInk } from '../_lib/ink';
+import { STEP, pointsOf, unready, type Plan } from '../_lib/plan';
+import Landmark from './Landmark';
 
 const WIDTH = 400;
-const HEIGHT = 132;
-const GROUND = 125;
+const GROUND = 156;
 const LOT = 62;
 const BODY = 50;
 const BASE = 16;
 const TALLEST = 74;
-
-export interface CityInk {
-  tile: (topicId: string) => string;
-  light: string;
-  shade: string;
-  plot: string;
-  ground: string;
-}
-
-const PAGE_INK: CityInk = {
-  tile: (topicId) => `hsl(${tileToken(topicId)})`,
-  light: 'hsl(var(--card))',
-  shade: 'hsl(var(--foreground) / 0.14)',
-  plot: 'hsl(var(--muted-foreground) / 0.25)',
-  ground: 'hsl(var(--foreground) / 0.75)',
-};
 
 const arch = (x: number, y: number, w: number, h: number) =>
   `M${x} ${y} v${-(h - w / 2)} a${w / 2} ${w / 2} 0 0 1 ${w} 0 v${h - w / 2} Z`;
@@ -56,43 +40,85 @@ const DOORS: Record<string, string> = {
   digital: 'M5 0 v-11 h18 v11 Z M27 0 v-11 h18 v11 Z',
 };
 
-function Building({ id, points, floor, x, ink }: { id: string; points: number; floor: number; x: number; ink: CityInk }) {
-  const floors = Math.ceil(points / STEP);
+/** The same windows stay lit from one minute to the next, and no two buildings alike. */
+const isLit = (id: string, floor: number, window: number, inTen: number) =>
+  (id.charCodeAt(0) * 3 + floor * 7 + window * window * 5 + floor * window) % 10 < inTen;
+
+/** Poles, planks and a brace around work that cannot open yet. */
+function Scaffold({ height, ink }: { height: number; ink: SceneInk }) {
+  const poles = [-4.5, 14.5, 35.5, 54.5];
+  const planks = Array.from({ length: Math.floor(height / 13) }, (_, i) => -(i + 1) * 13);
+  return (
+    <g className="sz-scaffold" fill="none" stroke={ink.line} strokeWidth={1.1} strokeLinecap="round" opacity={0.7}>
+      <path d={poles.map((x) => `M${x} 0 V${-height - 5}`).join(' ')} />
+      <path d={planks.map((y) => `M-7 ${y} H57`).join(' ')} strokeWidth={1.8} />
+      <path d={planks.map((y, i) => (i % 2 ? `M-4.5 ${y + 13} L14.5 ${y} M35.5 ${y + 13} L54.5 ${y}` : `M14.5 ${y + 13} L-4.5 ${y} M54.5 ${y + 13} L35.5 ${y}`)).join(' ')} strokeWidth={0.7} />
+    </g>
+  );
+}
+
+function Building({ id, floors, floor, ink }: { id: string; floors: number; floor: number; ink: SceneInk }) {
   const top = -(BASE + floors * floor);
 
-  if (points === 0) return <rect x={x} y={GROUND - 4} width={BODY} height={4} rx={1} fill={ink.plot} />;
   return (
-    <g transform={`translate(${x} ${GROUND})`} fill={ink.tile(id)} className="sz-building">
+    <g fill={ink.tile(id)}>
       <rect y={-BASE} width={BODY} height={BASE} />
       {Array.from({ length: floors }, (_, i) => {
         const y = -(BASE + (i + 1) * floor);
         return (
-          <g key={i} className="sz-floor" style={{ '--floor': i } as React.CSSProperties}>
+          <g key={i} className="sz-floor">
             <rect y={y} width={BODY} height={floor + 0.4} />
-            {[7, 17.5, 28, 38.5].map((wx) => (
-              <rect key={wx} x={wx} y={y + floor * 0.3} width={4.5} height={floor * 0.5} rx={0.8} fill={ink.light} opacity={0.85} />
+            {[7, 17.5, 28, 38.5].map((x, window) => (
+              <rect key={x} x={x} y={y + floor * 0.3} width={4.5} height={floor * 0.5} rx={0.8}
+                fill={isLit(id, i, window, ink.lampsInTen) ? ink.lamp : ink.window} />
             ))}
           </g>
         );
       })}
       <g className="sz-roof" style={{ transform: `translateY(${top}px)` }}>{ROOFS[id]}</g>
-      <path d={DOORS[id]} fill={ink.light} opacity={0.9} />
+      <path d={DOORS[id]} fill={ink.lampsInTen > 0 ? ink.lamp : ink.window} />
       <path d={`M${BODY / 2} 0 V${top} h${BODY / 2} V0 Z`} fill={ink.shade} />
     </g>
   );
 }
 
-/** The plan as a street: one building to a file, one floor to five points. Its numbers are in the rows. */
-export default function City({ plan, ink = PAGE_INK, className }: { plan: Plan; ink?: CityInk; className?: string }) {
-  const most = Math.max(1, ...TOPICS.map((topic) => Math.ceil(pointsOf(plan, topic.id) / STEP)));
-  const floor = Math.min(11, TALLEST / most);
+const floorsIn = (plan: Plan, id: string) => Math.ceil(pointsOf(plan, id) / STEP);
+
+interface Props {
+  plan: Plan;
+  ink: SceneInk;
+  /** The plan of the street next to it: both then build to one scale. */
+  beside?: Plan;
+  className?: string;
+}
+
+/**
+ * The plan as a street: one building to a file, one floor to five points, in
+ * scaffolding while something it needs is missing. The rows say the same in words.
+ */
+export default function City({ plan, ink, beside = plan, className }: Props) {
+  const floorsOf = (id: string) => floorsIn(plan, id);
+  const floor = Math.min(11, TALLEST / Math.max(1, ...TOPICS.map(({ id }) => Math.max(floorsOf(id), floorsIn(beside, id)))));
+  const waiting = unready(plan);
 
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className={className} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      {TOPICS.map((topic, i) => (
-        <Building key={topic.id} id={topic.id} points={pointsOf(plan, topic.id)} floor={floor} ink={ink} x={WIDTH - 20 - BODY - i * LOT} />
-      ))}
-      <rect y={GROUND} x={6} width={WIDTH - 12} height={2.5} rx={1.25} fill={ink.ground} />
+    <svg viewBox={`0 0 ${WIDTH} ${GROUND + 3}`} className={className} style={{ display: 'block', width: '100%' }} aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <g transform={`translate(${WIDTH / 2} ${GROUND})`}>
+        <path d="M-200 0 V-20 C-150 -38 -90 -12 -20 -22 S110 -42 200 -18 V0 Z" fill={ink.far} opacity={0.45} />
+        {plan.governorate && <Landmark governorate={plan.governorate} ink={ink} />}
+      </g>
+      {TOPICS.map((topic, i) => {
+        const floors = floorsOf(topic.id);
+        return (
+          <g key={topic.id} transform={`translate(${WIDTH - 20 - BODY - i * LOT} ${GROUND})`}>
+            {floors > 0
+              ? <Building id={topic.id} floors={floors} floor={floor} ink={ink} />
+              : <rect y={-4} width={BODY} height={4} rx={1} fill={ink.line} opacity={0.3} />}
+            {waiting.has(topic.id) && <Scaffold height={floors > 0 ? BASE + floors * floor : 26} ink={ink} />}
+          </g>
+        );
+      })}
+      <rect y={GROUND} width={WIDTH} height={3} fill={ink.line} opacity={0.8} />
     </svg>
   );
 }

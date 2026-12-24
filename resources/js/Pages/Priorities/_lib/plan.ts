@@ -1,11 +1,15 @@
+import { GOVERNORATES } from '@/Domain/geography/governorates';
 import { formatArabicCount } from '@/Lib/arabicCount';
 import {
   BUDGET_LIMIT, COMPLEXITY, DEPENDENCIES, MAX_SUBFILES_CHECKED, TOPICS, complexityLevel, type SubFile, type Topic,
 } from '../data';
 import { decodeShareState, encodeShareState, type SharedPriorities } from '../shareState';
 
-/** What a person chose: points for each file, and the sub-files that matter most. */
+/** What a person chose: points for each file, the sub-files that matter most, and their governorate. */
 export type Plan = SharedPriorities;
+
+/** Whoever sent the link that is open. */
+export const INVITER = 'صاحب الدعوة';
 
 export const EMPTY_PLAN: Plan = { points: {}, subFiles: [] };
 
@@ -15,6 +19,7 @@ export const STEP = 5;
 const KNOWN = {
   topics: TOPICS.map((topic) => topic.id),
   subFiles: TOPICS.flatMap((topic) => topic.subFiles.map((sub) => sub.id)),
+  governorates: GOVERNORATES.map(({ id }) => id),
   budget: BUDGET_LIMIT,
   maxSubFiles: MAX_SUBFILES_CHECKED,
 };
@@ -103,6 +108,10 @@ export function needs(plan: Plan): Need[] {
   });
 }
 
+/** The files that hold a sub-file still waiting for one that must come first. */
+export const unready = (plan: Plan): Set<string> =>
+  new Set(needs(plan).filter((need) => need.missing.length > 0).map((need) => need.topic.id));
+
 /** How tangled the chosen sub-files are, from 0 to 100, and what that means. */
 export function tangle(plan: Plan): { value: number; label: string; explanation: string } {
   if (plan.subFiles.length === 0) return { value: COMPLEXITY.base, ...COMPLEXITY.empty };
@@ -120,13 +129,17 @@ export const agreement = (a: Plan, b: Plan): number =>
   TOPICS.reduce((sum, topic) => sum + Math.min(pointsOf(a, topic.id), pointsOf(b, topic.id)), 0);
 
 export const encodePlan = (plan: Plan): string =>
-  encodeShareState(Object.fromEntries(TOPICS.map((topic) => [topic.id, pointsOf(plan, topic.id)])), plan.subFiles);
+  encodeShareState({ ...plan, points: Object.fromEntries(TOPICS.map((topic) => [topic.id, pointsOf(plan, topic.id)])) });
 
-/** A plan from a link. Null when it is not one, or holds nothing. */
+/** A plan from a link or this device. Null when it is not one, or holds nothing. */
 export function decodePlan(state: string): Plan | null {
   const plan = decodeShareState(state, KNOWN);
-  return plan && !isEmpty(plan) ? plan : null;
+  return plan && !(isEmpty(plan) && !plan.governorate) ? plan : null;
 }
+
+/** The same choices, wherever their owner has since said they are from. */
+export const isSamePlan = (a: Plan, b: Plan): boolean =>
+  encodePlan({ ...a, governorate: undefined }) === encodePlan({ ...b, governorate: undefined });
 
 /** The files that got points, the most first. */
 export const ranked = (plan: Plan): Topic[] =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PETALS, PIECES, PIECES_PER_PETAL, assignPieces } from './rosette';
+import { PETALS, PIECES, PIECES_PER_PETAL, assignPieces, markPlaces } from './rosette';
 
 const corners = (path: string) => [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
 
@@ -34,5 +34,20 @@ describe('the rosette', () => {
     expect(owners.slice(0, 35).every((id) => id === 'economy')).toBe(true);
     expect(owners.slice(35, 42).every((id) => id === 'housing')).toBe(true);
     expect(owners.slice(42).every((id) => id === null)).toBe(true);
+  });
+
+  it('puts the mark of a file on its own pieces, and none on a file too thin to hold one', () => {
+    const points = [['economy', 25], ['justice', 4], ['housing', 21], ['security', 50]] as const;
+    const owners = assignPieces(points);
+    const marks = markPlaces(points);
+    expect(marks.map((mark) => mark.id)).toEqual(['economy', 'housing', 'security']);
+    for (const { id, x, y } of marks) {
+      const distance = (path: string) => {
+        const around = corners(path);
+        return Math.hypot(around.reduce((sum, [px]) => sum + px / 4, 0) - x, around.reduce((sum, [, py]) => sum + py / 4, 0) - y);
+      };
+      const nearest = PIECES.reduce((best, piece, i) => (distance(piece.path) < distance(PIECES[best].path) ? i : best), 0);
+      expect(owners[nearest]).toBe(id);
+    }
   });
 });

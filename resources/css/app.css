@@ -535,6 +535,19 @@ html body[data-scroll-locked] {
     --tile-olive: 70 96.4% 22%;
     --tile-aubergine: 299 26.1% 46.7%;
     --tile-turquoise: 179.5 68.1% 36.9%;
+    /* The sky over the street of /priorities: its horizon, what stands far off
+       under it and, but by day, its top. Night is the same in every theme. */
+    --sky-day-low: 208 72% 91%;
+    --sky-day-far: 210 36% 78%;
+    --sky-dusk-top: 262 50% 97.5%;
+    --sky-dusk-low: 26 90% 88%;
+    --sky-dusk-far: 338 30% 74%;
+    --sky-night-top: 233 50% 12%;
+    --sky-night-low: 230 46% 21%;
+    --sky-night-far: 230 32% 32%;
+    --sky-sun: 42 92% 58%;
+    --sky-moon: 46 60% 90%;
+    --sky-lamp: 41 95% 68%;
     /* The sticky navbar's total height: the `h-16` row in
        Components/Navbar.tsx plus its 1px bottom border. Full-viewport pages
        subtract it instead of restating the arithmetic. */
@@ -607,6 +620,11 @@ html body[data-scroll-locked] {
     --tile-olive: 81.5 100% 25.7%;
     --tile-aubergine: 300.7 35.2% 49.6%;
     --tile-turquoise: 180.5 57.9% 42%;
+    --sky-day-low: 207 52% 20%;
+    --sky-day-far: 207 40% 31%;
+    --sky-dusk-top: 262 34% 13%;
+    --sky-dusk-low: 18 42% 21%;
+    --sky-dusk-far: 342 26% 32%;
     /* Fallback brand mark tokens for legacy dark themes. */
     --sz-orbit: 233 100.0% 78.8%;
     --sz-bowl: 232 52.6% 55.3%;

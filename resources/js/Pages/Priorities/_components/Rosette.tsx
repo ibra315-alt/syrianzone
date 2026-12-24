@@ -1,28 +1,15 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/Lib/utils';
 import { TOPICS, type Topic } from '../data';
+import { pageInk, type SceneInk } from '../_lib/ink';
 import { pointsOf, type Plan } from '../_lib/plan';
-import { PIECES, ROSETTE_SIZE, assignPieces } from '../_lib/rosette';
-import { tileToken } from '../_lib/tiles';
-
-export interface RosetteInk {
-  tile: (topicId: string) => string;
-  /** A piece nobody has bought yet. */
-  empty: string;
-  /** The joints between pieces: the ground the rosette lies on. */
-  joint: string;
-  shade: string;
-}
-
-const PAGE_INK: RosetteInk = {
-  tile: (topicId) => `hsl(${tileToken(topicId)})`,
-  empty: 'hsl(var(--muted))',
-  joint: 'hsl(var(--card))',
-  shade: 'hsl(var(--foreground) / 0.12)',
-};
+import { PIECES, ROSETTE_SIZE, assignPieces, markPlaces } from '../_lib/rosette';
+import { TOPIC_ICONS } from './topicIcons';
 
 const WHOLE = PIECES.map((piece) => piece.path).join(' ');
 const SHADES = PIECES.map((piece) => piece.shade).join(' ');
+
+const MARK = 14;
 
 const describe = (plan: Plan) =>
   TOPICS.filter((topic) => pointsOf(plan, topic.id) > 0)
@@ -31,18 +18,21 @@ const describe = (plan: Plan) =>
 
 interface Props {
   plan: Plan;
-  ink?: RosetteInk;
+  ink?: SceneInk;
   className?: string;
   /** Hovering or tapping a file's pieces; null when the pointer leaves. */
   onPoint?: (topic: Topic | null) => void;
   pointed?: Topic | null;
+  /** Sets each file's icon on its pieces, where the rosette is large enough to read it. */
+  marked?: boolean;
   /** What sits in the heart. */
   children?: ReactNode;
 }
 
 /** A plan as 100 pieces of inlay, one to a point, each file in its own glaze. */
-export default function Rosette({ plan, ink = PAGE_INK, className, onPoint, pointed = null, children }: Props) {
-  const owners = assignPieces(TOPICS.map((topic) => [topic.id, pointsOf(plan, topic.id)] as const));
+export default function Rosette({ plan, ink = pageInk(), className, onPoint, pointed = null, marked = false, children }: Props) {
+  const points = TOPICS.map((topic) => [topic.id, pointsOf(plan, topic.id)] as const);
+  const owners = assignPieces(points);
 
   return (
     <div className={cn('relative aspect-square', className)}>
@@ -62,7 +52,16 @@ export default function Rosette({ plan, ink = PAGE_INK, className, onPoint, poin
           </g>
         ))}
         <path d={SHADES} fill={ink.shade} pointerEvents="none" />
-        <path d={WHOLE} fill="none" stroke={ink.joint} strokeWidth={1.5} strokeLinejoin="round" pointerEvents="none" />
+        <path d={WHOLE} fill="none" stroke={ink.ground} strokeWidth={1.5} strokeLinejoin="round" pointerEvents="none" />
+        {marked && markPlaces(points).map(({ id, x, y }) => {
+          const Icon = TOPIC_ICONS[id];
+          return (
+            <g key={id} pointerEvents="none">
+              <circle cx={x} cy={y} r={MARK * 0.82} fill={ink.ground} />
+              <Icon x={x - MARK / 2} y={y - MARK / 2} width={MARK} height={MARK} color={ink.tile(id)} strokeWidth={2.4} />
+            </g>
+          );
+        })}
       </svg>
       {children && (
         <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center text-center">
