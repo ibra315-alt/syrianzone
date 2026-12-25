@@ -16,6 +16,7 @@ import type { MatchStats } from '../../_lib/scores';
 import { useGameWorld } from '../gameWorld';
 import HeaderButton from '../HeaderButton';
 import HeaderPortal from '../HeaderPortal';
+import { GameAppInMenu } from '../match/GameApp';
 
 interface TableMenuProps {
   /** Where the match stands: the totals, the target, the deal. */
@@ -67,6 +68,7 @@ export default function TableMenu({ scores, stats, large = false, onLarge, onNew
               <Switch checked={large} onCheckedChange={onLarge} />
             </label>
           )}
+          <GameAppInMenu />
           <DialogClose asChild>
             <Button onClick={onNew} className="h-12 rounded-full text-base font-bold">
               <RefreshCw className="size-5" />

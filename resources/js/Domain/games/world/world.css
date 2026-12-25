@@ -198,12 +198,25 @@ html:has(.sz-world--fit) {
 
 /* A phone on its side has no height to spare: the game takes all of it, and the
    way back is in its own band. */
-@media (width >= 40rem) and (height < 30rem) {
+@media (width >= 35rem) and (height < 30rem) {
     html:has(.sz-world--fit) {
         --sz-navbar-h: 0px;
     }
 
     header:has(+ main .sz-world--fit) {
+        display: none;
+    }
+}
+
+/* Opened from the home screen, a game is an app of its own: the site's bar and footer
+   stay on the site, so nothing scrolls the table away. */
+@media (display-mode: standalone) {
+    html:has(.sz-world--fit) {
+        --sz-navbar-h: 0px;
+    }
+
+    header:has(+ main .sz-world--fit),
+    main:has(.sz-world--fit) ~ footer {
         display: none;
     }
 }

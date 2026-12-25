@@ -164,8 +164,8 @@
 .sz-die--ready::before {
     content: '';
     position: absolute;
-    inset: -0.5rem;
-    border-radius: 36%;
+    inset: -0.3rem;
+    border-radius: 34%;
     background: hsl(var(--world-lamp) / 0.35);
     box-shadow: 0 0 0 0.16rem hsl(var(--world-lamp));
     animation: sz-die-ready 640ms ease-in-out infinite alternate;
@@ -173,7 +173,7 @@
 
 @keyframes sz-die-ready {
     from {
-        transform: scale(0.9);
+        transform: scale(0.94);
         opacity: 0.6;
     }
 }

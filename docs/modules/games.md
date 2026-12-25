@@ -696,6 +696,8 @@ is made outside the page). Nothing in the picture may move: `Face` takes `still`
 The panel is told in order (`--late` in `match.css`): the title, the last word of
 the table, the score, the place, the buttons. During the match a bubble stands by
 its player; at the end the last word belongs to the panel (`LastWord`).
+Last of all, on a phone, comes the offer of the game as an app of its own
+(`match/GameApp`, see [pwa.md](pwa.md#game-apps)).
 
 **The Syrian way round.** The turn passes to the right, against the clock, in
 both games, so the seat after the player's is drawn on the right
@@ -966,7 +968,7 @@ orange on it, so the state of the game can be read from across the room.
   lengths are declared on `.sz-solo__yard` inside it). The step between the cards
   of a column shrinks as the column grows, so nothing scrolls. A wide screen puts
   the trees on both sides, and a phone on its side puts the stock on the left and
-  the homes on the right.
+  the homes on the right, each with a key under it.
 - **Ranks and suits stand in one strip** at the top of a card, because that strip
   is all a covered card shows.
 - **The keyboard goes on from the card it moved.** A card that changes piles is a

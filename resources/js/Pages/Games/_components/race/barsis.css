@@ -217,6 +217,16 @@
     transition: background-color 160ms, color 160ms, scale 160ms var(--world-ease);
 }
 
+/* A long run of throws still takes one row. */
+.sz-race__keys:has(> :nth-child(5)) {
+    gap: 0.3rem;
+}
+
+.sz-race__keys:has(> :nth-child(5)) > .sz-value {
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+}
+
 /* How many of a value are left, on its corner: beside it, «25» and «×3» read as one number. */
 .sz-value > small,
 .sz-place__values small {
@@ -404,6 +414,18 @@
         height: auto;
         align-content: center;
         justify-content: center;
+    }
+
+    .sz-race__shells {
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+        padding: 0.6rem 0.75rem;
+    }
+
+    /* Six, one under the other. */
+    .sz-race__keys > .sz-value {
+        height: min(3rem, 14.5cqh);
     }
 
     /* So do the throws and the words. */

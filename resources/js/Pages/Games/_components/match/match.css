@@ -244,7 +244,7 @@
     }
 }
 
-@container (max-height: 31rem) {
+@container (max-height: 36rem) {
     .sz-tbl__result:has(> .sz-end__keys) {
         gap: 0.5rem;
     }
@@ -277,7 +277,11 @@
 }
 
 /* ---- The smallest phones: the glasses beside the name of the place -------- */
-@container (max-height: 26rem) and (max-aspect-ratio: 1/1) {
+@container (max-height: 26rem) and (max-aspect-ratio: 5/4) {
+    .sz-tbl__result:has(> .sz-end__keys) {
+        gap: 0.4rem;
+    }
+
     .sz-tea {
         flex-direction: row;
         gap: 0.75rem;
@@ -289,7 +293,7 @@
 }
 
 /* ---- A phone on its side: the score beside the words ---------------------- */
-@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+@container (max-height: 24rem) and (min-aspect-ratio: 3/2) {
     .sz-tbl__result:has(> .sz-end__keys) {
         display: grid;
         grid-template-columns: auto auto;

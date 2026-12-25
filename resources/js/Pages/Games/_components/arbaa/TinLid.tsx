@@ -14,8 +14,7 @@ const star = (half: number): string => {
 export default function TinLid(): React.ReactElement {
   return (
     <svg className="sz-tin__lid" viewBox="-2.5 -2.5 75 68.5" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="-2.5" y="-2.5" width="75" height="68.5" rx="3.4" fill="#7d1533" />
-      <rect x="-2.5" y="-2.5" width="75" height="68.5" rx="3.4" fill="none" stroke="#5b0c22" strokeWidth="0.8" />
+      <rect x="-2.1" y="-2.1" width="74.2" height="67.7" rx="3" fill="#7d1533" stroke="#5b0c22" strokeWidth="0.8" />
       <g fill="none" stroke="#e9b95a">
         <rect x="0.6" y="0.6" width="68.8" height="61.3" rx="1.8" strokeWidth="0.6" />
         <rect x="2.4" y="2.4" width="65.2" height="57.7" rx="1.2" strokeWidth="0.3" />
