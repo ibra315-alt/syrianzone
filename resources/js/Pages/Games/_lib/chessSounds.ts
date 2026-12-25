@@ -1,39 +1,5 @@
 import type { Move } from 'chess.js';
-
-const STORAGE_KEY = 'sz-chess-muted';
-let context: AudioContext | undefined;
-let muted = false;
-
-export function loadMute(): boolean {
-  try {
-    muted = window.localStorage.getItem(STORAGE_KEY) === '1';
-  } catch {
-    // The preference still works for this tab without storage.
-  }
-  return muted;
-}
-
-export function setMute(value: boolean) {
-  muted = value;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, value ? '1' : '0');
-  } catch {
-    // Storage can be disabled.
-  }
-  if (!muted) unlockChessAudio();
-}
-
-/** Browsers require a gesture. Reuse this context across Inertia navigation so
- * a game found asynchronously can still chime after the player taps Play. */
-export function unlockChessAudio() {
-  if (muted || typeof window === 'undefined' || !window.AudioContext) return;
-  try {
-    context ??= new AudioContext();
-    if (context.state !== 'running') void context.resume().catch(() => undefined);
-  } catch {
-    // Audio support is optional. Visual and screen reader feedback stay on.
-  }
-}
+import { liveAudio, tone as damped } from './gameAudio';
 
 const melodies = {
   start: [392, 523],
@@ -59,20 +25,10 @@ export function moveSound(move: Pick<Move, 'san' | 'promotion' | 'captured'>): S
 // Original short sounds. The board uses layered, rapidly damped resonances
 // while match events use a softer, slower bell envelope.
 export function playChessSound(sound: Sound) {
-  const audio = context;
-  if (!audio || muted || audio.state !== 'running') return;
-  const tone = (hz: number, offset: number, duration: number, volume: number) => {
-    const time = audio.currentTime + offset;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    oscillator.frequency.value = hz;
-    gain.gain.setValueAtTime(0, time);
-    gain.gain.linearRampToValueAtTime(volume, time + .003);
-    gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(time);
-    oscillator.stop(time + duration);
-  };
+  const audio = liveAudio();
+  if (!audio) return;
+  const tone = (hz: number, offset: number, duration: number, volume: number) =>
+    damped(audio, audio.currentTime + offset, { hz, for: duration, volume });
   const tap = (hz: number, offset: number) => {
     tone(hz, offset, .11, .26);
     tone(hz * 2.71, offset, .065, .14);

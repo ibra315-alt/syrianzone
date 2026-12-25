@@ -1,5 +1,6 @@
 import React from 'react';
-import { PIP_LAYOUTS, RANK_LABEL, SUIT_LABEL, cardName, isCourt, isRed, type Card } from './cards';
+import SuitMark, { CourtMark } from './SuitMark';
+import { PIP_LAYOUTS, RANK_LABEL, cardName, isCourt, isRed, type Card } from './cards';
 
 interface PlayingCardProps {
   card: Card;
@@ -12,8 +13,8 @@ interface PlayingCardProps {
   /** Draw a plain box instead of a button — a drag ghost, a decorative stack. */
   decorative?: boolean;
   /**
-   * Draw every card as one big rank with its suit under it, the way a court
-   * card reads, instead of the pip pattern — easier on a small screen.
+   * Draw a big corner index over one large picture instead of the pip pattern:
+   * the rank stays readable when only the card's edge shows.
    */
   large?: boolean;
   picked?: boolean;
@@ -49,7 +50,7 @@ export default function PlayingCard({
     return <div className="sz-card sz-card--back" aria-hidden="true" />;
   }
 
-  const className = `sz-card sz-card--face ${isRed(card) ? 'sz-card--red' : 'sz-card--black'} ${
+  const className = `sz-card sz-card--face ${large ? 'sz-card--large' : ''} ${isRed(card) ? 'sz-card--red' : 'sz-card--black'} ${
     interactive ? 'cursor-grab active:cursor-grabbing' : ''
   } ${picked ? 'sz-card--picked' : ''} ${hinted ? 'sz-card--hinted' : ''} ${
     dropTarget ? 'sz-card--drop' : ''
@@ -60,9 +61,9 @@ export default function PlayingCard({
 
   const body = (
     <span aria-hidden="true" className="contents">
-      <span className="sz-card__corner">
+      <span className={`sz-card__corner ${card.rank === 10 ? 'sz-card__corner--wide' : ''}`}>
         {RANK_LABEL[card.rank]}
-        <span className="sz-card__corner-suit">{SUIT_LABEL[card.suit]}</span>
+        <SuitMark suit={card.suit} className="sz-card__corner-suit" />
       </span>
       <CardFaceArt card={card} large={large} />
     </span>
@@ -79,6 +80,7 @@ export default function PlayingCard({
   return (
     <button
       type="button"
+      data-card={card.id}
       onPointerDown={onPointerDown}
       onClick={(e) => {
         // The card sits inside a clickable pile; without this the same tap
@@ -101,35 +103,17 @@ export default function PlayingCard({
 }
 
 /**
- * The body of a card: a traditional pip arrangement for the numbers, one large
- * pip for an ace, and the court letter with its suit for a jack, queen or king.
+ * The body of a card. The large face is one picture running off the corner; the
+ * other is the traditional pip arrangement, with one large pip for an ace and a
+ * picture for a jack, queen or king.
  */
 function CardFaceArt({ card, large }: { card: Card; large?: boolean }) {
-  const suit = SUIT_LABEL[card.suit];
-
-  // The large face gives every card the court treatment — one big rank with its
-  // suit under it — which reads far better on a small screen than pips.
-  if (large) {
-    return (
-      <span className="sz-card__court">
-        <span className="sz-card__court-letter">{RANK_LABEL[card.rank]}</span>
-        <span className="sz-card__court-suit">{suit}</span>
-      </span>
-    );
-  }
-
-  if (card.rank === 1) {
-    return <span className="sz-card__ace">{suit}</span>;
-  }
-
-  if (isCourt(card.rank)) {
-    return (
-      <span className="sz-card__court">
-        <span className="sz-card__court-letter">{RANK_LABEL[card.rank]}</span>
-        <span className="sz-card__court-suit">{suit}</span>
-      </span>
-    );
-  }
+  const picture = isCourt(card.rank) ? (
+    <CourtMark rank={card.rank} className="sz-card__picture" />
+  ) : (
+    <SuitMark suit={card.suit} className="sz-card__picture" />
+  );
+  if (large || card.rank === 1 || isCourt(card.rank)) return picture;
 
   return (
     <span className="sz-card__pips">
@@ -139,7 +123,7 @@ function CardFaceArt({ card, large }: { card: Card; large?: boolean }) {
           className={`sz-card__pip ${pip.flip ? 'sz-card__pip--flip' : ''}`}
           style={{ left: `${pip.x}%`, top: `${pip.y}%` }}
         >
-          {suit}
+          <SuitMark suit={card.suit} className="size-full" />
         </span>
       ))}
     </span>
