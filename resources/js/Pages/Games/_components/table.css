@@ -619,6 +619,29 @@
     font-size: min(9cqw, 7cqh, 3.25rem);
 }
 
+/* A round key with a picture for a name: back a step, a hint. */
+.sz-key {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    align-self: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-glow));
+    transition: transform 140ms var(--world-ease), opacity 200ms;
+}
+
+.sz-key:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
+.sz-key:disabled {
+    opacity: 0.32;
+}
+
 /* A win: the game's own pieces fall down both sides of the table once
    (`WinBurst`), behind the names, so none of them crosses a word. */
 .sz-burst {

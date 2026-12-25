@@ -27,8 +27,8 @@ export default function SolitaireEnd({ table }: { table: SolitaireTable }): Reac
             <OrangeTree key={suit} suit={suit} count={FULL} />
           ))}
         </div>
-        <dl className="sz-solo__sums">
-          <div className="sz-solo__record">
+        <dl className="sz-end__sums">
+          <div className="sz-end__record">
             <dt>الوقت</dt>
             <dd dir="ltr">{time}</dd>
           </div>
@@ -45,13 +45,13 @@ export default function SolitaireEnd({ table }: { table: SolitaireTable }): Reac
         </dl>
         <div className="sz-end__keys">
           <button type="button" onClick={() => table.start('any')} className="sz-tbl__go">
-            {today ? 'توزيعة تانية' : 'توزيعة جديدة'}
+            {today ? 'دست تاني' : 'دست جديد'}
           </button>
           <ShareResult
             result={{
               slug: 'solitare',
               won: true,
-              headline: today ? 'خلّصت توزيعة اليوم!' : 'خلّصت السوليتير!',
+              headline: today ? 'خلّصت دست اليوم!' : 'خلّصت السوليتير!',
               sides: [
                 { name: 'الوقت', total: time, faces: [], mine: true },
                 { name: 'الحركات', total: String(moves), faces: [] },
@@ -65,7 +65,7 @@ export default function SolitaireEnd({ table }: { table: SolitaireTable }): Reac
                 <circle cx="12" cy="14.6" r="8.2" />
               </svg>
             }
-            scene={
+            scene={() => (
               <div style={{ display: 'flex', justifyContent: 'center', gap: 10, direction: 'ltr' }}>
                 {SUITS.map((suit) => (
                   <div key={suit} style={{ width: 64, height: 84 }}>
@@ -73,7 +73,7 @@ export default function SolitaireEnd({ table }: { table: SolitaireTable }): Reac
                   </div>
                 ))}
               </div>
-            }
+            )}
           />
         </div>
       </div>

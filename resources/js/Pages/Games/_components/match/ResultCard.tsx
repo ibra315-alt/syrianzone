@@ -37,7 +37,7 @@ interface ResultCardProps {
   /** The game's own drawing, large behind the result. */
   mark: React.ReactNode;
   /** What was made, over the numbers, in a game nobody else sat at. */
-  scene?: React.ReactNode;
+  scene?: (story: boolean) => React.ReactNode;
   format: ShareFrameFormat;
   cardRef: React.Ref<HTMLDivElement>;
 }
@@ -54,7 +54,12 @@ export default function ResultCard({ result, colours, mark, scene, format, cardR
   const back = story ? 470 : 340;
   const best = Math.max(...sides.map(({ total }) => Number(total.replace('−', '-'))));
   const moodOf = (side: ResultSide): Mood => ((side.won ?? Number(side.total.replace('−', '-')) === best) ? 'happy' : 'sad');
+  /** One number under a drawing: on a square there is one line for it and for what it beat. */
+  const oneLine = scene !== undefined && sides.length === 1 && !story;
   const display = { fontFamily: MADAR_DISPLAY_FONT, fontWeight: MADAR_DISPLAY_WEIGHT } as const;
+  const pill = streak && (
+    <div style={{ padding: '4px 16px 6px', borderRadius: 999, backgroundColor: colours.lamp, color: colours.lampInk, fontSize: 18, fontWeight: 700 }}>{streak}</div>
+  );
 
   return (
     <BrandShareFrame
@@ -82,14 +87,12 @@ export default function ResultCard({ result, colours, mark, scene, format, cardR
         {mark}
       </div>
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: story ? 40 : 16, textAlign: 'center' }}>
-        {scene}
+        {scene?.(story)}
         <div style={{ ...display, fontSize: 56, lineHeight: '60px', color: won ? colours.lamp : colours.ink }}>{headline}</div>
-        {streak && (
-          <div style={{ padding: '4px 16px 6px', borderRadius: 999, backgroundColor: colours.lamp, color: colours.lampInk, fontSize: 18, fontWeight: 700 }}>{streak}</div>
-        )}
+        {!oneLine && pill}
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: pair ? 34 : 14 }}>
           {sides.map((side) => (
-            <div key={side.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+            <div key={side.name} style={{ display: 'flex', flexDirection: oneLine ? 'row' : 'column', alignItems: 'center', gap: oneLine ? 12 : 6 }}>
               <div style={{ display: 'flex' }}>
                 {side.mine && !scene && (
                   <div
@@ -116,7 +119,7 @@ export default function ResultCard({ result, colours, mark, scene, format, cardR
                   </div>
                 ))}
               </div>
-              <div style={{ fontSize: 17, fontWeight: 700, color: colours.ink }}>{side.name}</div>
+              {(oneLine && pill) || <div style={{ fontSize: 17, fontWeight: 700, color: colours.ink }}>{side.name}</div>}
               <div dir="ltr" style={{ ...display, fontSize: number, lineHeight: `${number}px`, color: side.mine ? colours.lamp : colours.ink }}>
                 {side.total}
               </div>

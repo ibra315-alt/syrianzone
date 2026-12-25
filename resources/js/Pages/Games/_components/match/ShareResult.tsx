@@ -10,7 +10,7 @@ interface ShareResultProps {
   /** The game's own drawing, large behind the result. */
   mark: React.ReactNode;
   /** What was made, over the numbers, in a game nobody else sat at. */
-  scene?: React.ReactNode;
+  scene?: (story: boolean) => React.ReactNode;
 }
 
 /** «شارك» at the end of a game: a picture of the result, in the colours of its world. */

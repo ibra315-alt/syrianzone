@@ -177,6 +177,40 @@
     }
 }
 
+/* In a game nobody else sat at, the numbers are the reader's own. */
+.sz-end__sums {
+    display: flex;
+    justify-content: center;
+    gap: 1.75rem;
+    text-align: center;
+}
+
+.sz-end__sums > div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.sz-end__sums dt {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.sz-end__sums dd {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.sz-end__sums .sz-end__record {
+    color: hsl(var(--world-lamp));
+}
+
+.sz-tbl__result > .sz-end__sums {
+    --late: 5;
+}
+
 /* The picture to send: beside the way on, as large, in the other colour. */
 .sz-end__share {
     display: inline-flex;
@@ -198,6 +232,18 @@
 }
 
 /* ---- A small phone ------------------------------------------------------- */
+@container (max-width: 21.5rem) {
+    /* Three keys in a row. */
+    .sz-end__keys > .sz-tbl__go {
+        min-width: 0;
+        padding-inline: 1.1rem;
+    }
+
+    .sz-end__keys > .sz-end__share {
+        padding-inline: 1rem;
+    }
+}
+
 @container (max-height: 31rem) {
     .sz-tbl__result:has(> .sz-end__keys) {
         gap: 0.5rem;
