@@ -69,7 +69,7 @@ describe('card online helpers', () => {
   });
 
   it('announces the other seats\' cards, never the viewer\'s own', () => {
-    const deal = { contract: 'queens' as const, phase: 'playing' as const, turn: 2, trick: [{ seat: 0, card: 'S2' }], last_trick: null, taken: [0, 0, 0, 0], laid: {}, out: [] };
+    const deal = { contract: 'queens' as const, phase: 'playing' as const, turn: 2, trick: [{ seat: 0, card: 'S2' }], last_trick: null, taken: [0, 0, 0, 0], laid: {}, out: [], points: [0, 0, 0, 0] };
     const view = { teams: false, kingdom: 0, king: 0, scores: [0, 0, 0, 0], remaining: [], choosing: false, history: [], deal, hand_sizes: [12, 13, 13, 13], last_deal: null };
     const prev = base({ state: view, turn: 1 });
     const next = base({ version: 2, state: { ...view, deal: { ...deal, trick: [...deal.trick, { seat: 1, card: 'S5' }] } }, turn: 2 });

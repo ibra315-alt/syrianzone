@@ -22,19 +22,19 @@ export const TRIX_PLAYERS = 4;
 const TRIX_HAND = 13;
 /** The layout's pivot: the Jack. */
 const TRIX_PIVOT = 11;
-/** Jack, then up to the ace and down to the two. */
-const TRIX_POSITION = [200, 150, 100, 50];
+/** What the first, second, third and last seat out are paid. */
+export const TRIX_POSITION = [200, 150, 100, 50];
 
 export type Contract = 'queens' | 'diamonds' | 'tricks' | 'kingOfHearts' | 'trix';
 export const CONTRACTS: Contract[] = ['queens', 'diamonds', 'tricks', 'kingOfHearts', 'trix'];
 
-/** The five contracts, with the table's own names. */
-export const CONTRACT_INFO: Record<Contract, { name: string; kind: 'avoid' | 'shed' }> = {
-  queens: { name: 'البنات', kind: 'avoid' },
-  diamonds: { name: 'الديناري', kind: 'avoid' },
-  tricks: { name: 'اللطوش', kind: 'avoid' },
-  kingOfHearts: { name: 'شيخ الكبة', kind: 'avoid' },
-  trix: { name: 'التركس', kind: 'shed' },
+/** The five contracts, with the table's own names, and the points one of its cards (or the first out) brings. */
+export const CONTRACT_INFO: Record<Contract, { name: string; kind: 'avoid' | 'shed'; worth: number }> = {
+  queens: { name: 'البنات', kind: 'avoid', worth: -25 },
+  diamonds: { name: 'الديناري', kind: 'avoid', worth: -10 },
+  tricks: { name: 'اللطوش', kind: 'avoid', worth: -15 },
+  kingOfHearts: { name: 'شيخ الكبة', kind: 'avoid', worth: -75 },
+  trix: { name: 'التركس', kind: 'shed', worth: 200 },
 };
 
 export interface TrixOptions {
@@ -132,7 +132,7 @@ function nextActive(seat: Seat, out: Seat[]): Seat {
   return next;
 }
 
-/** Points per seat for a finished deal. */
+/** Points per seat for a finished deal; in the four avoidance contracts, also what a running one has cost so far. */
 export function scoreDeal(deal: TrixDeal): number[] {
   if (deal.contract === 'trix') {
     const order = [...deal.out];
@@ -149,13 +149,14 @@ export function scoreDeal(deal: TrixDeal): number[] {
 
   const points = [0, 0, 0, 0];
   // `-25 * 0` is `-0`, which reads badly and compares oddly; keep plain zeros.
-  const penalty = (count: number, unit: number) => (count === 0 ? 0 : -unit * count);
+  const { worth } = CONTRACT_INFO[deal.contract];
+  const penalty = (count: number) => (count === 0 ? 0 : worth * count);
   for (let seat = 0; seat < TRIX_PLAYERS; seat++) {
     const cards = deal.round.collected[seat];
-    if (deal.contract === 'queens') points[seat] = penalty(cards.filter((c) => c.rank === 12).length, 25);
-    else if (deal.contract === 'diamonds') points[seat] = penalty(cards.filter((c) => c.suit === 'D').length, 10);
-    else if (deal.contract === 'tricks') points[seat] = penalty(deal.round.history.filter((t) => t.winner === seat).length, 15);
-    else points[seat] = cards.some((c) => c.id === 'H13') ? -75 : 0;
+    if (deal.contract === 'queens') points[seat] = penalty(cards.filter((c) => c.rank === 12).length);
+    else if (deal.contract === 'diamonds') points[seat] = penalty(cards.filter((c) => c.suit === 'D').length);
+    else if (deal.contract === 'tricks') points[seat] = penalty(deal.round.history.filter((t) => t.winner === seat).length);
+    else points[seat] = penalty(cards.filter((c) => c.id === 'H13').length);
   }
   return points;
 }

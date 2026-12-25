@@ -25,11 +25,13 @@ export default function CardGamePage({
   game,
   rules,
   fit = true,
+  world,
   children,
 }: {
   game: CardGameSlug;
   rules: React.ReactNode;
   fit?: boolean;
+  world?: boolean;
   children: React.ReactNode;
 }) {
   const { url } = usePage();
@@ -45,7 +47,7 @@ export default function CardGamePage({
   const online = mode === 'online';
   return (
     <MainLayout>
-      <GameShell slug={game} width="default" rules={rules} fit={fit && !online}>
+      <GameShell slug={game} width="default" rules={rules} fit={fit && !online} world={world}>
         <HeaderPortal>
           <HeaderButton
             icon={online ? Cpu : Globe}

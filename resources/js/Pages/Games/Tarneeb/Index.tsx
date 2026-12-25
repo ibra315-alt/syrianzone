@@ -5,7 +5,7 @@ import Tarneeb, { TarneebRules } from '../_components/Tarneeb';
 
 export default function Index() {
   return (
-    <CardGamePage game="tarneeb" rules={<TarneebRules />}>
+    <CardGamePage game="tarneeb" world rules={<TarneebRules />}>
       <Tarneeb />
     </CardGamePage>
   );

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
-import { Button } from '@/Components/ui/button';
-import { SUIT_LABEL, SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/cards';
+import { SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/cards';
+import SuitMark from '@/Domain/games/SuitMark';
 import { applyRound, createMatch, isMatchOver, type MatchState } from '../_lib/cardGames/match';
 import { power } from '../_lib/cardGames/hand';
 import { readStats, recordMatch, type MatchStats } from '../_lib/scores';
@@ -24,26 +23,34 @@ import {
   type TarneebRound,
 } from '../_lib/tarneeb';
 import { chooseBid, choosePlay, chooseTrump } from '../_lib/tarneebAi';
-import { DialogClose } from '@/Components/ui/dialog';
-import PlayingCard from '@/Domain/games/PlayingCard';
-import CardStyleToggle from './CardStyleToggle';
-import GameMenu from './GameMenu';
+import Bidding from './table/Bidding';
+import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
+import TableMenu from './table/TableMenu';
+import TableTrick from './table/TableTrick';
+import TrickBar from './table/TrickBar';
+import TrumpPicker from './table/TrumpPicker';
+import WinBurst from './table/WinBurst';
+import { useCardFlight } from '../_lib/cardFlight';
+import { useSoundOn } from '../_lib/useSoundOn';
+import { useSweep } from '../_lib/useSweep';
 import { useCardDrag } from '../_lib/useCardDrag';
 import { useFocusRescue } from '../_lib/useFocusRescue';
+import { cn } from '@/Lib/utils';
 import './table.css';
 
-/** Seat 0 is the player; 1 on the left, 2 opposite (the partner), 3 on the right. */
+/** Seat 0 is the player; 1 on the right, 2 opposite (the partner), 3 on the left: a turn passes to the right. */
 const HUMAN = 0;
-const SEAT_NAMES = ['أنت', 'يسارك', 'شريكك', 'يمينك'];
+const SEAT_NAMES = ['أنت', 'يمينك', 'شريكك', 'يسارك'];
 /** The seats said as "from …", since "أنت" has no such form ("من أنت" is wrong). */
-const SEAT_FROM = ['منك', 'من يسارك', 'من شريكك', 'من يمينك'];
-const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, D: 2, C: 3 };
-const SUITS: Suit[] = ['S', 'H', 'D', 'C'];
+const SEAT_FROM = ['منك', 'من يمينك', 'من شريكك', 'من يسارك'];
+/** Black and red take turns, so two suits never run into each other in the hand. */
+const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, C: 2, D: 3 };
+const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
 /** How long an AI seat "thinks" before acting, so the table is followable. */
 const AI_DELAY = 750;
 
 /** "X took the trick", with the second person for the player. */
-const TOOK_TRICK = ['أكلتَ الطرنيب', 'أكل يسارك الطرنيب', 'أكل شريكك الطرنيب', 'أكل يمينك الطرنيب'];
+const TOOK_TRICK = ['الأكلة لك', 'الأكلة ليمينك', 'الأكلة لشريكك', 'الأكلة ليسارك'];
 
 const allPlays = (round: TarneebRound) => [...round.history.flatMap((trick) => trick.plays), ...round.trick];
 
@@ -64,9 +71,9 @@ function describeTarneeb(prev: TarneebRound | null, next: TarneebRound): string 
 
   for (const action of next.auction.actions.slice(base?.auction.actions.length ?? 0)) {
     if (action.seat === HUMAN) continue;
-    parts.push('pass' in action ? `${SEAT_NAMES[action.seat]} مرّر` : `${SEAT_NAMES[action.seat]} طلب ${action.value}`);
+    parts.push('pass' in action ? `${SEAT_NAMES[action.seat]} باس` : `${SEAT_NAMES[action.seat]} طلب ${action.value}`);
   }
-  if (next.trump && next.trump !== base?.trump) parts.push(`الحكم ${SUIT_NAME_AR[next.trump]}`);
+  if (next.trump && next.trump !== base?.trump) parts.push(`الطرنيب ${SUIT_NAME_AR[next.trump]}`);
   for (const play of allPlays(next).slice(base ? allPlays(base).length : 0)) {
     if (play.seat !== HUMAN) parts.push(`${SEAT_NAMES[play.seat]}: ${cardName(play.card)}`);
   }
@@ -76,7 +83,7 @@ function describeTarneeb(prev: TarneebRound | null, next: TarneebRound): string 
   const yourTurn = next.turn === HUMAN && (base?.turn !== HUMAN || base?.phase !== next.phase);
   if (yourTurn) {
     if (next.phase === 'bidding') parts.push('دورك للمزايدة');
-    else if (next.phase === 'trump') parts.push('اختر الحكم');
+    else if (next.phase === 'trump') parts.push('اختر الطرنيب');
     else if (next.phase === 'playing') parts.push('دورك');
   }
   return parts.join('، ');
@@ -93,6 +100,7 @@ export default function Tarneeb() {
   const [stats, setStats] = useState<MatchStats>(EMPTY_STATS);
   /** A completed trick stays on the table until the player says continue. */
   const [paused, setPaused] = useState(false);
+  const { sweeping, sweep, stop: stopSweep } = useSweep(() => setPaused(false));
   /** Draw every card as one big rank instead of pips. */
   const [large, setLarge] = useState(false);
   /** The card picked on a touch screen, waiting for a second tap to play it. */
@@ -164,6 +172,11 @@ export default function Tarneeb() {
     );
   }, [round]);
 
+  const said = round?.auction.actions.at(-1);
+  useSoundOn(round?.auction.actions.length, said && 'pass' in said ? 'pass' : 'bid');
+  useSoundOn(round?.trump, 'named');
+  useSoundOn(match && isMatchOver(match) && match.winner !== teamOf(HUMAN), 'loss');
+
   // Hooks run before the loading return below; the drop handler reaches the
   // current render's `play` through a ref.
   const playRef = useRef<(card: Card) => void>(() => {});
@@ -172,6 +185,7 @@ export default function Tarneeb() {
       if (element?.closest('.sz-tbl')) playRef.current(card);
     },
   });
+  const { depart, departure } = useCardFlight();
   // Every move unmounts the focused control (a played card, the bid buttons);
   // this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
@@ -188,6 +202,7 @@ export default function Tarneeb() {
   const play = (card: Card) => {
     if (!legalIds.has(card.id)) return;
     setSelected(null);
+    depart(card.id, ghostRef.current ?? document.querySelector(`.sz-tbl__hand [data-card="${card.id}"]`));
     setRound((current) => (current ? playCard(current, HUMAN, card) : current));
   };
   playRef.current = play;
@@ -205,13 +220,13 @@ export default function Tarneeb() {
   const doPass = () => setRound((current) => (current ? pass(current, HUMAN) : current));
   const nameTrump = (suit: Suit) =>
     setRound((current) => (current ? engineChooseTrump(current, HUMAN, suit) : current));
-  const proceed = () => setPaused(false);
 
   const nextRound = () => {
     if (round.phase !== 'complete') return;
     const advanced = applyRound(match, isRedeal(round) ? [0, 0] : scoreRound(round));
     setMatch(advanced);
     seenHistory.current = 0;
+    stopSweep();
     setPaused(false);
     if (!isMatchOver(advanced)) setRound(createRound(DEFAULT_TARNEEB, advanced.dealer));
   };
@@ -219,6 +234,7 @@ export default function Tarneeb() {
     const fresh = createFreshMatch();
     recorded.current = null;
     seenHistory.current = 0;
+    stopSweep();
     setPaused(false);
     setMatch(fresh);
     setRound(createRound(DEFAULT_TARNEEB, fresh.dealer));
@@ -244,190 +260,154 @@ export default function Tarneeb() {
   const bidVerb = round.declarer === HUMAN ? 'طلبت' : 'طلب';
   const tookVerb = round.declarer === HUMAN ? 'وأكلت' : 'وأكل';
   const roundPoints = round.phase === 'complete' && !isRedeal(round) ? scoreRound(round) : null;
-  const lastAction = (seat: number) => {
-    const actions = round.auction.actions.filter((action) => action.seat === seat);
-    const last = actions[actions.length - 1];
-    if (!last) return '';
-    return 'pass' in last ? 'مرّر' : String(last.value);
+  const bidding = round.phase === 'bidding' || round.phase === 'trump';
+  /** What a seat last said in the auction; afterwards, only what the bidder has to make. */
+  const seatNote = (seat: number): React.ReactNode => {
+    if (!bidding) return round.declarer === seat ? round.auction.highBid : undefined;
+    const last = round.auction.actions.findLast((action) => action.seat === seat);
+    if (!last) return undefined;
+    return 'pass' in last ? 'باس' : last.value;
   };
+  const choosing = !paused && round.phase !== 'playing';
+  /** The round went to the player's side: the bid held, or the others' fell. */
+  const won = round.phase === 'complete' && !paused && roundPoints !== null && roundPoints[you] > 0;
 
   return (
     <div ref={tableRef} className="flex h-full select-none flex-col">
       {/* One persistent polite region for everything the other seats do. */}
       <div role="status" className="sr-only">{announcement}</div>
-      {/* The two buttons portal into the shell header, beside القوانين. Only the
-          contract line stays here; its height is reserved so the table never
-          moves as the contract appears. */}
-      <GameMenu
-        stats={
-          <div className="space-y-3">
-            <div className="flex items-stretch gap-2 text-center">
-              <Score label="فريقك" value={match.scores[you]} tone="primary" />
-              <Score label="الخصوم" value={match.scores[them]} />
-              <Score label="الهدف" value={match.options.target} />
-              <Score label="الدست" value={match.round + 1} />
-            </div>
-            <p className="text-center text-xs font-bold text-muted-foreground">
-              نتائجك: {stats.wins} فوز · {stats.losses} خسارة
-            </p>
-          </div>
-        }
-        options={
-          <div className="space-y-3">
-            <div className="flex items-stretch gap-2">
-              <CardStyleToggle large={large} onToggle={toggleLarge} />
-              <DialogClose asChild>
-                <Button variant="outline" onClick={newGame} className="flex h-auto flex-1 flex-col gap-1 rounded-xl px-3 py-2">
-                  <RefreshCw className="h-4 w-4" />
-                  <span className="text-[11px] font-bold">جديد</span>
-                </Button>
-              </DialogClose>
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              «أرقام» يبدّل شكل الورق بين الأنماط والرتب الكبيرة. «جديد» يبدأ مباراة جديدة.
-            </p>
-          </div>
+      <TableMenu
+        scores={[
+          { label: 'لنا', value: match.scores[you], ours: true },
+          { label: 'لهم', value: match.scores[them] },
+          { label: 'الهدف', value: match.options.target },
+          { label: 'الدست', value: match.round + 1 },
+        ]}
+        stats={stats}
+        large={large}
+        onLarge={toggleLarge}
+        onNew={newGame}
+      />
+
+      <TrickBar
+        ours={{ label: 'لنا', score: match.scores[you], tricks: round.tricks[you] }}
+        theirs={{ label: 'لهم', score: match.scores[them], tricks: round.tricks[them] }}
+        contract={
+          round.declarer !== null && round.auction.highBid !== null
+            ? { value: round.auction.highBid, ours: declTeam === you, suit: round.trump, from: SEAT_FROM[round.declarer] }
+            : null
         }
       />
 
-      <p className="mb-2 min-h-[1.25rem] shrink-0 text-center text-xs font-bold text-muted-foreground">
-        {round.declarer !== null ? (
-          <>
-            الطلب {round.auction.highBid} {SEAT_FROM[round.declarer]}
-            {round.trump && <> · الحكم {SUIT_LABEL[round.trump]}</>} · طرنيبنا {round.tricks[you]} وطرنيبهم{' '}
-            {round.tricks[them]}
-          </>
-        ) : (
-          ' '
-        )}
-      </p>
-
       <div className="sz-tbl" dir="ltr">
-        <Seat name={SEAT_NAMES[2]} count={round.hands[2].length} action={lastAction(2)} orientation="h" className="sz-tbl__seat--north" />
-        <Seat name={SEAT_NAMES[1]} count={round.hands[1].length} action={lastAction(1)} orientation="v" className="sz-tbl__seat--west" />
-        <Seat name={SEAT_NAMES[3]} count={round.hands[3].length} action={lastAction(3)} orientation="v" className="sz-tbl__seat--east" />
-
-        <div className="sz-tbl__centre">
-          <div className="sz-tbl__trick" role="group" aria-label="الطاولة">
-            <Slot position="n" seatName={SEAT_NAMES[2]} card={cardAt(2)} win={trickWinnerSeat === 2} large={large} />
-            <Slot position="w" seatName={SEAT_NAMES[1]} card={cardAt(1)} win={trickWinnerSeat === 1} large={large} />
-            <div className="sz-tbl__slot sz-tbl__slot--c">
-              {round.trump ? (
-                <span className="sz-tbl__trump">
-                  <span aria-hidden="true">{SUIT_LABEL[round.trump]}</span>
-                  <span className="sr-only">الحكم {SUIT_NAME_AR[round.trump]}</span>
-                </span>
-              ) : null}
+        <div className="sz-tbl__stage">
+          {round.trump && (
+            <div key={round.trump} className="sz-tbl__emblem">
+              <SuitMark suit={round.trump} />
+              <span className="sr-only">الطرنيب {SUIT_NAME_AR[round.trump]}</span>
             </div>
-            <Slot position="e" seatName={SEAT_NAMES[3]} card={cardAt(3)} win={trickWinnerSeat === 3} large={large} />
-            <Slot position="s" seatName={SEAT_NAMES[HUMAN]} card={cardAt(HUMAN)} win={trickWinnerSeat === HUMAN} large={large} />
-          </div>
-        </div>
+          )}
 
-        <div className="sz-tbl__hand" data-focus-group="hand">
-          {hand.map((card) => (
-            <PlayingCard
-              key={card.id}
-              card={card}
-              large={large}
-              interactive={legalIds.has(card.id)}
-              picked={selected === card.id}
-              className={legalIds.has(card.id) ? 'sz-tbl__playable' : ''}
-              onPointerDown={(e) => { if (legalIds.has(card.id)) startDrag(e, card); }}
-              onClick={() => tapCard(card)}
+          {[2, 1, 3].map((seat) => (
+            <TableSeat
+              key={seat}
+              position={SEAT_POSITIONS[seat]}
+              name={SEAT_NAMES[seat]}
+              count={round.hands[seat].length}
+              note={seatNote(seat)}
+              noteKey={round.auction.actions.filter((action) => action.seat === seat).length}
+              turn={round.turn === seat && !paused}
             />
           ))}
-        </div>
-      </div>
 
-      {/* A fixed-height action strip, so the board above it never shifts. */}
-      <div className="sz-tbl__actions mt-2 shrink-0" data-focus-group="actions">
-        {paused ? (
-          <Button onClick={proceed}>كمّل</Button>
-        ) : round.phase === 'bidding' ? (
-          <Bidding
-            turn={round.turn}
-            high={round.auction.highBid}
-            options={legalBids(round)}
-            onBid={placeBid}
-            onPass={doPass}
-          />
-        ) : round.phase === 'trump' ? (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {round.declarer === HUMAN ? (
-              <>
-                <span className="text-sm font-bold">اختر الحكم:</span>
-                {SUITS.map((suit) => (
-                  <button
-                    key={suit}
-                    type="button"
-                    aria-label={SUIT_NAME_AR[suit]}
-                    onClick={() => nameTrump(suit)}
-                    className="sz-tbl__suit"
-                  >
-                    {SUIT_LABEL[suit]}
-                  </button>
-                ))}
-              </>
-            ) : (
-              <span className="text-sm text-muted-foreground">يختار {SEAT_NAMES[round.declarer ?? 0]} الحكم…</span>
-            )}
+          <div className="sz-tbl__centre">
+            <TableTrick
+              places={[2, 1, 3, HUMAN].map((seat) => ({ position: SEAT_POSITIONS[seat], seatName: SEAT_NAMES[seat], card: cardAt(seat) }))}
+              winner={trickWinnerSeat === null ? null : SEAT_POSITIONS[trickWinnerSeat]}
+              sweeping={sweeping}
+              large={large}
+              departure={departure}
+            />
           </div>
-        ) : round.phase === 'playing' ? (
-          <span className="text-sm text-muted-foreground">
-            {humanTurn ? 'دورك — نزّل ورقة' : `دور ${SEAT_NAMES[round.turn ?? 0]}…`}
-          </span>
-        ) : (
-          <div className="mx-auto max-w-md rounded-2xl border border-border/60 bg-card/60 p-4">
-            {isRedeal(round) ? (
-              <p className="text-sm font-bold">الكل مرّر — إعادة التوزيع</p>
+
+          <div
+            className={cn('sz-tbl__actions', choosing && 'sz-tbl__actions--centre')}
+            data-focus-group="actions"
+            dir="rtl"
+          >
+            {paused ? (
+              !sweeping && (
+                <button type="button" onClick={sweep} className="sz-tbl__go sz-tbl__go--table">
+                  كمّل
+                </button>
+              )
+            ) : round.phase === 'bidding' ? (
+              <Bidding
+                high={round.auction.highBid}
+                options={humanTurn ? legalBids(round) : null}
+                waiting={`${round.auction.highBid === null ? 'يفتح' : 'دور'} ${SEAT_NAMES[round.turn ?? 0]}…`}
+                onBid={placeBid}
+                onPass={doPass}
+              />
+            ) : round.phase === 'trump' ? (
+              round.declarer === HUMAN ? (
+                <TrumpPicker onPick={nameTrump} />
+              ) : (
+                <p>{SEAT_NAMES[round.declarer ?? 0]} يختار الطرنيب…</p>
+              )
+            ) : round.phase === 'playing' ? (
+              <p>{humanTurn ? 'دورك — نزّل ورقة' : `دور ${SEAT_NAMES[round.turn ?? 0]}…`}</p>
             ) : (
-              <p className="text-sm font-bold">
-                {SEAT_NAMES[round.declarer ?? 0]} {bidVerb} {round.auction.highBid} {tookVerb} {declTricks}
-                {' · '}
-                {made ? 'نجح الطلب' : 'فشل الطلب'}
-                {swept && ' · كبوت!'}
-                {roundPoints && (
-                  <>
-                    {' · '}لنا {roundPoints[you]} ولهم {roundPoints[them]}
-                  </>
-                )}
-              </p>
-            )}
-            {isMatchOver(match) ? (
-              <div className="mt-3">
-                <p className="mb-2 text-lg font-black text-primary">
-                  {match.winner === you ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}
+              <div className="sz-tbl__result">
+                <p className="sz-tbl__result-title">
+                  {isRedeal(round) ? 'الكل باس' : made ? 'نجح الطلب' : 'فشل الطلب'}
                 </p>
-                <Button onClick={newGame}>لعبة جديدة</Button>
+                <p>
+                  {isRedeal(round) ? (
+                    'إعادة التوزيع'
+                  ) : (
+                    <>
+                      {SEAT_NAMES[round.declarer ?? 0]} {bidVerb} {round.auction.highBid} {tookVerb} {declTricks}
+                      {swept && ' · كبوت!'}
+                      {roundPoints && (
+                        <>
+                          <br />
+                          لنا <bdi>{roundPoints[you]}</bdi> ولهم <bdi>{roundPoints[them]}</bdi>
+                        </>
+                      )}
+                    </>
+                  )}
+                </p>
+                {isMatchOver(match) ? (
+                  <>
+                    <p className="text-xl text-primary">{match.winner === you ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}</p>
+                    <button type="button" onClick={newGame} className="sz-tbl__go">
+                      لعبة جديدة
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={nextRound} className="sz-tbl__go">
+                    الدست الجاي
+                  </button>
+                )}
               </div>
-            ) : (
-              <Button onClick={nextRound} className="mt-3">
-                الدست الجاي
-              </Button>
             )}
           </div>
-        )}
+
+          {won && <WinBurst marks={SUITS.map((suit) => <SuitMark key={suit} suit={suit} />)} />}
+
+          <TableHand
+            cards={hand}
+            large={large}
+            legalIds={legalIds}
+            selected={selected}
+            onPress={startDrag}
+            onTap={tapCard}
+          />
+        </div>
       </div>
 
-      {/* The card following the finger while it is dragged out to play. */}
-      {drag && (
-        <div
-          ref={ghostRef}
-          className="sz-tbl__ghost"
-          style={
-            {
-              left: drag.x,
-              top: drag.y,
-              width: drag.w,
-              '--sz-card-w': `${drag.w}px`,
-              '--sz-card-h-ratio': 1.4286,
-            } as React.CSSProperties
-          }
-        >
-          <PlayingCard card={drag.payload} decorative large={large} />
-        </div>
-      )}
+      {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} />}
     </div>
   );
 }
@@ -436,18 +416,18 @@ export function TarneebRules() {
   return (
     <>
       <ul className="list-disc space-y-1 ps-5">
-        <li>أربعة لاعبين في فريقين، والشريك يجلس مقابلًا لك.</li>
+        <li>أربعة لاعبين في فريقين، وشريكك قبالك. يمشي الدور إلى اليمين.</li>
         <li>تُوزَّع الأوراق كلها، 13 ورقة لكل لاعب.</li>
         <li>
-          المزايدة من 7 إلى 13، وكل مزايدة أعلى من التي قبلها. إن لم ترغب بالمزايدة مرّر دورك، ومن يفز
-          بالطلب يختار الحكم.
+          الطلب من 7 إلى 13، وكل طلب أعلى من الذي قبله. إن لم ترغب بالطلب فقل «باس»، ومن يفز
+          بالطلب يختار الطرنيب.
         </li>
         <li>يبدأ الطالب باللعب، ويجب أن تتبع اللون إن كان معك؛ وإن لم يكن معك فيجوز أن تلعب أي ورقة.</li>
-        <li>الحكم يتقدّم على أي ورقة، وإن لم يُلعَب حكم يفوز أعلى ورقة من اللون المطلوب.</li>
-        <li>إن أكل الطالب عدد الطرانيب الذي طلبه سجّل عددها، وإن قصّر سجّل الخصوم قيمة الطلب.</li>
+        <li>الطرنيب يأكل أي ورقة، وإن لم يُلعَب طرنيب تأكل أعلى ورقة من اللون المطلوب.</li>
+        <li>إن أكل فريق الطالب عدد الأكلات الذي طلبه سجّل عدد ما أكل، وإن قصّر سجّل الخصوم قيمة الطلب.</li>
         <li>
-          الكبوت: من يطلب 13 ويأخذها كلها سجّل 26، وإن فشل خسر 16 وسجّل الخصوم ضعف طرنيبهم. ومن يأخذ
-          الطرانيب الثلاث عشرة على طلب أقل يُكافأ بثلاث نقاط زيادة.
+          الكبوت: من يطلب 13 ويأخذها كلها سجّل 26، وإن فشل خسر 16 وسجّل الخصوم ضعف أكلاتهم. ومن يأخذ
+          الأكلات الثلاث عشرة على طلب أقل يُكافأ بثلاث نقاط زيادة.
         </li>
         <li>أول فريق يبلغ 41 نقطة يفوز بالمباراة.</li>
         <li>
@@ -456,99 +436,5 @@ export function TarneebRules() {
         </li>
       </ul>
     </>
-  );
-}
-
-function Bidding({
-  turn,
-  high,
-  options,
-  onBid,
-  onPass,
-}: {
-  turn: number | null;
-  high: number | null;
-  options: number[];
-  onBid: (value: number) => void;
-  onPass: () => void;
-}) {
-  if (turn !== HUMAN) {
-    return (
-      <span className="text-sm text-muted-foreground">
-        {high === null ? `يفتح ${SEAT_NAMES[turn ?? 0]}…` : `أعلى طلب ${high} — دور ${SEAT_NAMES[turn ?? 0]}…`}
-      </span>
-    );
-  }
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
-      <span className="text-sm font-bold">زايد:</span>
-      {options.map((value) => (
-        <button key={value} type="button" onClick={() => onBid(value)} className="sz-tbl__bid">
-          {value}
-        </button>
-      ))}
-      <Button variant="outline" size="sm" onClick={onPass}>
-        تمرير
-      </Button>
-    </div>
-  );
-}
-
-function Score({ label, value, tone }: { label: string; value: number; tone?: 'primary' }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl border border-border/60 bg-card/60 px-2 py-2">
-      <span className="text-[11px] font-bold text-muted-foreground">{label}</span>
-      <span className={`font-mono text-base font-black tabular-nums ${tone === 'primary' ? 'text-primary' : ''}`}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function Seat({
-  name,
-  count,
-  action,
-  orientation,
-  className = '',
-}: {
-  name: string;
-  count: number;
-  action: string;
-  orientation: 'h' | 'v';
-  className?: string;
-}) {
-  return (
-    <div className={`sz-tbl__seat ${className}`}>
-      <span className="sz-tbl__seat-name">{name}</span>
-      <div className={`sz-tbl__seat-hand sz-tbl__seat-hand--${orientation}`}>
-        {Array.from({ length: count }, (_, i) => (
-          <div key={i} className="sz-card sz-card--back" aria-hidden="true" />
-        ))}
-      </div>
-      <span className="sz-tbl__seat-bid">{action}</span>
-    </div>
-  );
-}
-
-function Slot({
-  position,
-  seatName,
-  card,
-  win,
-  large,
-}: {
-  position: string;
-  seatName: string;
-  card?: Card;
-  win: boolean;
-  large: boolean;
-}) {
-  return (
-    <div className={`sz-tbl__slot sz-tbl__slot--${position} ${win ? 'sz-tbl__slot--win' : ''}`}>
-      {card && <PlayingCard card={card} decorative large={large} />}
-      {/* The drawn card is decorative; this is what a screen reader hears. */}
-      {card && <span className="sr-only">{`${seatName}: ${cardName(card)}${win ? '، الأعلى' : ''}`}</span>}
-    </div>
   );
 }
