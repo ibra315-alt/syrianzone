@@ -1,90 +1,89 @@
 import React from 'react';
+import { LOOKS, NAVY, SEAM, type Look } from './looks';
 
 /** How a player takes what just happened. */
 export type Mood = 'calm' | 'happy' | 'sad';
 
-const INK = '#2a1f1c';
-const MOUTH: Record<Mood, string> = {
-  calm: 'M20.6 30.2q3.4 2 6.8 0',
-  happy: 'M19 29.2q5 1.4 10 0q-1 5.4-5 5.4t-5-5.4z',
-  sad: 'M20.4 32q3.6-3 7.2 0',
-};
-/** Brows: level, up, or drawn together. */
+const HEAD = 'M322 470c10-104 110-170 264-170 130 0 230 70 276 168-6 70-16 130-34 184-34 82-122 134-232 134-114 0-196-34-238-92-28-60-38-140-36-224z';
+const LOBE_L = 'M244 606c-14 56 12 110 76 124 32 6 52-14 58-42l-32-90c-36-24-82-24-102 8z';
+const LOBE_R = 'M812 566c40 8 52 50 36 90-6 12-16 14-24 6z';
+const BODY = 'M374 748c-6 46 4 76 26 96-16 64-10 142 6 222h298c8-54 44-92 44-134-10-42-48-92-92-142z';
+const LIDS =
+  'M396 588c34-42 104-56 162-40l-2 16c-50-10-104-2-130 24-2 8 0 16 4 22-14-4-26-12-34-22zM678 584c22-30 66-46 98-32 18 10 26 26 30 40l-10 16c-6-14-12-24-24-34-28-12-60-6-80 14z';
+
+/** Level, up, or drawn together. */
 const BROWS: Record<Mood, string> = {
-  calm: 'M17.2 18.6q2.4-1.4 4.6-.4M26.2 18.2q2.2-1 4.6.4',
-  happy: 'M17 17.4q2.6-2 4.8-.6M26.2 16.8q2.2-1.4 4.8.6',
-  sad: 'M17.2 19.6q2.2-1.8 4.8-2.2M26 17.4q2.6.4 4.8 2.2',
+  calm: 'M412 498c38-22 92-26 134-12M690 486c34-14 72-10 104 10',
+  happy: 'M414 482c38-26 90-30 132-14M690 468c34-16 72-10 102 12',
+  sad: 'M410 508c36-10 88-24 130-44M696 464c32 20 68 34 102 42',
 };
 
-interface Look {
-  back: string;
-  skin: string;
-  clothes: string;
-  /** The mouth, where a beard would hide the usual colour. */
-  lips?: string;
-  /** Hair, beard, glasses or a cap, drawn over the head. */
-  over: React.ReactNode;
+/** Open; laughing they are two arches; and when he loses, the lids come down and a tear with them. */
+function Eyes({ mood, iris: [above, below] }: { mood: Mood; iris: Look['iris'] }): React.ReactElement {
+  if (mood === 'happy') {
+    return <path fill="none" stroke={NAVY} strokeWidth="19" d="M424 610c22-58 104-62 128-4M686 608c16-52 84-54 104-2" />;
+  }
+  if (mood === 'sad') {
+    return (
+      <>
+        <path fill={above} d="M446 604h108c0 26-20 46-55 46s-53-20-53-46zM684 604h80c0 22-16 38-41 38s-39-16-39-38z" />
+        <path fill="none" stroke={NAVY} strokeWidth="17" d="M404 616c36-20 100-26 154-14M680 602c42-10 90-4 122 16" />
+      </>
+    );
+  }
+  return (
+    <>
+      <path fill={above} d="M442 582c18-24 76-32 108-16 8 36-10 80-53 82-38-2-58-34-55-66zM682 592c12-28 58-36 80-20 6 34-12 64-40 66-26-2-42-22-40-46z" />
+      <path fill={below} d="M446 606c24-16 80-16 105-4-8 28-26 45-54 46-28-2-46-20-51-42zM684 608c20-14 56-14 78-4-4 20-18 33-40 34-20-2-34-14-38-30z" />
+      <path fill={NAVY} d={LIDS} />
+      <path fill="#fff" d="M519 577a11 11 0 1 0 22 0 11 11 0 1 0-22 0zM738 577a9 9 0 1 0 18 0 9 9 0 1 0-18 0z" />
+    </>
+  );
 }
 
-/** Karam, Hadi, Makdous and Nour, in the order of `castName`. */
-const LOOKS: Look[] = [
-  {
-    back: '#f2b8a0',
-    skin: '#dca67f',
-    clothes: '#3b4a6b',
-    // A cap worn backwards, with a tuft under its strap.
-    over: (
+function Mouth({ mood, stern }: { mood: Mood; stern?: boolean }): React.ReactElement {
+  if (mood === 'happy') {
+    return (
       <>
-        <path fill="#2b2220" d="M13 23.4c-.8-3-.6-5.4.2-7.2h2.6c-.8 2.2-1 4.4-.8 7.2zM35 23.4c.8-3 .6-5.4-.2-7.2h-2.6c.8 2.2 1 4.4.8 7.2z" />
-        <path fill="#d9482f" d="M12.4 17.2C12.6 10 17.4 6.2 24 6.2S35.4 10 35.6 17.2c-3.4-1.6-7.4-2.4-11.6-2.4s-8.2.8-11.6 2.4z" />
-        <path fill="#2b2220" d="M19.2 15.2c.6-2.6 2.4-3.8 4.8-3.8s4.2 1.2 4.8 3.8c-1.6-.4-8-.4-9.6 0z" />
-        <path fill="none" stroke="#a83220" strokeWidth="1.5" strokeLinecap="round" d="M12.8 17.2c3.4-1.6 7.2-2.3 11.2-2.3s7.8.7 11.2 2.3" />
+        <path fill="#a93a35" stroke={NAVY} strokeWidth="8" d="M556 686c36 12 78 12 114 0-2 46-26 70-56 70s-56-26-58-70z" />
+        <path fill="#f2937e" d="M580 734c18-12 48-12 66 0-18 24-48 24-66 0z" />
       </>
-    ),
-  },
-  {
-    back: '#a9cfc0',
-    skin: '#e9b796',
-    clothes: '#c2562e',
-    // Short sides, a high quiff.
-    over: (
-      <>
-        <path fill="#4a2f22" opacity=".55" d="M13.2 23c-1-4 .2-8 2.2-9.8l1.4 3c-1.4 1.8-2 4-2 6.8zM34.8 23c1-4-.2-8-2.2-9.8l-1.4 3c1.4 1.8 2 4 2 6.8z" />
-        <path fill="#4a2f22" d="M15 16.6c-1.8-4.4.4-9.6 5.6-10.6 2-1.2 7-1.4 9.6.6 3.8.8 5 5 3 10-1.6-2.4-3.2-3.4-5-3.8-4 .8-8.8.6-11 1.2-1 .6-1.7 1.4-2.2 2.6z" />
-        <path fill="none" stroke="#6b4632" strokeWidth="1" strokeLinecap="round" d="M19 11.6c2.4-2.4 6-3 9.4-2.2" />
-      </>
-    ),
-  },
-  {
-    back: '#f6d08a',
-    skin: '#d79f78',
-    clothes: '#2f6f62',
-    lips: '#e79a86',
-    // Curls and a short beard.
-    over: (
-      <>
-        <path fill="#2b2220" opacity=".9" d="M13.4 24.5c.4 7.4 4.6 11.3 10.6 11.3s10.2-3.9 10.6-11.3c-1.2 1.8-1.6 3.3-2.8 3.9-2.2-1.7-13.4-1.7-15.6 0-1.2-.6-1.6-2.1-2.8-3.9z" />
-        <path fill="#2b2220" d="M13 21c-2.6-7.6 1.6-9 2.4-11.2 2 .4 2.8-2.4 5.4-2.4 2 0 2.8 1.2 4.8.4 2.2-.8 4 .6 5 2 2.8.4 4.4 2.6 4 5 1.6 1.8 1 4.4.4 6.2-1-2.6-2.2-4.4-3.6-5.4-4.6 1-11.2.8-14.8-.4-1.6 1-2.8 3-3.6 5.8z" />
-      </>
-    ),
-  },
-  {
-    back: '#c9bfe6',
-    skin: '#e2b08d',
-    clothes: '#5b4a86',
-    // Hair brushed to one side, and glasses.
-    over: (
-      <>
-        <path fill="#1f1a1c" d="M13 22.4C11.2 13 15.6 6.8 24.4 6.8c7.2 0 12.4 5 10.6 15.6-.8-3.4-1.8-5.6-3.2-7-5.4.6-10.2-.6-13.2-3.2-.6 3.6-3.4 6.4-5.6 10.2z" />
-        <g fill="none" stroke="#33272b" strokeWidth="1.2">
-          <rect x="15.8" y="19.2" width="7.4" height="6.4" rx="2.4" />
-          <rect x="24.8" y="19.2" width="7.4" height="6.4" rx="2.4" />
-          <path d="M23.2 21.6q.8-.6 1.6 0" />
-        </g>
-      </>
-    ),
-  },
-];
+    );
+  }
+  if (mood === 'sad') return <path fill="none" stroke="#b4553c" strokeWidth="13" d="M580 720c14-24 48-24 64 0" />;
+  return stern ? (
+    <path fill="#ec9273" d="M580 708c16-20 42-24 58-10l4 14c-20-6-42-6-62-4z" />
+  ) : (
+    <path fill="none" stroke="#a5493a" strokeWidth="13" d="M572 700c22 20 58 20 80-2" />
+  );
+}
+
+function Portrait({ look, mood }: { look: Look; mood: Mood }): React.ReactElement {
+  const { skin, shade, clothes, iris, edge, dress, marks, over, stern } = look;
+  return (
+    <g transform={look.view} strokeLinejoin="round" strokeLinecap="round">
+      <path fill={NAVY} stroke={NAVY} strokeWidth="46" d={[HEAD, LOBE_L, LOBE_R, BODY, ...edge].join('')} />
+      <g stroke={SEAM} strokeWidth="9">
+        <path fill={clothes} d={BODY} />
+        {dress}
+        <path fill={skin} d={`${LOBE_L}${LOBE_R}`} />
+        <path fill={skin} d={HEAD} />
+      </g>
+      <path fill={shade} d="M420 330h350l86 110-10 62c-70-34-160-34-248-4-60-24-110-18-160 14l-104 40-4-112z" />
+      {marks}
+      <path fill="none" stroke={NAVY} strokeWidth="9" d="M276 660c6-36 46-38 56-10 4 14 6 24 12 30M306 674c8-14 22-10 24 4" />
+      <path fill={shade} d="M606 634c8-10 30-10 38 0-8 8-30 8-38 0z" />
+      {mood === 'happy' && <path fill="#f58f80" opacity=".6" d="M390 664c0-34 84-34 84 0s-84 34-84 0zM742 658c0-30 72-30 72 0s-72 30-72 0z" />}
+      <g className="sz-face__eyes">
+        <Eyes mood={mood} iris={iris} />
+      </g>
+      {!stern && <path fill="none" stroke={NAVY} strokeWidth="19" d={BROWS[mood]} />}
+      <Mouth mood={mood} stern={stern} />
+      {over}
+      {mood === 'sad' && <path fill="#7cc4ec" stroke="#3f8fc0" strokeWidth="5" d="M416 646c20 26 26 44 12 56s-36 2-34-20c2-12 12-22 22-36z" />}
+    </g>
+  );
+}
 
 interface FaceProps {
   seat: number;
@@ -95,26 +94,11 @@ interface FaceProps {
 
 /** A computer player's portrait. It changes with what happens to them at the table. */
 export default function Face({ seat, mood = 'calm', still = false }: FaceProps): React.ReactElement {
-  const { back, skin, clothes, lips = '#8a3b2e', over } = LOOKS[seat];
+  const look = LOOKS[seat];
   return (
     <svg viewBox="5 4 38 38" className={still ? 'sz-face' : `sz-face sz-face--${mood}`} aria-hidden="true">
-      <rect width="48" height="48" fill={back} />
-      <path fill={skin} d="M20 32h8v8h-8z" />
-      <path fill={clothes} d="M4 49c1-9 9-12.4 15.5-12.4 1.5 2.6 7.5 2.6 9 0C35 36.6 43 40 44 49z" />
-      <path fill={skin} d="M24 9.8c-6.8 0-10.8 5-10.8 12.2S17.6 35.8 24 35.8 34.8 29.2 34.8 22 30.8 9.8 24 9.8z" />
-      <g className="sz-face__eyes" fill={INK}>
-        <circle cx="19.6" cy="22.4" r="1.5" />
-        <circle cx="28.4" cy="22.4" r="1.5" />
-      </g>
-      {over}
-      <path fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" d={BROWS[mood]} />
-      <path
-        d={MOUTH[mood]}
-        fill={mood === 'happy' ? '#fff' : 'none'}
-        stroke={mood === 'happy' ? 'none' : lips}
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
+      <rect width="48" height="48" fill={look.back} />
+      <Portrait look={look} mood={mood} />
     </svg>
   );
 }
