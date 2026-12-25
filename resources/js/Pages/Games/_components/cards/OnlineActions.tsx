@@ -13,10 +13,13 @@ import TrumpPicker from '../table/TrumpPicker';
 
 /** The last seconds of a turn, when the clock lights up. */
 const LATE_MS = 10_000;
+/** The seconds heard one by one. */
+const COUNTED = 5;
 
 /** The time left to act, beside what there is to do. */
 export function TurnClock({ ms }: { ms: number | null }): React.ReactElement | null {
-  useSoundOn(ms !== null && ms < LATE_MS, 'late');
+  const left = ms === null ? 0 : Math.ceil(ms / 1000);
+  useSoundOn(left === LATE_MS / 1000 || left <= COUNTED ? left : 0, 'tick', { value: Math.min(left, COUNTED) });
   if (ms === null) return null;
   return (
     <span

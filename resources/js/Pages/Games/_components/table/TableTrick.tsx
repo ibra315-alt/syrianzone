@@ -3,7 +3,7 @@ import type { Card } from '@/Domain/games/cards';
 import { cn } from '@/Lib/utils';
 import type { useCardFlight } from '../../_lib/cardFlight';
 import { useSoundOn } from '../../_lib/useSoundOn';
-import { TrickSlot, type SeatPosition } from './TableParts';
+import { SIDE, TrickSlot, type SeatPosition } from './TableParts';
 
 interface TableTrickProps {
   /** In reading order: opposite, left, right, then the player. */
@@ -13,12 +13,16 @@ interface TableTrickProps {
   /** The finished trick is sliding to its winner. */
   sweeping: boolean;
   large: boolean;
+  /** A card worth slapping down: it cuts, or ends the hand. */
+  slapped?: (card: Card) => boolean;
+  /** Tricks the reader's side has, when this one is theirs. */
+  taken?: number;
   departure?: ReturnType<typeof useCardFlight>['departure'];
 }
 
 /** The four cards of a trick around the middle of the table. */
-export default function TableTrick({ places, winner, sweeping, large, departure }: TableTrickProps): React.ReactElement {
-  useSoundOn(sweeping, 'sweep');
+export default function TableTrick({ places, winner, sweeping, large, slapped, taken = 0, departure }: TableTrickProps): React.ReactElement {
+  useSoundOn(sweeping, 'sweep', { value: taken, pan: winner ? SIDE[winner] : 0 });
   return (
     <div
       className={cn('sz-tbl__trick', winner && 'sz-tbl__trick--won', winner && sweeping && `sz-tbl__trick--to-${winner}`)}
@@ -33,6 +37,7 @@ export default function TableTrick({ places, winner, sweeping, large, departure 
           card={card}
           win={winner === position}
           large={large}
+          force={card && slapped?.(card) ? 1 : winner === position ? 0.45 : 0.15}
           departure={position === 's' ? departure : undefined}
         />
       ))}

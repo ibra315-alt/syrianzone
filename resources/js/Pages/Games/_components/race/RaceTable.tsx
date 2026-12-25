@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { LudoView, RaceGameSlug, RaceMove } from '@/Domain/cards/types';
 import { cn } from '@/Lib/utils';
+import { playSound } from '../../_lib/gameSounds';
 import { PIECES } from '../../_lib/ludo';
 import { thrown } from '../../_lib/raceMotion';
 import { homeCounts, isBarsis, poolGroups, type RaceState } from '../../_lib/raceText';
@@ -97,7 +98,6 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each state of the board, whatever object it comes in
   }, [count, only !== null]);
 
-  useSoundOn(game === 'ludo' ? throws : 0, 'dice');
   useSoundOn(mySeat !== null && acting === mySeat, 'turn');
   const root = useFocusRescue<HTMLDivElement>(['.sz-race__stage']);
 
@@ -107,6 +107,8 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
   const pool = isBarsis(state) && !ups ? state.pool : [];
   const roll = isBarsis(state) ? null : ((state as LudoView).last?.roll ?? 6);
   const mayRoll = free && canRoll;
+  useSoundOn(roll === null ? 0 : throws, 'dice', { value: roll ?? 0 });
+  useEffect(() => playSound('open'), [match]);
   const moodOf = (seat: number): Mood => (line?.seat === seat ? (line.sour ? 'sad' : 'happy') : (moods?.[seat] ?? 'calm'));
 
   return (

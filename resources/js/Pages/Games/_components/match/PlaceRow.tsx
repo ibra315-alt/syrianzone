@@ -1,5 +1,6 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId } from 'react';
 import { cn } from '@/Lib/utils';
+import { playSound } from '../../_lib/gameSounds';
 import { STEPS, type Place } from '../../_lib/place';
 
 /** The inside of the glass, in the drawing's own units. */
@@ -30,6 +31,9 @@ function TeaGlass({ level }: { level: number }): React.ReactElement {
 
 /** The reader's place in the gathering: a glass of tea for every step from the door to the head of the table. */
 export default function PlaceRow({ place, promoted }: { place: Place; promoted: boolean }): React.ReactElement {
+  useEffect(() => {
+    if (promoted) playSound('tea');
+  }, [promoted]);
   const level = (i: number): number => (i < place.step ? 1 : i === place.step ? place.progress : 0);
   return (
     <div className={cn('sz-tea', promoted && 'sz-tea--promoted')}>

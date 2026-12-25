@@ -17,8 +17,8 @@ const PARTNER = 2;
 const isAi = (seat: number): boolean => seat !== HUMAN;
 
 /** A bid that makes the table look up: of a pair's tricks, and in 41 of one player's. */
-const BOLD = 10;
-const BOLD_41 = 6;
+export const BOLD = 10;
+export const BOLD_41 = 6;
 /** The last thing in a list that has grown since `before`. */
 const grown = <T,>(before: readonly T[] | undefined, now: readonly T[]): T | undefined =>
   now.length > (before?.length ?? 0) ? now.at(-1) : undefined;

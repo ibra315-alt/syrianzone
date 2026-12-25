@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Share2 } from 'lucide-react';
 import ShareImageDialog from '@/Components/share/ShareImageDialog';
 import { gameBySlug, gameEntryHref } from '@/Domain/games/games';
+import { playSound } from '../../_lib/gameSounds';
 import { streakText } from '../../_lib/place';
 import type { LastWord } from '../../_lib/useBanter';
 import type { MatchRecord } from '../../_lib/useMatchRecord';
@@ -33,6 +34,10 @@ export default function MatchEnd({ title, record, result, mark, onAgain, line, c
   const [said, setSaid] = useState(line);
   if (line && line !== said) setSaid(line);
   const streak = streakText(record.stats.streak);
+  const onFire = result.won && record.stats.streak >= 3;
+  useEffect(() => {
+    if (onFire) playSound('streak');
+  }, [onFire]);
   const game = gameBySlug(result.slug);
   const score = result.sides.map(({ name, total }) => `${name} ${total}`).join('، ');
 

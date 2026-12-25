@@ -21,6 +21,8 @@ export type SeatPosition = 'n' | 'w' | 'e' | 's';
  * and the turn goes on that way round, as at a Syrian table.
  */
 export const SEAT_POSITIONS: readonly SeatPosition[] = ['s', 'e', 'n', 'w'];
+/** Where a place is heard from. */
+export const SIDE: Record<SeatPosition, number> = { s: 0, e: 0.5, n: 0, w: -0.5 };
 
 type Departure = ReturnType<typeof useCardFlight>['departure'];
 
@@ -103,13 +105,15 @@ interface TrickSlotProps {
   card?: Card;
   win: boolean;
   large: boolean;
+  /** How hard the card is put down, 0 to 1. */
+  force: number;
   departure?: Departure;
 }
 
 /** One played card, in front of the seat that played it. */
-export function TrickSlot({ position, seatName, card, win, large, departure }: TrickSlotProps): React.ReactElement {
+export function TrickSlot({ position, seatName, card, win, large, force, departure }: TrickSlotProps): React.ReactElement {
   const landing = useLanding(card?.id, departure);
-  useSoundOn(card?.id, 'card');
+  useSoundOn(card?.id, 'card', { force, pan: SIDE[position] });
   return (
     <div className={cn('sz-tbl__slot', `sz-tbl__slot--${position}`, win && 'sz-tbl__slot--win')}>
       {card && (

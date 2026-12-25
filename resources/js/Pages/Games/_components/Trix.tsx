@@ -3,6 +3,7 @@ import { cardName, type Card, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
 import { power } from '../_lib/cardGames/hand';
 import { matchTalk, trixTalk } from '../_lib/banter';
+import { slapsFeared } from '../_lib/slaps';
 import { TABLE_NAMES, bothNames, toName } from '../_lib/cast';
 import {
   CONTRACTS,
@@ -380,6 +381,7 @@ export default function Trix() {
                 winner={trick.winner === null ? null : SEAT_POSITIONS[trick.winner]}
                 sweeping={trick.sweeping}
                 large={large}
+                slapped={deal ? slapsFeared(deal.contract) : undefined}
                 departure={departure}
               />
             )}

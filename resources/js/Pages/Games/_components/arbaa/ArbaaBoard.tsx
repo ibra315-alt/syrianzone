@@ -1,6 +1,8 @@
-import React, { useRef, useState, type CSSProperties } from 'react';
+import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/Lib/utils';
 import { COLS, ROWS, landingRow, type ArbaaState, type Player } from '../../_lib/arbaa';
+import { playSound } from '../../_lib/gameSounds';
+import { useSoundOn } from '../../_lib/useSoundOn';
 import { Disc } from './Disc';
 import TinFront from './TinFront';
 import TinLid from './TinLid';
@@ -60,6 +62,8 @@ export default function ArbaaBoard({ state, playable, onDrop, winning, previewPl
 
   const line = winning ?? state.line;
   const won = line.length > 0;
+  useSoundOn(won, 'line');
+  useEffect(() => playSound('open'), []);
   const over = playable && landingRow(state.board, aim ?? cursor) !== -1 ? (aim ?? cursor) : null;
   const held = aim === null ? null : over;
   const inHand = previewPlayer ?? state.turn;

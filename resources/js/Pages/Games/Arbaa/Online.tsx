@@ -21,6 +21,7 @@ import WinBurst from '../_components/table/WinBurst';
 import { landingRow, type Player } from '../_lib/arbaa';
 import { PACE_LABEL, endText, formatCountdown, formatDelta, isLive, nameOf, playerRef, ratingChangeFor, winningCells } from '../_lib/arbaaOnline';
 import { useArbaaOnline, type ArbaaOnline } from '../_lib/useArbaaOnline';
+import { dropMoment } from '../_lib/gameSounds';
 import { useSoundOn } from '../_lib/useSoundOn';
 import '../_components/table.css';
 import '../_components/table/players.css';
@@ -165,7 +166,7 @@ export default function Online({ game: initial }: { game: ArbaaGame }): React.Re
   }, [live]);
 
   const last = shown.moves[shown.moves.length - 1];
-  useSoundOn(shown.moves.length, 'drop', last === undefined ? 0 : landingRow(shown.board, last) + 2);
+  useSoundOn(shown.moves.length, 'drop', last === undefined ? undefined : dropMoment(landingRow(shown.board, last) + 1, last));
   useSoundOn(active && me === game.turn, 'turn');
   useSoundOn(ended && me !== null && game.winner !== null && game.winner !== me, 'loss');
 

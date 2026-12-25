@@ -6,7 +6,7 @@ import { SWEET_NAME, chooseMove, decodeMoves, encodeMoves, isOver, landingRow, n
 import { arbaaTalk } from './arbaaTalk';
 import { castName, toName, toThe } from './cast';
 import { RIVALS, addResult, newSitting, nextSitting, outcomeFor, type DuelMode, type Sitting } from './duelMatch';
-import { playSound } from './gameSounds';
+import { dropMoment, playSound } from './gameSounds';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
 import { useMatchRecord, type MatchRecord } from './useMatchRecord';
 
@@ -121,7 +121,7 @@ export function useArbaa(): ArbaaTable {
   const advance = (col: number): void => {
     const next = play(game, col);
     if (!next) return;
-    playSound('drop', landingRow(game.board, col) + 1);
+    playSound('drop', dropMoment(landingRow(game.board, col), col));
     setGame(next);
     setAnnouncement(describeMove(next, sitting));
     if (mode === 'computer') say(arbaaTalk(game, next, human), isOver(next));
@@ -138,6 +138,7 @@ export function useArbaa(): ArbaaTable {
       if (next !== mode) setSitting(newSitting<Player>(1, next));
       // A tin nobody has touched yet is the same game.
       else if (game.moves.length > 0) setSitting(nextSitting(sitting, isOver(game) ? game.winner : undefined, other(human)));
+      if (game.moves.length > 0) playSound('empty');
       setGame(newGame());
       setAnnouncement('بدأت لعبة جديدة.');
     },
@@ -149,6 +150,7 @@ export function useArbaa(): ArbaaTable {
     // Against the computer, back to the reader's own turn.
     while (mode === 'computer' && state.moves.length > 0 && state.turn !== human) state = undo(state);
     setGame(state);
+    playSound('undo');
     setAnnouncement('رجعت الحركة الأخيرة.');
   };
 
