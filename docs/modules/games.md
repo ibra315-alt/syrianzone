@@ -25,7 +25,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/chess/leaderboard` | `Games/Chess/Leaderboard` | The top 100 rated chess players, props `{players}` (indexed) |
 | GET | `/games/chess/players/{handle}` | `Games/Chess/Player` | A chess player's profile and last 20 finished games, props `{player, recent}` (404 for a handle that never played chess; noindex) |
 | GET | `/games/2048` | `Games/2048/Index` | Playable |
-| GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike) |
+| GET | `/games/solitare` | `Games/Solitare/Index` | Playable (Klondike; `?today` opens the deal of the day) |
 | GET | `/games/tarneeb` | `Games/Tarneeb/Index` | Playable (Tarneeb vs three AI; `?mode=online` opens the online lobby) |
 | GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop; `?mode=online` opens the online lobby) |
 | GET | `/games/ludo` | `Games/Ludo/Index` | Playable (لودو: 2 to 4 players against the computer; `?mode=online` opens the online lobby) |
@@ -421,7 +421,7 @@ resources/js/Pages/Games/
 ├── Index.tsx                    # hub: icon + title tile grid
 ├── 2048/Index.tsx               # page shell (MainLayout, GameShell) + styles.css
 ├── Arbaa/, Chess/               # Index (local + lobby), Online, Leaderboard, Player
-├── Solitare/Index.tsx           # page shell + styles.css
+├── Solitare/Index.tsx           # page shell
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell
 ├── _components/
@@ -437,7 +437,8 @@ resources/js/Pages/Games/
 │   ├── Arbaa.tsx, Chess.tsx     # the two duels against the computer players or a friend
 │   ├── duel/                    # what they share: a player, the three to beat (duel.css)
 │   ├── arbaa/, chess/           # each one's board, end, lobby and online table
-│   ├── Solitaire.tsx            # clock, selection, undo, drag plumbing
+│   ├── Solitaire.tsx            # the page of a deal: menu, band, keys
+│   ├── solitaire/               # its cards, orange trees and ending (solitaire.css)
 │   ├── TarneebTable.tsx         # which tarneeb is on the table: 41 or the auction
 │   ├── Tarneeb41.tsx            # سوري 41: bids, play and the pair's totals
 │   ├── Tarneeb.tsx              # the auction game: seats, trick, bidding, hand
@@ -479,6 +480,12 @@ resources/js/Pages/Games/
     ├── useArbaa.ts, useChess.ts # the state of a duel on this device (…Online.ts: online)
     ├── computerTurn.ts          # the computer's random 500–1500 ms pause (Chess, Arbaa)
     ├── solitaire.ts             # pure Klondike rules (no React)
+    ├── solitaireDeals.ts        # the numbers of the deals that can be won
+    ├── solitaireSolver.testing.ts # what found them; only the tests import it
+    ├── daily.ts                 # the deal of the day, and days in a row
+    ├── useSolitaire.ts          # one deal and everything done with it
+    ├── useGlide.ts              # cards glide from where they were
+    ├── clock.ts                 # seconds as a clock
     ├── tarneeb.ts               # tarneeb round engine + scoring (no React)
     ├── tarneebAi.ts             # tarneeb bidding and play heuristics (no React)
     ├── trix.ts                  # trix contracts, kingdom and scoring (no React)
@@ -807,8 +814,7 @@ phone's motor where the browser has one (Android), under the same button.
 Every game's buttons live in one strip in `GameShell`, rendered through the shared
 `_components/HeaderButton.tsx` (icon + label on one line, the shape "القوانين"
 uses). A game that owns its state portals its buttons in with
-`_components/HeaderPortal.tsx`; Solitaire puts its four actions there while
-keeping the clock/moves readouts on the page.
+`_components/HeaderPortal.tsx`.
 
 On phones the rules and the focus toggle sit beside the title and the game's own
 buttons take the row below, set tighter when there are four. A game with a world
@@ -833,7 +839,8 @@ reads it to drop the back link and the title and to grow from
   reads it; the value is JSON with a `v` field so the shape can migrate.
 
 `sz-games-heard` is neither: it remembers when each line of the computer players
-was last said (`readHeard`, `writeHeard`).
+was last said (`readHeard`, `writeHeard`). `sz-games-daily` keeps the days whose
+deal was finished, with the time (`_lib/daily.ts`).
 
 A game declares which shape it uses by which key map it appears in
 (`GAMES_RECORD_KEYS` or `GAMES_MATCH_KEYS`). Without a browser both reads come
@@ -931,92 +938,45 @@ disabled under `prefers-reduced-motion: reduce`.
 
 ## 5. Solitaire
 
-Klondike draw-one. The rules are in `_lib/solitaire.ts` and are just as free of
-React as the 2048 engine; the component owns the clock, the selection, the undo
-stack and the two ways of moving a card.
+Klondike draw-one, in the yard of a house in Damascus: blue tiles, morning
+light, and four bitter orange trees. Each suit is a tree and each card home is an
+orange on it, so the state of the game can be read from across the room.
 
-- **`Deal` is an immutable value.** Every rule function returns a new `Deal` (or
-  the same object when the move is illegal, so callers can compare), which is
-  what makes undo a plain array of previous deals.
-- **Moving a card two ways.** Native HTML5 drag for a pointer, tap-then-tap for
-  touch, because `dragstart` never fires on touch. Card clicks call
-  `stopPropagation` — they sit inside a clickable pile, and without it one tap
-  is handled twice and cancels itself out.
-- **`availableMoves()` returns *useful* moves, not legal ones.** It filters out
-  a pile moving onto itself and any foundation-to-foundation move, which are
-  legal under `canMove` but would bury the hint button.
-- **`isFoundationSafe()` is the conventional heuristic, not a proof** — a King,
-  or level opposite-colour foundations, or a 2 whose partner 2 is home. A false
-  negative only means the player moves the card themselves.
-- **The board is `dir="ltr"`** even though the page is RTL: a deal is read left
-  to right, so the card corner index and centre pip are mirrored deliberately.
-- **A column is three reserved bands, top to bottom:** the hidden stack, the
-  face-up run, and a dock of empty space. Because the run is fanned sideways
-  rather than cascaded, a column never grows downwards, so its height is
-  decided entirely by those two reserved bands and a card dropped into a column
-  moves nothing around it.
-  - The hidden stack is given the height the column was **dealt** with
-    (`colIndex + 1` cards), not the height it currently holds. Cards only ever
-    leave a hidden stack, so reserving the original count pins the run below it
-    in one place for the whole game.
-  - The run is a `flex` row where each card after the first is pulled *left* by
-    the fan step, leaving a strip of its left edge showing — which is exactly
-    where the corner index is, so every card in the run stays identifiable and
-    only the top one is fully visible. `--sz-sol-fan-step` therefore has to stay
-    wider than the corner index, or a two-digit rank gets clipped. This is the
-    one part of the board that gets *bigger* with more cards, so it is the part
-    the layout has to be paid for in advance: `--sz-sol-fan-slots` is how many
-    cards' worth of lane a column reserves, and the card is only
-    `1 / (1 + step × slots)` as wide as its track. A run longer than the
-    reservation keeps extending into the same lane and tucks under the next
-    column rather than reflowing the board.
-  - The waste is the one place still cascaded vertically, and it inherits the
-    rule that is easy to get backwards: the sliver belongs to the card
-    **underneath**, not the one being placed, which is why the component passes
-    `--sz-sol-reveal` per card instead of CSS deriving it. The sliver is also
-    the *opposite* of the pull — a card pulled up 8px still exposes most of
-    itself, because the pull only decides how much of the card below gets
-    covered — so the margin is `sliver − card height`. A card with nothing under
-    it resets the margin, or it is pulled up over whatever is above the board.
-- **Every card dimension is a `cqw` length against one container.** `.sz-sol`
-  is the only element with `container-type: inline-size`, and the reserved
-  heights, the fan step and even the corner index are all derived from it. That
-  is not a style preference: the bands need *lengths*, and a percentage cannot
-  supply them. `margin-top` percentages resolve against a width, but a
-  `min-height` percentage resolves against an indefinite height and a
-  `font-size` percentage against the parent's font-size — so the same expression
-  that sizes a card silently resolves against a different box in each of those
-  three places. Container units sidestep all of it, and nothing below `.sz-sol`
-  may declare a container of its own or the inherited lengths shift underneath
-  it.
-- **The top row shares the tableau's tracks.** Stock, waste, a gap, then the
-  four foundations, each card-sized slot left-aligned in its track, so the
-  foundations sit over the rightmost columns the way a real deal is read. That
-  is also why the Solitaire page asks `GameShell` for a wider container than
-  2048 does: seven columns plus a fan lane each does not fit `max-w-3xl`.
-- **A legal drop highlights the card that would receive it**, not the pile. The
-  pile only takes a neutral hover tint; a background over the whole column
-  paints across the hidden cards and reads as if they were the target. An empty
-  column lights its placeholder instead, since that is the slot a card lands in.
-- **Only the top waste card is grabbable.** Draw-one Klondike moves the single
-  exposed card, so the ones fanned out beneath it are decoration and must not
-  be draggable or clickable.
-- **Card faces follow a real deck.** `PIP_LAYOUTS` in `Domain/games/cards.ts` places the
-  number cards on the traditional three-column, seven-row grid, with each rank
-  carrying exactly its own number of pips and everything below the middle line
-  mirrored, as a printed deck is. Aces get one large centred pip; jacks, queens
-  and kings get the letter with the suit beneath it. The corner index is inset
-  from the centre treatments, because at small card sizes a centred pip
-  otherwise overlaps it, and it — like every other piece of card text — is sized
-  as a fraction of the card rather than in `rem`. A `rem` index has to be tuned
-  per breakpoint to stay legible, and it silently stops matching the card the
-  moment the board is scaled; the fan's step is derived from the same card
-  width, so the two stay consistent instead.
-- **The back follows the site theme.** Its tint, border and centre mark all come
-  from the active theme's `primary`/`primary-foreground` tokens, so it changes
-  with the theme the way the rest of the chrome does. The Syrian Zone mark is
-  applied as a `mask` over a solid fill rather than as an image, which is what
-  lets it take the theme's foreground colour instead of fighting the tint.
+- **`Deal` is an immutable value** (`_lib/solitaire.ts`). Every rule function
+  returns a new `Deal`, or the same object when the move is illegal, so callers
+  can compare.
+- **Only deals that can be won.** `_lib/solitaireDeals.ts` lists 2,580 numbers
+  below 4,096; `dealNumbered(number)` gives the same cards for a number on every
+  device. `solitaireSolver.testing.ts` found a way through each of them, and
+  `solitaireDeals.test.ts` asks it again for a sample. Changing `seeded`,
+  `shuffle` or `createDeal` changes every deal, so the list must be made again.
+- **`useSolitaire` keeps a run as its steps.** The save is the number and the
+  steps; `resume` plays them again and refuses a save with anything in it that is
+  not a legal move. Undo drops the last step. The clock starts with the first
+  move and stops while the page is hidden.
+- **The deal of the day** (`_lib/daily.ts`) is the same for everybody, by the
+  date in Damascus. The days it was finished are kept in `sz-games-daily`, and
+  days in a row are counted from there. It has its own save, so going to it and
+  back loses neither deal.
+- **A tap sends a card to its best place** (`bestPlace`: home, then another card,
+  then an empty column), and a second tap tries the next place. A drag puts it
+  where the reader wants: the pile the held card covers the most, of those that
+  take it.
+- **The hint** (`hintFor`) shows a move that gets somewhere, or the stock, or
+  says there is no clear move. It is a rule of thumb, not the solver.
+- **When every card is face up** (`isSettled`) the hint key becomes a key that
+  sends the rest home by itself.
+- **Everything is measured from the yard** (`.sz-solo`, a size container; the
+  lengths are declared on `.sz-solo__yard` inside it). The step between the cards
+  of a column shrinks as the column grows, so nothing scrolls. A wide screen puts
+  the trees on both sides, and a phone on its side puts the stock on the left and
+  the homes on the right.
+- **Ranks and suits stand in one strip** at the top of a card, because that strip
+  is all a covered card shows.
+- **The keyboard goes on from the card it moved.** A card that changes piles is a
+  new element, so the board gives it the focus back.
+- **The cards are `dir="ltr"`** even though the page is RTL: a deal is read left
+  to right.
 
 ## 6. Storage
 

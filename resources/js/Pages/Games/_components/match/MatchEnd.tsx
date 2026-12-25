@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Share2 } from 'lucide-react';
-import ShareImageDialog from '@/Components/share/ShareImageDialog';
-import { gameBySlug, gameEntryHref } from '@/Domain/games/games';
 import { playSound } from '../../_lib/gameSounds';
 import { streakText } from '../../_lib/place';
 import type { LastWord } from '../../_lib/useBanter';
 import type { MatchRecord } from '../../_lib/useMatchRecord';
-import { worldColours, type WorldColours } from '../../_lib/worldColours';
 import Face from '../table/Face';
 import PlaceRow from './PlaceRow';
-import ResultCard, { type GameResult } from './ResultCard';
+import type { GameResult } from './ResultCard';
+import ShareResult from './ShareResult';
 import './match.css';
 
 interface MatchEndProps {
@@ -28,8 +25,6 @@ interface MatchEndProps {
 
 /** The end of a match against the computer: the score, the reader's place in the gathering, another match, or a picture of this one. */
 export default function MatchEnd({ title, record, result, mark, onAgain, line, children }: MatchEndProps): React.ReactElement {
-  /** Set while the picture is open. */
-  const [colours, setColours] = useState<WorldColours | null>(null);
   /** The last word stays, unlike the ones during play. */
   const [said, setSaid] = useState(line);
   if (line && line !== said) setSaid(line);
@@ -38,8 +33,6 @@ export default function MatchEnd({ title, record, result, mark, onAgain, line, c
   useEffect(() => {
     if (onFire) playSound('streak');
   }, [onFire]);
-  const game = gameBySlug(result.slug);
-  const score = result.sides.map(({ name, total }) => `${name} ${total}`).join('، ');
 
   return (
     <div className="sz-tbl__result">
@@ -59,25 +52,8 @@ export default function MatchEnd({ title, record, result, mark, onAgain, line, c
         <button type="button" onClick={onAgain} className="sz-tbl__go">
           لعبة جديدة
         </button>
-        <button type="button" onClick={(event) => setColours(worldColours(event.currentTarget))} className="sz-end__share">
-          <Share2 className="size-5" aria-hidden="true" />
-          شارك
-        </button>
+        <ShareResult result={{ ...result, streak }} mark={mark} />
       </div>
-      {colours && (
-        <ShareImageDialog
-          open
-          onOpenChange={(open) => !open && setColours(null)}
-          filename={`syrian-zone-${result.slug}.png`}
-          shareTitle={result.headline}
-          shareText={`${result.headline} ${score}. ${result.question} https://syrian.zone${gameEntryHref(game)}`}
-          allowThemeToggle={false}
-          allowFormatToggle
-          allowPostOnX
-          analyticsModule={`game-${result.slug}`}
-          renderCard={({ format, cardRef }) => <ResultCard result={{ ...result, streak }} colours={colours} mark={mark} format={format} cardRef={cardRef} />}
-        />
-      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ export const MAQAMAT = {
   bayati: [0, 150, 300, 500, 700, 800, 1_000],
   ajam: [0, 200, 400, 500, 700, 900, 1_100],
   hijaz: [0, 100, 400, 500, 700, 800, 1_000],
+  kurd: [0, 100, 300, 500, 700, 800, 1_000],
   /** For losing, everywhere: the saddest of them. */
   saba: [0, 150, 300, 400, 700, 800, 1_000],
 } as const;
@@ -46,6 +47,7 @@ const WORLDS = {
   barsis: { maqam: 'bayati', root: 220, lead: 'oud', leadLevel: 1, touch: 'wood', touchLevel: 1, touchHz: 480, room: { seconds: 0.9, level: 0.2, hz: 2_600 } },
   ludo: { maqam: 'ajam', root: 523.25, lead: 'bell', leadLevel: 0.65, touch: 'glass', touchLevel: 0.4, room: { seconds: 1.1, level: 0.22, hz: 6_000 } },
   arbaa: { maqam: 'ajam', root: 587.33, lead: 'tine', leadLevel: 0.68, touch: 'sweet', touchLevel: 1.1, room: { seconds: 0.35, level: 0.14, hz: 5_000 } },
+  solitare: { maqam: 'kurd', root: 196, lead: 'oud', leadLevel: 0.9, touch: 'teaGlass', touchLevel: 0.45, touchHz: 1_700, room: { seconds: 1.2, level: 0.24, hz: 3_800 } },
   chess: { maqam: 'hijaz', root: 146.83, lead: 'oud', leadLevel: 1.05, touch: 'chessman', touchLevel: 1.1, touchHz: 1_150, room: { seconds: 0.7, level: 0.18, hz: 2_200 } },
 } satisfies Record<string, SoundWorld>;
 

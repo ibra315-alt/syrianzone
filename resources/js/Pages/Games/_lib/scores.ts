@@ -34,6 +34,8 @@ export const GAMES_MATCH_KEYS = {
 /** Games that keep the run in progress, so a reload or a closed tab resumes it. */
 export const GAMES_SAVE_KEYS = {
   '2048': `${SAVE_PREFIX}2048`,
+  solitare: `${SAVE_PREFIX}solitaire`,
+  'solitare-today': `${SAVE_PREFIX}solitaire-today`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;
