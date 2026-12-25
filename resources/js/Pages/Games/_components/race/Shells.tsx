@@ -26,6 +26,13 @@ function Throw({ up, turn }: { up: number; turn: number }): React.ReactElement {
   useEffect(() => playSound('shells', { force: hasKhal(up) ? 1 : 0 }), [up]);
   return (
     <div className="sz-throw">
+      <p className="sz-throw__name" dir="rtl">
+        {THROW_NAMES[up]}
+        <span>
+          {THROW_STEPS[up]}
+          {hasKhal(up) && ' وخال'}
+        </span>
+      </p>
       <div className="sz-throw__shells">
         {Array.from({ length: SHELLS }, (_, i) => {
           const [x, y, lies] = REST[i];
@@ -40,13 +47,6 @@ function Throw({ up, turn }: { up: number; turn: number }): React.ReactElement {
           );
         })}
       </div>
-      <p className="sz-throw__name" dir="rtl">
-        {THROW_NAMES[up]}
-        <span>
-          {THROW_STEPS[up]}
-          {hasKhal(up) && ' وخال'}
-        </span>
-      </p>
     </div>
   );
 }

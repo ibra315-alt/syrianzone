@@ -256,19 +256,20 @@
 
 /* ---- The shells ---------------------------------------------------------- */
 .sz-shells {
-    --shell: min(12.5cqw, 9cqh);
+    --shell: min(11cqw, 9cqh);
     position: absolute;
-    inset: 0;
+    /* On the wide middle of the cloth: the places and their words are above and under it. */
+    inset: 0 0 40%;
     z-index: 3;
     display: grid;
-    place-items: center;
+    place-items: end center;
     pointer-events: none;
 }
 
 .sz-throw {
     display: grid;
     justify-items: center;
-    gap: calc(var(--shell) * 0.35);
+    gap: calc(var(--shell) * 0.15);
     animation: sz-throw 1450ms both;
 }
 
@@ -351,7 +352,7 @@
     background: hsl(var(--world-ink));
     color: hsl(var(--world-lamp-ink));
     font-family: var(--font-display);
-    font-size: min(10.5cqw, 7.5cqh);
+    font-size: min(7cqw, 7cqh);
     font-weight: 800;
     line-height: 1;
     animation: sz-tbl-pop 340ms var(--world-spring) 600ms both;
@@ -360,6 +361,17 @@
 .sz-throw__name > span {
     color: #f0c56b;
     font-size: 0.62em;
+}
+
+/* A small phone: the name stays clear of what the partner says. */
+@container race (max-width: 24rem) and (max-aspect-ratio: 1/1) {
+    .sz-shells {
+        --shell: min(9.5cqw, 9cqh);
+    }
+
+    .sz-throw__name {
+        font-size: 4.6cqw;
+    }
 }
 
 /* ---- A wide screen: the reader's own corner holds the keys --------------- */

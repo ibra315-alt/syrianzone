@@ -646,8 +646,10 @@ the room it has, so one set of rules serves a 320 px phone and a wide screen.
   place (`_lib/cardFlight.ts`).
 
 **The computer players.** Four young men with a seat each: كرم (seat 0, online
-only), هادي, مكدوس and نور (`_lib/cast.ts`, drawn in `table/Face.tsx`). A face is
-glad or sorry for a moment after something happens to it. Offline they also talk:
+only), هادي, مكدوس and نور (`_lib/cast.ts`). `table/Face.tsx` draws the head, the
+eyes and the moods they share; `table/looks.tsx` what is each one's own, after their
+profile pictures. A face is glad or sorry for a moment after something happens to
+it. Offline they also talk:
 `_lib/banter.ts` (cards) and `_lib/raceTalk.ts` (برسيس, لودو) read the last move
 and list the moments worth a word, the most telling first, and `useBanter` says at
 most one line in seven seconds. The words live in `_lib/voices.ts`: every player
