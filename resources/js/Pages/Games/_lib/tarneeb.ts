@@ -95,6 +95,8 @@ export interface TarneebRound {
   /** Tricks won so far, per team. */
   tricks: [number, number];
   history: CompletedTrick[];
+  /** سوري 41: the dealer's card that was turned up to name the trump. */
+  flipped?: Card;
 }
 
 export const teamOf = (seat: Seat): 0 | 1 => (seat % 2 === 0 ? 0 : 1);

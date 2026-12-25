@@ -20,10 +20,32 @@ const playOut = (round: TarneebRound): TarneebRound => {
   return current;
 };
 
+describe('the flipped card', () => {
+  it('is the last card dealt to the dealer, who keeps it', () => {
+    for (const dealer of [0, 1, 2, 3]) {
+      const round = createRound41(dealer, seeded(dealer + 1));
+      expect(round.flipped).toEqual(round.hands[dealer][12]);
+      expect(round.hands.map((hand) => hand.length)).toEqual([13, 13, 13, 13]);
+    }
+  });
+
+  it('makes the other suit of its colour the trump', () => {
+    const twins = new Map(
+      Array.from({ length: 60 }, (_, seed) => createRound41(0, seeded(seed))).map((round) => [round.flipped?.suit, round.trump]),
+    );
+    expect(Object.fromEntries(twins)).toEqual({ S: 'C', C: 'S', H: 'D', D: 'H' });
+  });
+
+  it('is still known when the bids and the tricks are over', () => {
+    const start = createRound41(1, seeded(3));
+    const end = playOut(bidAll(start, [3, 3, 3, 3]));
+    expect([end.flipped, end.trump]).toEqual([start.flipped, start.trump]);
+  });
+});
+
 describe('bidding', () => {
   it('starts at 3 for every seat, whatever the others said', () => {
     let round = createRound41(0, seeded(1));
-    expect(round.trump).toBe('H');
     expect(round.turn).toBe(1);
     expect(legalBids(round)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     round = bid41(round, 1, 7);

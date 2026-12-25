@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { Suit } from '@/Domain/games/cards';
+import { SUIT_NAME_AR, type Card, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
 import { BOLD_41, matchTalk, talk41 } from '../_lib/banter';
@@ -36,6 +36,7 @@ import BidBar from './table/BidBar';
 import BidKeys from './table/BidKeys';
 import BidRing from './table/BidRing';
 import DealScores from './table/DealScores';
+import FlipCard, { FLIP_MS } from './table/FlipCard';
 import Face, { type Mood } from './table/Face';
 import TableMenu from './table/TableMenu';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
@@ -78,7 +79,7 @@ function act(round: TarneebRound, seat: number): TarneebRound {
     : playCard(round, seat, choosePlay41(round, seat));
 }
 
-/** طرنيب 41 against the computer: a bid each, hearts for trump, a score each. `menu` is a choice for the options. */
+/** طرنيب 41 against the computer: a bid each, a trump named by the flipped card, a score each. `menu` is a choice for the options. */
 export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.ReactElement {
   const [match, setMatch] = useState<Match41>(createMatch41);
   const [round, setRound] = useState<TarneebRound | null>(null);
@@ -90,16 +91,25 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
   const [announcement, setAnnouncement] = useState('');
   const announced = useRef<TarneebRound | null>(null);
   const settled = useRef<TarneebRound | null>(null);
+  /** The flipped card everybody has seen: nobody speaks before that. Every deal makes new cards. */
+  const [seen, setSeen] = useState<Card>();
+  const flipped = round?.flipped;
+  const flipping = flipped !== seen;
 
   // The cards are shuffled on the reader's device, never on the server.
   useEffect(() => setRound(createRound41()), []);
 
   useEffect(() => {
-    if (!round || !trick.clear || round.turn === null || round.turn === HUMAN) return;
+    const timer = window.setTimeout(() => setSeen(flipped), FLIP_MS);
+    return () => window.clearTimeout(timer);
+  }, [flipped]);
+
+  useEffect(() => {
+    if (!round || flipping || !trick.clear || round.turn === null || round.turn === HUMAN) return;
     const seat = round.turn;
     const timer = window.setTimeout(() => setRound((current) => (current === round ? act(round, seat) : current)), AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [round, trick.clear]);
+  }, [round, flipping, trick.clear]);
 
   useEffect(() => {
     if (!round) return;
@@ -120,7 +130,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
     finish(next.winner === teamOf(HUMAN) ? 'win' : 'loss');
   }, [round, trick.clear, match, say, finish]);
 
-  const myTurn = round?.turn === HUMAN && trick.clear;
+  const myTurn = round?.turn === HUMAN && trick.clear && !flipping;
   useImpatience(myTurn, say);
   useSoundOn(round?.auction.actions.length, 'bid', bidMoment(round?.auction.actions.at(-1), BOLD_41));
   useSoundOn(match.winner !== null && match.winner !== teamOf(HUMAN), 'loss');
@@ -201,14 +211,17 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
         taken={taken[HUMAN]}
         gone={round.history.length - taken[HUMAN]}
         said={bids.reduce<number>((sum, bid) => sum + (bid ?? 0), 0)}
+        trump={flipping ? null : round.trump}
       />
 
       <div className="sz-tbl" dir="ltr">
         <div className={cn('sz-tbl__stage', over && 'sz-tbl__stage--open sz-tbl__stage--bare')}>
-          <div className="sz-tbl__emblem">
-            <SuitMark suit="H" />
-            <span className="sr-only">الطرنيب كبة</span>
-          </div>
+          {round.trump && !flipping && (
+            <div key={round.trump} className="sz-tbl__emblem">
+              <SuitMark suit={round.trump} />
+              <span className="sr-only">الطرنيب {SUIT_NAME_AR[round.trump]}</span>
+            </div>
+          )}
 
           {[PARTNER, 1, 3].map((seat) => {
             const bid = bids[seat];
@@ -230,7 +243,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
                 count={round.hands[seat].length}
                 note={seatNote(seat)}
                 noteKey={`${bids[seat]}${taken[seat]}`}
-                turn={round.turn === seat && trick.clear}
+                turn={round.turn === seat && trick.clear && !flipping}
               />
             );
           })}
@@ -251,15 +264,19 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
             />
           </div>
 
+          {flipping && flipped && round.trump && (
+            <FlipCard key={flipped.id} card={flipped} trump={round.trump} from={SEAT_POSITIONS[round.dealer]} />
+          )}
+
           <div className={cn('sz-tbl__actions', (bidding || over) && 'sz-tbl__actions--centre')} data-focus-group="actions" dir="rtl">
-            {!trick.clear ? (
+            {flipping ? null : !trick.clear ? (
               !trick.sweeping && <button type="button" onClick={trick.skip} aria-label="كمّل" className="sz-tbl__skip" />
             ) : matchOver ? (
               <MatchEnd
                 title={match.winner === teamOf(HUMAN) ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}
                 record={record}
                 line={lastWord}
-                mark={<SuitMark suit="H" />}
+                mark={<SuitMark suit={round.trump ?? 'S'} />}
                 onAgain={newGame}
                 result={resultOf(match)}
               >

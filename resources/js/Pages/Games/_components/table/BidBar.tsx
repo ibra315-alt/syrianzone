@@ -1,8 +1,10 @@
 import React from 'react';
+import { SUIT_NAME_AR, type Suit } from '@/Domain/games/cards';
 import { points } from '../../_lib/points';
 import { TARNEEB_HAND } from '../../_lib/tarneeb';
 import { ScorePortal } from '../HeaderPortal';
 import BarScore from './BarScore';
+import { TrumpDisc } from './FlipCard';
 import TrickTrack from './TrickTrack';
 
 interface BidBarProps {
@@ -14,6 +16,8 @@ interface BidBarProps {
   gone: number;
   /** All the bids said so far, together. */
   said: number;
+  /** Named by the flipped card, once it has been seen. */
+  trump: Suit | null;
 }
 
 /**
@@ -21,13 +25,23 @@ interface BidBarProps {
  * everybody else's come from the other end, and how much of the thirteen the
  * table has asked for.
  */
-export default function BidBar({ score, bid, taken, gone, said }: BidBarProps): React.ReactElement {
+export default function BidBar({ score, bid, taken, gone, said, trump }: BidBarProps): React.ReactElement {
   return (
     <>
       <p className="sr-only">{bid === null ? '' : `طلبك ${bid}، وأكلاتك ${taken}. مجموع الطلبات ${said}`}</p>
       <ScorePortal>
-        <div className="sz-bar">
+        <div className="sz-bar sz-bar--bids">
           <BarScore label="أنت" value={points(score)} lamp />
+          <BarScore
+            key={trump}
+            label="الطرنيب"
+            value={
+              <span className="sz-bar__trump">
+                {trump && <TrumpDisc suit={trump} />}
+                <span className="sr-only">{trump ? SUIT_NAME_AR[trump] : 'لم يُكشف بعد'}</span>
+              </span>
+            }
+          />
           <TrickTrack ours={taken} theirs={gone} flag={bid === null ? null : { value: bid, ours: true }} />
           <BarScore label="الطلبات" value={`${said}/${TARNEEB_HAND}`} />
         </div>

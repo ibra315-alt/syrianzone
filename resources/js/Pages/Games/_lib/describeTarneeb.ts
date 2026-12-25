@@ -27,6 +27,7 @@ export function describeTarneeb(prev: TarneebRound | null, next: TarneebRound): 
     if (action.seat === HUMAN) continue;
     parts.push('pass' in action ? `${TABLE_NAMES[action.seat]}: باس` : `${TABLE_NAMES[action.seat]}: ${action.value}`);
   }
+  if (next.flipped && !base) parts.push(`انكشفت ${cardName(next.flipped)}`);
   if (next.trump && next.trump !== base?.trump) parts.push(`الطرنيب ${SUIT_NAME_AR[next.trump]}`);
   for (const play of allPlays(next).slice(base ? allPlays(base).length : 0)) {
     if (play.seat !== HUMAN) parts.push(`${TABLE_NAMES[play.seat]}: ${cardName(play.card)}`);

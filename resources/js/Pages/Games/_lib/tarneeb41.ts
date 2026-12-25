@@ -1,22 +1,28 @@
 // طرنيب 41, the game as Syrian tables play it: the same deal and the same
-// thirteen tricks as tarneeb, but nobody wins an auction. Hearts are always the
-// trump, every player says once how many tricks they will take themselves, and
-// each keeps a score of their own; a pair wins together.
+// thirteen tricks as tarneeb, but nobody wins an auction. The last card dealt is
+// turned up and the other suit of its colour is the trump, every player says once
+// how many tricks they will take themselves, and each keeps a score of their own;
+// a pair wins together.
 //
 // A round is a `TarneebRound` whose auction only collects the four bids, so the
 // table, the follow-suit rule and `playCard` are tarneeb's own.
 
+import type { Suit } from '@/Domain/games/cards';
 import { currentSeat } from './cardGames/bidding';
 import { nextSeat, type Seat } from './cardGames/trick';
-import { DEFAULT_TARNEEB, TARNEEB_PLAYERS, TARNEEB_TEAMS, createRound, legalBids, type TarneebRound } from './tarneeb';
+import { DEFAULT_TARNEEB, TARNEEB_HAND, TARNEEB_PLAYERS, TARNEEB_TEAMS, createRound, legalBids, type TarneebRound } from './tarneeb';
 
 export const TARGET_41 = 41;
 /** From this bid on, a bid counts twice, won or lost. */
 export const DOUBLE_FROM = 5;
+/** The other suit of the same colour. */
+const TWIN: Record<Suit, Suit> = { S: 'C', C: 'S', H: 'D', D: 'H' };
 const OPTIONS_41 = { ...DEFAULT_TARNEEB, target: TARGET_41, minBid: 3 };
 
 export function createRound41(dealer: Seat = 0, random: () => number = Math.random): TarneebRound {
-  return { ...createRound(OPTIONS_41, dealer, random), trump: 'H' };
+  const round = createRound(OPTIONS_41, dealer, random);
+  const flipped = round.hands[dealer][TARNEEB_HAND - 1];
+  return { ...round, flipped, trump: TWIN[flipped.suit] };
 }
 
 /** What a seat said it would take, or null before it spoke. */
