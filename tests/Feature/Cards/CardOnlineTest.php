@@ -8,6 +8,7 @@ use App\Models\CardTable;
 use App\Models\User;
 use App\Services\Cards\CardTables;
 use App\Support\Cards\Cards;
+use App\Support\Cards\TrixGame;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
@@ -336,6 +337,23 @@ describe('pages', function () {
         $this->get("/games/tarneeb/play/{$code}")->assertNotFound();
         $this->get('/games/trix/players/nobody')->assertNotFound();
     });
+});
+
+it('shows the points of a trix deal as it goes, and those of the trix contract only once it ends', function () {
+    $engine = new TrixGame;
+    $opened = $engine->start([]);
+    $named = fn (string $contract): array => $engine->act($opened, $engine->turn($opened), ['type' => 'contract', 'contract' => $contract]);
+
+    $state = $named('tricks');
+    expect($engine->view($state)['deal']['points'])->toBe([0, 0, 0, 0]);
+    while ($engine->tricksPlayed($state) < 2) {
+        $seat = $engine->turn($state);
+        $state = $engine->act($state, $seat, $engine->bot($state, $seat));
+    }
+    $view = $engine->view($state)['deal'];
+    expect($view['points'])->toBe(array_map(fn (int $taken) => -15 * $taken, $view['taken']))
+        ->and(array_sum($view['points']))->toBe(-30)
+        ->and($engine->view($named('trix'))['deal']['points'])->toBeNull();
 });
 
 it('deals 52 distinct cards', function () {
