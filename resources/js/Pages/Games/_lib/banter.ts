@@ -4,74 +4,7 @@ import type { TarneebRound } from './tarneeb';
 import { teamOf } from './tarneeb';
 import { DOUBLE_FROM, bidOf, tricksOf } from './tarneeb41';
 import type { Contract, TrixGame } from './trix';
-
-/** Moments at a card table that a computer player may have something to say about. */
-export type Moment =
-  | 'hello'
-  | 'boldBid'
-  | 'cut'
-  | 'robbed'
-  | 'praise'
-  | 'made'
-  | 'reached'
-  | 'madePartner'
-  | 'fell'
-  | 'fellPartner'
-  | 'sweep'
-  | 'sheikh'
-  | 'queen'
-  | 'done'
-  | 'stuck'
-  | 'waiting'
-  | 'wonMatch'
-  | 'wonTogether';
-
-/** Said by any of them. The reader may be a man or a woman, so no line depends on it. */
-const LINES: Record<Moment, readonly string[]> = {
-  hello: ['أنا معك، يلا!'],
-  boldBid: ['اليوم يومي!', 'إيدي نار!', 'اتفرّجوا!'],
-  cut: ['هي إلي!', 'الطرنيب بيحكي', 'طارت!'],
-  robbed: ['راحت عليّ!', 'حرام والله!', 'لك ليش؟', 'بسيطة، الجاي إلي'],
-  praise: ['كفو!', 'هيك اللعب!', 'نار!', 'ضربة معلّم!'],
-  made: ['هاد هو اللعب!', 'شو رأيكن؟', 'ولا أسهل!'],
-  reached: ['وصلت!', 'طلبي بالجيب!', 'هيك صرنا تمام'],
-  madePartner: ['قلتلك منعملها!', 'يا سلام علينا!'],
-  fell: ['ما زبطت…', 'طمعنا شوي', 'الورق ما ساعد'],
-  fellPartner: ['ولا يهمك، منعوّضها', 'بسيطة، لسا بكير'],
-  sweep: ['كبوت!', 'كلّن إلنا!'],
-  sheikh: ['لك الشيخ إلي!', 'يا ويلي، الشيخ!'],
-  queen: ['يا ساتر!', 'أهلا بالبنت!'],
-  done: ['خلّصت!', 'سبقتكن!'],
-  stuck: ['ما معي شي', 'سكّرتوها عليّ!'],
-  waiting: ['يلا، برد الشاي!', 'على مهلك…', 'نمنا؟'],
-  wonMatch: ['مباراة تانية؟', 'الشاي عليكن اليوم!'],
-  wonTogether: ['الشاي عليهن اليوم!', 'يا سلام علينا!'],
-};
-
-/** Moments that go against whoever speaks. */
-const SOUR: ReadonlySet<Moment> = new Set(['robbed', 'fell', 'fellPartner', 'sheikh', 'queen', 'stuck']);
-
-export interface Talk {
-  seat: number;
-  moment: Moment;
-  /** How likely it is to be said, 0 to 1. */
-  chance: number;
-}
-
-export interface Line {
-  seat: number;
-  text: string;
-  sour: boolean;
-}
-
-/** The first moment that wins its draw, in words the table did not just hear. */
-export function pickLine(talks: readonly Talk[], last: string | null, random: () => number = Math.random): Line | null {
-  const talk = talks.find(({ chance }) => random() < chance);
-  if (!talk) return null;
-  const lines = LINES[talk.moment];
-  const fresh = lines.length > 1 ? lines.filter((line) => line !== last) : lines;
-  return { seat: talk.seat, text: fresh[Math.floor(random() * fresh.length)], sour: SOUR.has(talk.moment) };
-}
+import type { Talk } from './voices';
 
 interface FinishedTrick {
   plays: { seat: number; card: Card }[];
@@ -157,15 +90,18 @@ export function talk41(prev: TarneebRound | null, next: TarneebRound): Talk[] {
   return [...(home ? [{ seat: winner, moment: 'reached' as const, chance: 0.7 }] : []), ...trickTalk(trick, next.trump)];
 }
 
-/** The same for تركس: a costly trick, or who emptied their hand first. */
+/** The same for تركس: a costly trick, nothing to lay, or who emptied their hand first. */
 export function trixTalk(prev: TrixGame | null, next: TrixGame): Talk[] {
   if (!prev) return next.options.teams ? [{ seat: PARTNER, moment: 'hello', chance: 1 }] : [];
   const { deal } = next;
   if (!deal) return [];
   const before = prev.deal?.contract === deal.contract ? prev.deal : null;
   if (deal.contract === 'trix') {
-    const out = grown(before?.contract === 'trix' ? before.out : [], deal.out);
-    return out !== undefined && deal.out.length === 1 && isAi(out) ? [{ seat: out, moment: 'done', chance: 1 }] : [];
+    const last = before?.contract === 'trix' ? before : null;
+    const out = grown(last?.out, deal.out);
+    if (out !== undefined) return deal.out.length === 1 && isAi(out) ? [{ seat: out, moment: 'done', chance: 1 }] : [];
+    // A turn that laid nothing.
+    return last && last.layout === deal.layout && last.turn !== deal.turn && isAi(last.turn) ? [{ seat: last.turn, moment: 'stuck', chance: 0.3 }] : [];
   }
   const trick = grown(before && before.contract !== 'trix' ? before.round.history : [], deal.round.history);
   return trick ? penaltyTalk(trick, deal.contract) : [];
@@ -173,6 +109,7 @@ export function trixTalk(prev: TrixGame | null, next: TrixGame): Talk[] {
 
 /** Who has the last word once a match is over: the winner, or the reader's partner. */
 export function matchTalk(winner: number | null, teams: boolean): Talk[] {
-  if (winner === null || (winner === HUMAN && !teams)) return [];
-  return [winner === HUMAN ? { seat: PARTNER, moment: 'wonTogether', chance: 1 } : { seat: winner, moment: 'wonMatch', chance: 1 }];
+  if (winner === null) return [];
+  if (winner !== HUMAN) return [{ seat: winner, moment: 'wonMatch', chance: 1 }];
+  return [{ seat: teams ? PARTNER : 1, moment: teams ? 'wonTogether' : 'lostMatch', chance: 1 }];
 }

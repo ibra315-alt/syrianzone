@@ -5,7 +5,7 @@ import Trix, { TrixRules } from '../_components/Trix';
 
 export default function Index() {
   return (
-    <CardGamePage game="trix" rules={<TrixRules />} world>
+    <CardGamePage game="trix" rules={<TrixRules />}>
       <Trix />
     </CardGamePage>
   );

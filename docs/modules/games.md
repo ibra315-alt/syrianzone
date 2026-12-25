@@ -145,12 +145,12 @@ has its own record in `resources/data/seo.json` and its own card
 
 ### Chess appearance
 
-The palette button opens a live preview of ten board themes and four piece
-styles. The default pairs green and cream squares with the modern SVG set.
-The board, dragged pieces and promotion dialog share the selection. Local,
-computer and online games read the same device preference from
-`sz-games-chess-appearance` after hydration. It does not change the site
-theme, the opponent's board or the current position.
+The options hold eleven boards and five piece sets, shown on the board behind
+them at once. The first is the mosaic box with its set of mother-of-pearl. The
+board, dragged pieces and promotion dialog share the choice. Local, computer
+and online games read the same device preference from
+`sz-games-chess-appearance` after hydration. It does not change the site theme,
+the opponent's board or the current position.
 
 ### Chess online
 
@@ -238,9 +238,8 @@ square and piece. A move is two taps or one drag (pointer events, with
 `touch-action: none` only while the viewer may move). Legal squares show a dot
 (a ring on a capture); the last move, a king in check and the picked-up piece
 are highlighted. A promotion opens a dialog with the four pieces. The pieces
-are simple SVG silhouettes drawn for the site (`ChessPiece.tsx`); squares use
-theme tokens, and only the white and black of the pieces are fixed colours
-(`Chess/styles.css`).
+are drawn for the site (`ChessPiece.tsx`). The board paints all its squares in
+one piece (`chess.css`): 64 painted squares leave hairlines on a phone's screen.
 
 **Reactions.** Players can send six preset reactions from the smile button.
 Only the two participants can read or send them. The server caches each
@@ -253,11 +252,11 @@ game ends. No free text or reaction history is kept.
 highlights a square. Repeat a mark to remove it. Left-click, Escape or a new
 position clears the marks. The browser generates the move and game sounds
 after a user gesture and stores the mute preference on the device. A live
-result opens a dialog with the score, any Elo changes and a review action.
-Opening a past match does not replay the result.
+result covers the table with the final board, any Elo change and a way back over
+the moves. Opening a past match does not replay the result.
 
 **Local play.** `/games/chess` has the same three modes as Arbaa: a friend on
-one device, the computer (three levels; colours alternate each game), and
+one device, the computer players (three levels; colours alternate each game), and
 online. The computer lists its root moves with chess.js, so it only ever plays
 what the board allows, and searches below the root on its own small board
 (alpha-beta, depth 1/2/4, a capture-only quiescence search, material and
@@ -267,8 +266,8 @@ lists, which is too slow for a search.
 **The computer's pause.** In Chess and Arbaa the computer waits a random
 500–1500 ms before it replies (`_lib/computerTurn.ts`, used through
 `_components/useComputerMove.ts`), so the person sees their own move land and
-then the reply. While it waits the status line shows «الحاسوب يفكّر…» and the
-board takes no input. The pending move is tied to the position it was started
+then the reply. While it waits the other player is lit and the board takes no
+input. The pending move is tied to the position it was started
 for: a new game, an undo, a mode or side change or leaving the page cancels it,
 so a stale move never lands. The computer's chess move slides in from its start
 square (Arbaa's disc already falls), and the last move stays highlighted.
@@ -402,10 +401,11 @@ are not offered.
 
 **Code.** Rules: `_lib/ludo.ts`, `_lib/barsis.ts` and their PHP ports
 `app/Support/Race/{Ludo,Barsis}.php`; table adapters
-`app/Support/Race/{LudoGame,BarsisGame}.php`. Client: `_components/race/`
-(`RacePlay`, the two SVG boards, `RaceOffline`), `Games/Race/Online.tsx`,
-`_lib/raceText.ts`. `_lib/useOnlineTable.ts` (realtime, polling, due fetch,
-countdown) is shared with `Games/Cards/Online.tsx`.
+`app/Support/Race/{LudoGame,BarsisGame}.php`. Client: `_components/race/` (see
+"The boards (barsis and ludo)"), `Games/Race/Online.tsx`, `_lib/raceText.ts`.
+`_lib/useOnlineTable.ts` (realtime, polling, due fetch, countdown) and
+`_components/cards/OnlineRoom.tsx` (the seats before the start, the page around
+the table) are shared with `Games/Cards/Online.tsx`.
 
 **Parity.** `tests/fixtures/{ludo,barsis}-parity.json` are whole seeded games
 written by `_lib/race.parity.test.ts`: after every action the state, the legal
@@ -420,8 +420,7 @@ them in PHP. Regenerate only when the rules change on purpose:
 resources/js/Pages/Games/
 ├── Index.tsx                    # hub: icon + title tile grid
 ├── 2048/Index.tsx               # page shell (MainLayout, GameShell) + styles.css
-├── Arbaa/Index.tsx              # page shell + styles.css (board, disc colours, drop motion)
-├── Chess/                       # Index (local + lobby), Online, Leaderboard, Player + styles.css
+├── Arbaa/, Chess/               # Index (local + lobby), Online, Leaderboard, Player
 ├── Solitare/Index.tsx           # page shell + styles.css
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell
@@ -433,8 +432,11 @@ resources/js/Pages/Games/
 │   ├── gameHeaderActions.ts     # the header-slot context
 │   ├── SoundToggle.tsx          # mutes every game
 │   ├── gameWorld.ts             # the world's classes, for dialogs
+│   ├── GamePage.tsx             # a game with a world: this device, or its online lobby
 │   ├── Game2048.tsx             # the board: state, input, rendering
-│   ├── Arbaa.tsx                # four in a row: modes, board, link sync, computer turn
+│   ├── Arbaa.tsx, Chess.tsx     # the two duels against the computer players or a friend
+│   ├── duel/                    # what they share: a player, the three to beat (duel.css)
+│   ├── arbaa/, chess/           # each one's board, end, lobby and online table
 │   ├── Solitaire.tsx            # clock, selection, undo, drag plumbing
 │   ├── TarneebTable.tsx         # which tarneeb is on the table: 41 or the auction
 │   ├── Tarneeb41.tsx            # سوري 41: bids, play and the pair's totals
@@ -444,6 +446,7 @@ resources/js/Pages/Games/
 │   │                            # sideways.css: a phone on its side)
 │   ├── match/                   # the end of a match: score, place, new match, picture
 │   ├── cards/                   # the online lobby, waiting table and running table
+│   ├── race/                    # the boards of ludo and barsis, offline and online
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
@@ -454,7 +457,8 @@ resources/js/Pages/Games/
     ├── useMatchRecord.ts        # writes a finished match once, and says what it earned
     ├── useHandPlay.ts           # tap, tap again or drag to play a card
     ├── cast.ts                  # the computer players' names, by seat
-    ├── banter.ts                # what they say, and when (no React)
+    ├── banter.ts                # the moments worth a word (no React)
+    ├── voices.ts                # the words: each player's own, the shared ones, the answers
     ├── useBanter.ts             # one line at a time, and the wait before they hurry you
     ├── useShownTrick.ts         # a finished trick stays, then goes to whoever took it
     ├── gameAudio.ts             # the audio context, the mute, a tone and a burst of noise
@@ -468,6 +472,8 @@ resources/js/Pages/Games/
     │   └── shedding.ts          # shared domino layout (trix / fan tan)
     ├── engine2048.ts            # pure 2048 rules (no React)
     ├── arbaa.ts                 # pure four-in-a-row rules, move links, computer player
+    ├── duelMatch.ts             # a run of games between two sides: tally, sides, who is next
+    ├── useArbaa.ts, useChess.ts # the state of a duel on this device (…Online.ts: online)
     ├── computerTurn.ts          # the computer's random 500–1500 ms pause (Chess, Arbaa)
     ├── solitaire.ts             # pure Klondike rules (no React)
     ├── tarneeb.ts               # tarneeb round engine + scoring (no React)
@@ -610,7 +616,10 @@ text pair of every world to 4.5:1.
 In a world the header is one row on a phone: the title, then every action as a
 round icon that keeps its name for screen readers (put a link's words in a
 `<span>`, as `HeaderButton` does). `ScorePortal` puts a game's score in the band
-under it. The game itself runs edge to edge.
+under it. The game itself runs edge to edge. On a phone held on its side the site
+header goes too, and the title carries the way back to `/games`. No page under
+`/games/` shows the site's popup (`ConditionalLayout`): it would open over the
+hand.
 
 ## The table (tarneeb and trix)
 
@@ -627,19 +636,25 @@ the room it has, so one set of rules serves a 320 px phone and a wide screen.
   layout. `DealScores`, `WinBurst`: how it went. `TableMenu`: the one options
   dialog (totals, record, large ranks, trix's mode, a new match).
 - `_components/cards/OnlineCardTable.tsx` draws the server's table with them, and
-  `WaitingSeats.tsx` the table before it starts. A finished trick stays 1.3 s
+  `WaitingSeats.tsx` any game's table before it starts. A finished trick stays 1.3 s
   (`_lib/useShownTrick.ts`), or until the player taps anywhere on the table; the
   server waits longer before the next card.
 - A played card flies from the hand, or from the finger that dropped it, to its
   place (`_lib/cardFlight.ts`).
 
 **The computer players.** Four young men with a seat each: كرم (seat 0, online
-only), يزن, رامي and مجد (`_lib/cast.ts`, drawn in `table/Face.tsx`). A face is
+only), هادي, مكدوس and نور (`_lib/cast.ts`, drawn in `table/Face.tsx`). A face is
 glad or sorry for a moment after something happens to it. Offline they also talk:
-`_lib/banter.ts` reads the last move and lists the moments worth a word, the most
-telling first, and `useBanter` says at most one line in seven seconds, never the
-same twice running. The lines are for the eye only (`aria-hidden`): the live
-region already says what happened. Online nobody talks, because every browser
+`_lib/banter.ts` (cards) and `_lib/raceTalk.ts` (برسيس, لودو) read the last move
+and list the moments worth a word, the most telling first, and `useBanter` says at
+most one line in seven seconds. The words live in `_lib/voices.ts`: every player
+has their own way of winning, losing and waiting, a few lines are anyone's, and a
+famous last word gets an answer from across the table. `pickLine` starts with the
+player's own unheard lines and keeps a line quiet for thirty minutes after it was
+said, across visits (`sz-games-heard`): with nothing fresh to say, nobody speaks.
+A new line goes in `voices.ts` under its moment and needs no other change. The
+lines are for the eye only (`aria-hidden`): the live region already says what
+happened. Online nobody talks, because every browser
 would draw a different line. The reader may be a man or a woman, so no line and
 no announcement depends on it.
 
@@ -648,7 +663,10 @@ no announcement depends on it.
 and `table/sideways.css` moves the plates to the top edge. Two classes on the
 stage make room for what sits in the middle: `--open` (something wide, or a
 result: the three plates share the top row) and `--bare` (no hand is held, so the
-middle takes the whole table).
+middle takes the whole table). Nothing may lie on top of anything else at any
+size from 320x568 to 1440x900: a bubble, a name, a card and a result each have
+their own place, and what is only drawn (the trump, the falling pieces) stays
+behind the words.
 
 **The end of a match** is one panel for every game against the computer,
 `match/MatchEnd`: the score, the reader's place, a new match and شارك. The place
@@ -657,12 +675,77 @@ and is drawn as glasses of tea; two wins in a row or more also show the streak.
 شارك opens the site's own `ShareImageDialog` with `ResultCard`, drawn in the
 world's colours (`worldColours()` reads them as plain values, because the picture
 is made outside the page). Nothing in the picture may move: `Face` takes `still`.
+The panel is told in order (`--late` in `match.css`): the title, the last word of
+the table, the score, the place, the buttons. During the match a bubble stands by
+its player; at the end the last word belongs to the panel (`LastWord`).
 
 **The Syrian way round.** The turn passes to the right, against the clock, in
 both games, so the seat after the player's is drawn on the right
 (`SEAT_POSITIONS` in `TableParts.tsx`). The engines count seats 0 to 3 and know
 nothing of left and right. The words are the ones said at the table: الطرنيب is
 the trump suit, a trick is an أكلة (لطش in trix), and a pass is باس.
+
+## The boards (barsis and ludo)
+
+`_components/race/RaceTable.tsx` is the whole board of both games, against the
+computer (`RaceOffline`) and online (`OnlineRaceTable`): the players in its
+corners, the throw, the pieces, and what the reader can do. Each game is its own
+world and its own drawing: `BarsisCloth` is the embroidered cloth, stretched to
+the room it has, with cowries (`Shells`) thrown on it; `LudoGlass` a window of
+coloured glass with one die (`Die`). The styles are `race.css` (shared),
+`barsis.css` and `ludo.css`.
+
+- **Where things are.** `_lib/racePlan.ts` turns a square into a spot on the
+  drawing, in parts of its size. `_lib/raceView.ts` turns the board so the viewer
+  always has the bottom right corner, and says which pieces each seat plays.
+  Pieces differ in shape as well as colour.
+- **Motion.** The rules answer at once; the board catches up. `useRaceMotion`
+  holds the state before and after, and `settled` is true once the throw and the
+  walk between them (`_lib/raceMotion.ts`: how long, along which squares) have
+  been shown. Nobody acts before that: not the reader, not the computer. A tap on
+  the table skips to the end of it. States that arrive online while the board is
+  still moving wait their turn, the newest three at most, and a tap jumps to the
+  last. With reduced motion the pieces stand where they belong at once.
+- **What to do.** A piece that can move stands in a ring of light, and where it
+  would land is marked. A tap within 44 px counts, since a square is narrower than
+  a finger. When there is only one thing to do the board does it after a moment.
+  In barsis the thrown values are keys, each value once with how many are left:
+  the picked one is played next.
+- **Keyboard and screen reader.** Whole matches can be played with Enter alone:
+  focus goes from the throw to a piece that can move and back, and waits on the
+  board (`data-focus-rest`, see `_lib/useFocusRescue.ts`) while the others play.
+  Every throw and walk is read out, the reader's own too, since the board plays an
+  only move by itself. A seat the computer has taken over offers only the way back.
+- **The opening.** A new match lays the board out once (`opening.css`): the cloth
+  unrolls or the glass lights up, then the pieces land. `RaceTable` replays it when
+  its `match` changes.
+- **The line in the header** has a piece for every player, as far along as their
+  four are together.
+- `RaceMark` is drawn in one colour for the picture of the result; nothing in
+  that picture may use a gradient by `url(#id)`.
+
+## The duels (four in a row and chess)
+
+Two players face each other over a board on one stage, `.sz-duel__stage`
+(`_components/duel/duel.css`): on a phone the reader sits under the board and the
+other player above it; on a wide screen each has a side. `--board` is the board's
+size, worked out from the room that is left, so nothing scrolls.
+
+- **The three to beat.** Against the computer the reader meets Makdous, then
+  Hadi, then Nour (`_lib/duelMatch.ts`). Whoever loses gives up the seat to the
+  next, `RivalTrack` in the header marks them, and the reader changes sides after
+  every game. The computer plays at the chosen level whoever sits there. They
+  talk as at the other tables (`arbaaTalk.ts`, `chessTalk.ts`).
+- **«الأربعة تربح»** is a tin of sweets: برازق against غريبة (`arbaa/Disc.tsx`).
+  The sweet to play waits over the column under the pointer or the focus, then
+  falls behind the front of the tin (`TinFront`). The lid comes off when the page
+  opens (`TinLid`) and the tin empties before a new game.
+- **Chess** is an inlaid Damascene box: `MosaicFrame` draws the frame with the
+  names of the files and ranks in it. What each side has taken lies beside its
+  name (`Taken`), and `MoveStrip` steps back over the moves, during a game and
+  from its result (`useReview`).
+- `duel.css` and a game's own `table.css` may load in either order, so a game's
+  layout rules name both classes (`.sz-duel__stage.sz-chess-table`).
 
 ## Sounds
 
@@ -675,6 +758,9 @@ button in the header mutes every game, and the choice is kept on the device
 (`sz-chess-muted`: chess had sounds first). A sound is never the only sign of an
 event. The win tune climbs the Rast scale, quarter tones included.
 
+A few of them are felt too: the sounds in `TOUCH` also give a short tap of the
+phone's motor where the browser has one (Android), under the same button.
+
 ## The header strip
 
 Every game's buttons live in one strip in `GameShell`, rendered through the shared
@@ -684,8 +770,8 @@ uses). A game that owns its state portals its buttons in with
 keeping the clock/moves readouts on the page.
 
 On phones the rules and the focus toggle sit beside the title and the game's own
-buttons take the row below, set tighter when there are four; chess keeps its one
-scrollable strip (`scrollActionsOnMobile`).
+buttons take the row below, set tighter when there are four. A game with a world
+has them all on the title's row.
 
 The strip also carries a **focus mode** toggle. Focus mode has to hide the
 navbar, which is a sibling of the page, so the state lives in
@@ -704,6 +790,9 @@ reads it to drop the back link and the title and to grow from
 - **A match tally** — `{ played, wins, losses, draws, streak }`, for a match game.
   `recordMatch('tarneeb', 'win')` returns the updated tally and `readStats`
   reads it; the value is JSON with a `v` field so the shape can migrate.
+
+`sz-games-heard` is neither: it remembers when each line of the computer players
+was last said (`readHeard`, `writeHeard`).
 
 A game declares which shape it uses by which key map it appears in
 (`GAMES_RECORD_KEYS` or `GAMES_MATCH_KEYS`). Without a browser both reads come

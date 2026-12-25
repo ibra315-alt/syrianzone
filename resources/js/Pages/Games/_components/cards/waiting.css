@@ -1,4 +1,4 @@
-/* A waiting online card table (WaitingSeats.tsx): a round table and four seats. */
+/* A waiting online table (WaitingSeats.tsx): a round table and its seats. */
 .sz-wait {
     container-type: inline-size;
     position: relative;
@@ -19,6 +19,10 @@
     border-radius: 50%;
     background: hsl(var(--world-deep) / 0.45);
     color: hsl(var(--world-ink) / 0.16);
+}
+
+.sz-wait__table--race {
+    grid-template-columns: repeat(2, 14%);
 }
 
 .sz-wait__seat {
@@ -49,6 +53,7 @@
 }
 
 .sz-wait__chip {
+    position: relative;
     display: grid;
     place-items: center;
     width: 22cqw;
@@ -79,6 +84,21 @@
 .sz-wait__seat--ours .sz-wait__chip--empty {
     border-color: hsl(var(--world-lamp));
     color: hsl(var(--world-lamp));
+}
+
+/* Whose pieces the seat plays. */
+.sz-wait__piece {
+    position: absolute;
+    right: -3cqw;
+    bottom: -1cqw;
+    width: 8cqw;
+}
+
+.sz-wait__sit .sz-wait__piece > svg,
+.sz-wait__piece > svg {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .sz-wait__sit {

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cardName, type Card, type Suit } from '@/Domain/games/cards';
-import SuitMark, { CourtMark } from '@/Domain/games/SuitMark';
+import SuitMark from '@/Domain/games/SuitMark';
 import { power } from '../_lib/cardGames/hand';
 import { matchTalk, trixTalk } from '../_lib/banter';
 import { TABLE_NAMES, bothNames, toName } from '../_lib/cast';
@@ -161,7 +161,7 @@ export default function Trix() {
   const recorded = useRef(false);
   /** The live region's text, and the game state it was worked out against. */
   const [announcement, setAnnouncement] = useState('');
-  const { line, say } = useBanter();
+  const { line, lastWord, say } = useBanter();
   const announced = useRef<TrixGame | null>(null);
 
   const fresh = (opts: TrixOptions) => {
@@ -180,7 +180,7 @@ export default function Trix() {
     if (!game?.complete || recorded.current) return;
     recorded.current = true;
     const { winner } = standings(game);
-    say(matchTalk(winner, game.options.teams));
+    say(matchTalk(winner, game.options.teams), true);
     finish(winner === 0 ? 'win' : 'loss');
   }, [game, say, finish]);
 
@@ -220,7 +220,8 @@ export default function Trix() {
   useEffect(() => {
     if (!game) return;
     const text = describeTrix(announced.current, game);
-    say(trixTalk(announced.current, game));
+    // The last word on a match is already said.
+    if (!game.complete) say(trixTalk(announced.current, game));
     announced.current = game;
     if (text) setAnnouncement(text);
   }, [game, say]);
@@ -349,24 +350,15 @@ export default function Trix() {
             <TableSeat
               key={seat}
               position={SEAT_POSITIONS[seat]}
-              name={
-                <>
-                  {names[seat]}
-                  {king === seat && !game.complete && (
-                    <>
-                      <CourtMark rank={13} className="ms-1 inline size-3.5 align-[-0.15em]" />
-                      <span className="sr-only">، الملك</span>
-                    </>
-                  )}
-                </>
-              }
+              name={names[seat]}
+              king={king === seat && !game.complete}
               count={handCount(game, seat)}
               note={seatNote(seat)}
               noteKey={noteKey(seat)}
               avatar={<Face seat={seat} mood={moodOf(seat)} />}
               ours={teams && seat === 2}
               total={teams || game.complete ? undefined : pointsText(sides[seat].total)}
-              says={line?.seat === seat ? line : undefined}
+              says={!game.complete && line?.seat === seat ? line : undefined}
               turn={deal?.phase === 'playing' ? turnSeat === seat && trick.clear : game.hands !== null && king === seat}
             />
           ))}
@@ -402,6 +394,7 @@ export default function Trix() {
               <MatchEnd
                 title={endTitle(winner, teams)}
                 record={record}
+                line={lastWord}
                 mark={<ContractMark contract="trix" />}
                 onAgain={() => fresh(game.options)}
                 result={resultOf(winner, teams, totals)}

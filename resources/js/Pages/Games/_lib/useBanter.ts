@@ -1,49 +1,89 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { pickLine, type Line, type Talk } from './banter';
+import { readHeard, writeHeard } from './scores';
+import { FULL_TABLE, pickLine, type Heard, type Line, type Talk } from './voices';
 
-/** How long a line stands by whoever said it. */
-const LINE_MS = 2_600;
 /** The table is quiet at least this long between two lines, unless something certain happened. */
 const QUIET_MS = 7_000;
 
-interface Banter {
-  /** The line in the air, with a key that changes every time. */
-  line: (Line & { key: number }) | null;
-  /** Offer moments to talk about, the most telling first. */
-  say: (talks: readonly Talk[]) => void;
+/** How long a line stands by whoever said it: long enough to read. */
+const lineMs = (text: string): number => Math.max(2_600, 1_400 + text.length * 80);
+
+/** A line in the air, with a key that changes every time and how long it stands. */
+interface Spoken extends Line {
+  key: number;
+  ms: number;
+  /** Said about the end of the match, not during play. */
+  last: boolean;
 }
 
-/** Lets the computer players talk: one line at a time, never the same twice in a row, and not at every card. */
-export function useBanter(): Banter {
-  const [line, setLine] = useState<Banter['line']>(null);
-  const last = useRef<{ text: string; at: number } | null>(null);
+/** What a seat needs to draw the line beside whoever said it. */
+export type Says = Pick<Spoken, 'text' | 'key' | 'ms'>;
 
-  const say = useCallback((talks: readonly Talk[]) => {
+/** The line with whose it is and how they take it, for the end of a match. */
+export type LastWord = Pick<Spoken, 'seat' | 'text' | 'key' | 'sour'>;
+
+interface Banter {
+  /** Said during play. */
+  line: Spoken | null;
+  /** Said about the end of the match. */
+  lastWord: Spoken | null;
+  /** Offer moments to talk about, the most telling first; `last` once the match is over, which ends any other talk. */
+  say: (talks: readonly Talk[], last?: boolean) => void;
+}
+
+const spoken = (line: Line, last: boolean): Spoken => ({ ...line, key: Date.now(), ms: lineMs(line.text), last });
+
+/** Lets the computer players talk: one line at a time, not at every card, and none twice in a match. `cast` says who has each seat. */
+export function useBanter(cast: readonly number[] = FULL_TABLE): Banter {
+  const [line, setLine] = useState<Spoken | null>(null);
+  const quietUntil = useRef(0);
+  const heard = useRef<Heard | null>(null);
+  const table = useRef(cast);
+  useEffect(() => {
+    table.current = cast;
+  });
+
+  const say = useCallback((talks: readonly Talk[], last = false) => {
     const now = Date.now();
-    const quiet = last.current !== null && now - last.current.at < QUIET_MS;
-    const next = pickLine(quiet ? talks.filter((talk) => talk.chance === 1) : talks, last.current?.text ?? null);
-    if (!next) return;
-    last.current = { text: next.text, at: now };
-    setLine({ ...next, key: now });
+    const before = heard.current ?? readHeard();
+    const next = pickLine(now < quietUntil.current ? talks.filter((talk) => talk.chance === 1) : talks, before, now, table.current);
+    if (!next) {
+      if (last) setLine(null);
+      return;
+    }
+    quietUntil.current = now + QUIET_MS;
+    heard.current = { ...before, [next.text]: now };
+    writeHeard(heard.current);
+    setLine(spoken(next, last));
   }, []);
 
   useEffect(() => {
     if (!line) return;
-    const timer = window.setTimeout(() => setLine(null), LINE_MS);
+    const timer = window.setTimeout(() => setLine(line.answer ? spoken(line.answer, line.last) : null), line.ms);
     return () => window.clearTimeout(timer);
   }, [line]);
 
-  return { line, say };
+  return { line: line?.last ? null : line, lastWord: line?.last ? line : null, say };
 }
 
 /** How long the reader may think before somebody says something. */
 const PATIENCE_MS = 16_000;
 
-/** One of the two players beside the reader hurries them, once a turn. */
-export function useImpatience(theirTurn: boolean, say: Banter['say']): void {
+/** The two players beside the reader. */
+const BESIDE = [1, 3];
+
+/** Somebody at the table hurries the reader, once a turn. */
+export function useImpatience(theirTurn: boolean, say: Banter['say'], seats: readonly number[] = BESIDE, patience = PATIENCE_MS): void {
+  const waiting = useRef(seats);
+  useEffect(() => {
+    waiting.current = seats;
+  });
   useEffect(() => {
     if (!theirTurn) return;
-    const timer = window.setTimeout(() => say([{ seat: Math.random() < 0.5 ? 1 : 3, moment: 'waiting', chance: 1 }]), PATIENCE_MS);
+    const timer = window.setTimeout(() => {
+      const { current } = waiting;
+      say([{ seat: current[Math.floor(Math.random() * current.length)], moment: 'waiting', chance: 1 }]);
+    }, patience);
     return () => window.clearTimeout(timer);
-  }, [theirTurn, say]);
+  }, [theirTurn, say, patience]);
 }

@@ -219,7 +219,7 @@
     cursor: pointer;
 }
 
-@container (min-aspect-ratio: 1/1) or (max-height: 29rem) {
+@container (min-aspect-ratio: 1/1) or (max-height: 36rem) {
     .sz-lanes {
         grid-auto-flow: row;
         grid-auto-columns: auto;
@@ -262,23 +262,14 @@
     }
 }
 
-/* A very short phone: the lanes need the whole width, so the side hands go. */
-@container (max-height: 29rem) and (max-aspect-ratio: 1/1) {
+/* A short phone: the lanes need the whole width, so the side hands go. */
+@container (max-height: 36rem) and (max-aspect-ratio: 1/1) {
     .sz-lanes {
         width: calc(100cqw - 0.75rem);
     }
 
     .sz-tbl__stage--open .sz-tbl__seat--w .sz-tbl__fan,
     .sz-tbl__stage--open .sz-tbl__seat--e .sz-tbl__fan {
-        display: none;
-    }
-
-    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says {
-        font-size: 0.6875rem;
-    }
-
-    /* The king's crown would cost the end of the name. */
-    .sz-tbl__stage--open .sz-tbl__plate-name svg {
         display: none;
     }
 }

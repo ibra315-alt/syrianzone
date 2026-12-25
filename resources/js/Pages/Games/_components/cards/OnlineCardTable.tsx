@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bot, Eye } from 'lucide-react';
-import { cardTablePath } from '@/Domain/cards/api';
+import { Bot } from 'lucide-react';
 import type { CardAction, CardTable, TarneebView, TrixView } from '@/Domain/cards/types';
 import { SUIT_NAME_AR, type Card, type Suit } from '@/Domain/games/cards';
-import SuitMark, { CourtMark } from '@/Domain/games/SuitMark';
-import { googleLoginHref } from '@/Lib/authRedirect';
+import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
 import { readLargeCards } from '../../_lib/cardDisplay';
 import { useCardFlight } from '../../_lib/cardFlight';
-import { CONTRACT_NAME, cardOf, seatAt, seatName, sortHand, statusText, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
+import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, seatAt, seatName, sortHand, statusText, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
 import { points as pointsText, signedPoints } from '../../_lib/points';
 import { teamOf } from '../../_lib/tarneeb';
 import { TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
@@ -25,11 +23,10 @@ import TableTrick from '../table/TableTrick';
 import TrickBar from '../table/TrickBar';
 import WinBurst from '../table/WinBurst';
 import { AuctionPanel, DealResult, KingPanel, MatchResult, RoundResult, TurnClock, viewerWon } from './OnlineActions';
+import OnlineFoot from './OnlineFoot';
 import '../table/trix.css';
 
 const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
-/** A turn's length on the server (`CardTables::TURN_MS`), for the line that runs out under a name. */
-const TURN_MS = 30_000;
 
 interface OnlineCardTableProps {
   table: CardTable;
@@ -138,17 +135,12 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             {entry.bot && <Bot className="sz-tbl__bot me-1 inline size-3.5 align-[-0.15em]" aria-hidden />}
             {seatName(table, seat)}
             {entry.bot && <span className="sr-only">، حاسوب</span>}
-            {active && trix?.king === seat && (
-              <>
-                <CourtMark rank={13} className="ms-1 inline size-3.5 align-[-0.15em]" />
-                <span className="sr-only">، الملك</span>
-              </>
-            )}
             {me !== null && position === 2 && table.teams && <span className="sr-only">، شريكك</span>}
           </>
         }
         avatar={entry.bot ? <Face seat={seat} mood={moodOf(seat)} /> : <span aria-hidden="true">{seatName(table, seat).charAt(0).toUpperCase()}</span>}
         ours={myUnit !== null && unitOf(table, seat) === myUnit}
+        king={active && trix?.king === seat}
         total={trix && active && !table.teams ? pointsText(trix.scores[seat] + (deal?.points?.[seat] ?? 0)) : undefined}
         count={(round?.hand_sizes ?? trix?.hand_sizes)?.[seat] ?? 0}
         note={note ?? undefined}
@@ -257,7 +249,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
               <DealResult deal={deal} rows={units} />
             ) : me !== null && table.seats[me].away ? (
               <>
-                <p role="status">الحاسوب يلعب عنك</p>
+                <p>{AWAY_TEXT}</p>
                 <button type="button" onClick={reclaim} disabled={busy} className="sz-tbl__go">
                   رجعت، أكمل اللعب
                 </button>
@@ -289,22 +281,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
         </div>
       </div>
 
-      {me === null && (
-        <p className="flex shrink-0 items-center justify-center gap-2 pb-3 pt-1 text-sm font-bold">
-          <Eye className="size-4" aria-hidden />
-          تشاهد الطاولة
-          {!signedIn && (
-            <a href={googleLoginHref(cardTablePath(game, table.code))} className="text-primary underline underline-offset-4">
-              سجّل الدخول
-            </a>
-          )}
-        </p>
-      )}
-      {syncError && (
-        <p role="status" className="shrink-0 pb-3 text-center text-sm font-bold">
-          تعذّر تحديث الطاولة، نعيد المحاولة تلقائياً…
-        </p>
-      )}
+      <OnlineFoot table={table} signedIn={signedIn} syncError={syncError} />
       {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} />}
     </div>
   );

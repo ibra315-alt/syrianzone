@@ -20,7 +20,7 @@ export interface GameResult {
   /** The game's slug in the registry. */
   slug: string;
   won: boolean;
-  /** «غلبت يزن ومجد!» */
+  /** «غلبت هادي ونور!» */
   headline: string;
   sides: ResultSide[];
   /** «فوز 3 مرات ورا بعض» */

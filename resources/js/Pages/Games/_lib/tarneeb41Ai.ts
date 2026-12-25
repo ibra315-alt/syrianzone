@@ -11,7 +11,7 @@ import { bidOf, bidValue, tricksOf } from './tarneeb41';
 const TRUMP = 'H';
 /** How far a hand strays from its estimate, in tricks. */
 const SPREAD = 0.8;
-/** What each seat adds to its hand before it speaks: Yazan is bold, Majd a little, Rami counts his tricks. */
+/** What each seat adds to its hand before it speaks: Hadi is bold, Nour a little, Makdous counts his tricks. */
 const DARING = [0, 0.45, 0, 0.2];
 
 /*

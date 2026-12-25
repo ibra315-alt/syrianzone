@@ -119,14 +119,15 @@ export function DealResult({ deal, rows }: { deal: NonNullable<TrixView['deal']>
   );
 }
 
-/** The end of the match: who won, the totals, and where to go from here. */
-export function MatchResult({ table }: { table: CardTable }): React.ReactElement {
+/** The end of the match: who won, the totals (or how the game itself shows them), and where to go from here. */
+export function MatchResult({ table, children }: { table: CardTable; children?: React.ReactNode }): React.ReactElement {
   const me = table.my_seat;
   const change = me === null ? null : (table.rating_changes?.[me] ?? null);
   return (
     <div className="sz-tbl__result">
       <p className={table.result ? 'sz-tbl__result-title sz-tbl__result-title--long' : 'text-xl'}>{endText(table)}</p>
-      {table.result && (
+      {children}
+      {table.result && !children && (
         <DealScores
           rows={table.result.totals.map((total, unit) => ({
             name: me !== null && !table.teams && unit === me ? 'أنت' : unitName(table, unit),

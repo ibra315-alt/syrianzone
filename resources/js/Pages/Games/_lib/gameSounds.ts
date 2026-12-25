@@ -98,6 +98,15 @@ export const GAME_SOUNDS = Object.keys(SOUNDS) as GameSound[];
 /** Draw a sound into any audio context, so a check can listen to it without a speaker. */
 export const drawSound = (audio: BaseAudioContext, sound: GameSound, at = 0, value = 0): void => (SOUNDS[sound] as Draw)(audio, at, value);
 
+/** What is also felt in the hand, on a phone that can: milliseconds on, off, on. Only what concerns whoever holds it. */
+const TOUCH: Partial<Record<GameSound, number[]>> = {
+  turn: [14],
+  late: [30, 60, 30],
+  capture: [28],
+  home: [12, 50, 12],
+  win: [18, 60, 18, 60, 45],
+};
+
 /** Two parts of a page may ask for the same sound for the same event. */
 const REPEAT_S = 0.03;
 const last = new Map<GameSound, number>();
@@ -108,4 +117,6 @@ export function playSound(sound: GameSound, value = 0): void {
   if (!audio || audio.currentTime - (last.get(sound) ?? -1) < REPEAT_S) return;
   last.set(sound, audio.currentTime);
   drawSound(audio, sound, audio.currentTime, value);
+  const touch = TOUCH[sound];
+  if (touch && 'vibrate' in navigator) navigator.vibrate(touch);
 }

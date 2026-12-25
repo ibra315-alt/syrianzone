@@ -31,6 +31,9 @@ export function sortHand(game: CardGameSlug, ids: string[]): Card[] {
   return ids.map(cardOf).sort((a, b) => SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || dir * (power(a) - power(b)));
 }
 
+/** A turn's length on the server (`CardTables::TURN_MS`), for the line that runs out by a player's name. */
+export const TURN_MS = 30_000;
+
 /** Where a seat sits on screen around the viewer: 0 bottom (the viewer), 1 right, 2 top, 3 left. */
 export function screenPosition(seat: number, mySeat: number | null): number {
   return (seat - (mySeat ?? 0) + 4) % 4;
@@ -126,6 +129,14 @@ function trickPlays(table: CardTable): { seat: number; card: string }[] {
   return (table.state as TrixView).deal?.trick ?? [];
 }
 
+/** What the table shows while the computer plays the reader's seat, and tells once when it takes it. */
+export const AWAY_TEXT = 'الحاسوب يلعب عنك';
+
+export function awayText(prev: CardTable, next: CardTable): string {
+  const { my_seat: me } = next;
+  return me !== null && next.status === 'active' && next.seats[me].away && !prev.seats[me]?.away ? AWAY_TEXT : '';
+}
+
 /**
  * One sentence for the polite live region: what changed between two versions
  * of a table (cards, bids, trump, contracts, a trick won, whose turn). The
@@ -163,6 +174,7 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
   }
 
   if (next.status === 'active' && next.turn === me && prev.turn !== me) parts.push('دورك');
+  parts.push(awayText(prev, next));
   if (prev.status === 'active' && next.status !== 'active') parts.push(endText(next));
-  return parts.join('، ');
+  return parts.filter(Boolean).join('، ');
 }
