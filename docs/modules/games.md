@@ -424,22 +424,27 @@ resources/js/Pages/Games/
 ├── Chess/                       # Index (local + lobby), Online, Leaderboard, Player + styles.css
 ├── Solitare/Index.tsx           # page shell + styles.css
 ├── Tarneeb/Index.tsx            # page shell
-├── Trix/Index.tsx               # page shell + styles.css
+├── Trix/Index.tsx               # page shell
 ├── _components/
 │   ├── GameShell.tsx            # shared sub-page chrome: back link + title
-│   ├── GameMenu.tsx             # الإحصائيات / خيارات modals both tables share
+│   ├── GameMenu.tsx             # الإحصائيات / خيارات modals (jisr)
 │   ├── HeaderButton.tsx         # the strip button shape "القوانين" uses
 │   ├── HeaderPortal.tsx         # portals a game's buttons into that strip
 │   ├── gameHeaderActions.ts     # the header-slot context
-│   ├── CardStyleToggle.tsx      # large-card preference switch
+│   ├── SoundToggle.tsx          # mutes every game
+│   ├── gameWorld.ts             # the world's classes, for dialogs
 │   ├── Game2048.tsx             # the board: state, input, rendering
 │   ├── Arbaa.tsx                # four in a row: modes, board, link sync, computer turn
 │   ├── Solitaire.tsx            # clock, selection, undo, drag plumbing
 │   ├── Tarneeb.tsx              # the table: seats, trick, bidding, hand
 │   ├── Trix.tsx                 # the table: kingdoms, contracts, shed layout
-│   └── table.css                # the shared .sz-tbl boundary (imported by both tables)
+│   ├── table/                   # the card table's parts, offline and online
+│   ├── cards/                   # the online lobby, waiting table and running table
+│   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
+    ├── gameAudio.ts             # the audio context, the mute, a tone and a burst of noise
+    ├── gameSounds.ts            # what every game sounds like
     ├── cardGames/
     │   ├── trick.ts             # shared trick-taking primitives
     │   ├── bidding.ts           # shared ascending auction
@@ -558,33 +563,59 @@ alone, or **فريقين** opposite seats are partners and their scores combine.
 in `_lib/trix.ts` use the common numbers; doubling (التدبيل), early deal ends,
 and redeal conditions are not modelled.
 
+## Game worlds
+
+A game that passes `world` to `GameShell` plays in its own colour: the page, the
+header band, the dialogs and the game's own parts all take the seven colours of
+`.sz-world--<slug>` in `resources/js/Domain/games/world/world.css`. A world is a
+fixed stage: it looks the same in every theme and scheme, so everyone at an
+online table sees one table. `.sz-world` redefines the shared tokens inside
+itself (and restates the `--color-*` that `@theme` resolves on `:root`), so a
+component needs no special case. A dialog opens outside the page's element and
+reads the classes from `_components/gameWorld.ts`. `world.test.ts` holds every
+text pair of every world to 4.5:1.
+
+In a world the header is one row on a phone: the title, then every action as a
+round icon that keeps its name for screen readers (put a link's words in a
+`<span>`, as `HeaderButton` does). `ScorePortal` puts a game's score in the band
+under it. The game itself runs edge to edge.
+
 ## The table (tarneeb and trix)
 
-Both card tables share one invisible boundary, `.sz-tbl` in
-`_components/table.css` (imported by both boards), so a deal
-*is* the page rather than something scrolled to. The games page passes
-`fit` to `GameShell`, which turns the shell into a fixed-height flex column
-(`h-[calc(100svh-4rem-1px)]`) with `overflow-hidden`; the game fills the leftover
-space as `flex h-full flex-col` and the boundary is `flex: 1 1 auto; min-height:
-0`. Nothing scrolls at any viewport.
+Both card tables, offline and online, are drawn by the same parts in
+`_components/table/` on one stage, `.sz-tbl` in `_components/table.css`. The page
+passes `fit` to `GameShell`, so the deal *is* the page: nothing scrolls. `.sz-tbl`
+is a size container and every measure on it (cards, fans, plates) is a share of
+the room it has, so one set of rules serves a 320 px phone and a wide screen.
 
-Inside the boundary the seats (`__seat--north/west/east`) are pinned to the
-edges, `__centre` is a reserved play area a game styles for its own cards (the
-trick plus, or the التركس shedding layout), and `__hand` runs along the bottom.
-The layout is horizontal when the screen is wide and turns tall on phones (a
-single `max-width: 640px` query rescales the card sizes and the centre), so the
-table works in both orientations. The boundary is also the future home of a
-custom table background — paint it on `.sz-tbl`.
+- `TableParts`: the seats, the played cards and the player's hand. `TableTrick`:
+  the four cards in the middle, swept to whoever took them. `Bidding`,
+  `TrumpPicker`, `ContractPicker`: the choices. `TrickBar` (tarneeb) and
+  `ContractBar` (trix): the score in the header band. `Lanes`: the التركس
+  layout. `DealScores`, `WinBurst`: how it went. `TableMenu`: the one options
+  dialog (totals, record, large ranks, trix's mode, a new match).
+- `_components/cards/OnlineCardTable.tsx` draws the server's table with them, and
+  `WaitingSeats.tsx` the table before it starts. A finished trick stays 1.3 s
+  (`_lib/useShownTrick.ts`); the server waits longer before the next card.
+- A played card flies from the hand, or from the finger that dropped it, to its
+  place (`_lib/cardFlight.ts`).
 
-Both games keep only the line that changes a turn (the contract, or the running
-deal) on the page; the rest sits behind two buttons, `الإحصائيات` and `خيارات`,
-that `_components/GameMenu.tsx` portals into `GameShell`'s header slot beside
-"القوانين" (`_components/gameHeaderActions.ts` holds that slot's context, so the
-game keeps the state while the buttons live in the shared header).
-"الإحصائيات" holds the live scores and the win/loss record; "خيارات" holds the
-card-style toggle, the mode switch (trix) and "جديد" (which closes the modal as
-it starts a new game). Each game passes its own nodes in, since they score
-differently.
+**The Syrian way round.** The turn passes to the right, against the clock, in
+both games, so the seat after the player's is drawn on the right
+(`SEAT_POSITIONS` in `TableParts.tsx`). The engines count seats 0 to 3 and know
+nothing of left and right. The words are the ones said at the table: الطرنيب is
+the trump suit, a trick is an أكلة (لطش in trix), and a pass is باس.
+
+## Sounds
+
+`_lib/gameSounds.ts` draws every sound in code (short damped tones and bursts of
+noise through `_lib/gameAudio.ts`), so there is no file to load. `playSound`
+plays one; `useSoundOn(trigger, sound)` plays it when something on the table
+changes, and stays silent for what was already there when the page opened.
+Nothing sounds before the player's first tap or key, as browsers require. One
+button in the header mutes every game, and the choice is kept on the device
+(`sz-chess-muted`: chess had sounds first). A sound is never the only sign of an
+event. The win tune climbs the Rast scale, quarter tones included.
 
 ## The header strip
 
