@@ -48,7 +48,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
 
   if (retry) {
     return (
-      <button type="button" className={actionClass('primary', 'chess-new')} disabled={busy !== null}
+      <button type="button" className="sz-tbl__go inline-flex items-center justify-center gap-2" disabled={busy !== null}
         onClick={() => void search(retry)}>
         <Search className="size-4" aria-hidden />
         {busy ? 'جارٍ البحث…' : 'البحث عن خصم جديد'}
@@ -64,7 +64,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
       <div className="mt-4 grid grid-cols-2 gap-3">
         {PACES.map(({ pace, label, hint, icon: Icon }) => (
           <button key={pace} type="button" disabled={busy !== null} onClick={() => void search(pace)}
-            className={actionClass('primary', 'chess-new flex-col py-4')}>
+            className={actionClass('primary', 'flex-col py-4')}>
             {busy === pace ? <LoaderCircle className="size-7 motion-safe:animate-spin" aria-hidden /> : <Icon className="size-7" aria-hidden />}
             {busy === pace ? 'جارٍ البحث…' : label}
             <span className="text-xs font-semibold">{hint}</span>
