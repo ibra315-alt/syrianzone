@@ -166,6 +166,8 @@ export interface TrixView {
     /** The التركس layout: the powers laid per suit (ace 14), in play order. */
     laid: Partial<Record<Suit, number[]>>;
     out: number[];
+    /** What the deal has brought each seat so far; null while التركس still runs. */
+    points: number[] | null;
   } | null;
   hand_sizes: number[];
   last_deal: { contract: TrixContractId; king: number; points: number[] } | null;

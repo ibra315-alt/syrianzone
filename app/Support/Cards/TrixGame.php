@@ -119,7 +119,7 @@ final class TrixGame implements CardGame
     }
 
     /**
-     * @return array{teams: bool, kingdom: int, king: int, scores: list<int>, remaining: list<string>, choosing: bool, history: list<array{contract: string, king: int, points: list<int>}>, deal: array{contract: string, phase: string, turn: int, trick: list<array{seat: int, card: string}>, last_trick: array{plays: list<array{seat: int, card: string}>, winner: int}|null, taken: list<int>, laid: array<string, list<int>>, out: list<int>}|null, hand_sizes: list<int>, last_deal: array{contract: string, king: int, points: list<int>}|null}
+     * @return array{teams: bool, kingdom: int, king: int, scores: list<int>, remaining: list<string>, choosing: bool, history: list<array{contract: string, king: int, points: list<int>}>, deal: array{contract: string, phase: string, turn: int, trick: list<array{seat: int, card: string}>, last_trick: array{plays: list<array{seat: int, card: string}>, winner: int}|null, taken: list<int>, laid: array<string, list<int>>, out: list<int>, points: list<int>|null}|null, hand_sizes: list<int>, last_deal: array{contract: string, king: int, points: list<int>}|null}
      */
     public function view(array $state): array
     {
@@ -140,6 +140,8 @@ final class TrixGame implements CardGame
                 'taken' => $taken,
                 'laid' => (object) ($deal['laid'] ?? []),
                 'out' => $deal['out'] ?? [],
+                // Tricks are public, so an avoidance deal is scored as it goes; التركس only once it ends.
+                'points' => $deal['contract'] === 'trix' && $deal['phase'] === 'playing' ? null : Trix::scoreDeal($deal),
             ];
         }
         $hands = $state['hands'] ?? ($deal['hands'] ?? [[], [], [], []]);
