@@ -56,13 +56,13 @@ describe('card online helpers', () => {
     const teams = base({ teams: true });
     expect(unitOf(teams, 3)).toBe(1);
     expect(unitName(teams, 0)).toBe('sami و rana');
-    expect(unitName(base(), 1)).toBe('يزن');
-    expect(unitName(teams, 1)).toBe('يزن ومجد');
+    expect(unitName(base(), 1)).toBe('هادي');
+    expect(unitName(teams, 1)).toBe('هادي ونور');
   });
 
   it('words the turn and the end for the viewer', () => {
     expect(statusText(base())).toBe('دورك');
-    expect(statusText(base({ turn: 1 }))).toBe('دور يزن…');
+    expect(statusText(base({ turn: 1 }))).toBe('دور هادي…');
     expect(statusText(base({ seats: base().seats.map((s) => (s.seat === 0 ? { ...s, away: true } : s)) }))).toContain('الحاسوب يلعب عنك');
     expect(endText(base({ status: 'finished', end_reason: 'complete', result: { totals: [50, 0, -20, 0], winner: 0 } }))).toBe('فزت!');
     expect(endText(base({ status: 'finished', end_reason: 'complete', result: { totals: [0, 0, 50, 0], winner: 2 } }))).toBe('الفوز لـ rana.');
@@ -74,6 +74,6 @@ describe('card online helpers', () => {
     const view = { teams: false, kingdom: 0, king: 0, scores: [0, 0, 0, 0], remaining: [], choosing: false, history: [], deal, hand_sizes: [12, 13, 13, 13], last_deal: null };
     const prev = base({ state: view, turn: 1 });
     const next = base({ version: 2, state: { ...view, deal: { ...deal, trick: [...deal.trick, { seat: 1, card: 'S5' }] } }, turn: 2 });
-    expect(describeChange(prev, next)).toBe('يزن: 5 بستوني (♠)');
+    expect(describeChange(prev, next)).toBe('هادي: 5 بستوني (♠)');
   });
 });

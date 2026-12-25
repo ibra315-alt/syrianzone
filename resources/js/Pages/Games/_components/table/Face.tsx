@@ -26,7 +26,7 @@ interface Look {
   over: React.ReactNode;
 }
 
-/** Karam, Yazan, Rami and Majd, in the order of `castName`. */
+/** Karam, Hadi, Makdous and Nour, in the order of `castName`. */
 const LOOKS: Look[] = [
   {
     back: '#f2b8a0',

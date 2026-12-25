@@ -47,8 +47,6 @@ interface Props {
   fit?: boolean;
   /** Hide the focus-mode toggle when a game does not benefit from hiding site chrome. */
   hideFocusToggle?: boolean;
-  /** Keep game actions on a single scrollable row on phones. */
-  scrollActionsOnMobile?: boolean;
   /**
    * Crumbs below the game, for a page inside it (an online match): the game's
    * crumb then links to `/games/<slug>`.
@@ -80,7 +78,6 @@ export default function GameShell({
   rules,
   fit,
   hideFocusToggle = false,
-  scrollActionsOnMobile = false,
   trail,
   subtitle,
   children,
@@ -124,7 +121,7 @@ export default function GameShell({
           <Link
             href={up.href}
             aria-label={up.label}
-            className="-ms-3 -me-1 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent md:hidden"
+            className="-ms-3 -me-1 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent [@media(width>=48rem)_and_(height>=30rem)]:hidden"
           >
             <ChevronRight className="size-6" />
           </Link>
@@ -140,32 +137,22 @@ export default function GameShell({
             <p className="mt-0.5 text-sm font-medium text-muted-foreground">{subtitle}</p>
           </div>
         ) : (
-          <h1 className={focus ? "sr-only" : cn('min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight', world ? 'lg:flex-none sideways:flex-none' : 'max-sm:flex-auto')}>{title}</h1>
+          <h1 className={focus ? "sr-only" : cn('min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight', title.length > 8 && 'max-[24rem]:text-base max-[24rem]:leading-tight', world ? 'lg:flex-none sideways:flex-none' : 'max-sm:flex-auto')}>{title}</h1>
         )}
 
         {/* On phones the rules and the focus toggle stay beside the title and the
-            game's own buttons take the row below; chess keeps one scrollable strip,
-            and a world draws them all as icons on the title's row. */}
+            game's own buttons take the row below; a world draws them all as icons
+            on the title's row. */}
         <div
-          className={`flex items-center gap-2 ${world ? 'lg:order-last sideways:order-last' : ''} ${
-            focus
-              ? 'ms-auto max-sm:[&>button:first-of-type]:ms-auto'
-              : scrollActionsOnMobile
-                ? 'ms-auto justify-end max-sm:has-[>div:not(:empty)]:w-full max-sm:has-[>div:not(:empty)]:justify-start'
-                : ''
-          } ${
-            world
-              ? ICONS_ON_PHONES
-              : scrollActionsOnMobile
-                ? 'min-w-0 max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:py-0.5 max-sm:no-scrollbar max-sm:[&_button]:whitespace-nowrap max-sm:[&_button]:px-2.5 max-sm:[&_button]:py-1.5 max-sm:[&_button]:text-[11.5px] max-sm:[&_button>svg]:size-3.5 max-sm:[&_button>svg]:shrink-0'
-                : 'max-sm:contents'
-          }`}
+          className={cn(
+            'flex items-center gap-2',
+            focus && 'ms-auto max-sm:[&>button:first-of-type]:ms-auto',
+            world ? `lg:order-last sideways:order-last ${ICONS_ON_PHONES}` : 'max-sm:contents',
+          )}
         >
           <div
             ref={setActions}
-            className={`flex flex-wrap items-center gap-2 ${
-              world ? 'phone:contents' : scrollActionsOnMobile ? 'max-sm:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`
-            }`}
+            className={`flex flex-wrap items-center gap-2 ${world ? 'phone:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`}`}
           />
           {rules && (
             <Dialog>

@@ -70,7 +70,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
 
   /** The live region's text, and the round it was worked out against. */
   const [announcement, setAnnouncement] = useState('');
-  const { line, say } = useBanter();
+  const { line, lastWord, say } = useBanter();
   const announced = useRef<TarneebRound | null>(null);
   const recorded = useRef<MatchState | null>(null);
 
@@ -111,7 +111,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
   useEffect(() => {
     if (!match || !isMatchOver(match) || recorded.current === match) return;
     recorded.current = match;
-    say(matchTalk(match.winner, true));
+    say(matchTalk(match.winner, true), true);
     finish(match.winner === teamOf(HUMAN) ? 'win' : 'loss');
   }, [match, say, finish]);
 
@@ -244,7 +244,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
               }
               avatar={<Face seat={seat} mood={moodOf(seat)} />}
               ours={teamOf(seat) === you}
-              says={line?.seat === seat ? line : undefined}
+              says={matchWon === null && line?.seat === seat ? line : undefined}
               count={round.hands[seat].length}
               note={seatNote(seat)}
               noteKey={round.auction.actions.filter((action) => action.seat === seat).length}
@@ -289,6 +289,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
               <MatchEnd
                 title={matchWon ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}
                 record={record}
+                line={lastWord}
                 mark={<SuitMark suit={round.trump ?? 'S'} />}
                 onAgain={newGame}
                 result={{

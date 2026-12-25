@@ -19,6 +19,17 @@
     box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
 }
 
+/* On the head of whoever has the kingdom. */
+.sz-tbl__crown {
+    position: absolute;
+    top: -0.55rem;
+    inset-inline-start: calc(0.15rem + var(--face) / 2);
+    translate: 50%;
+    width: 1.25rem;
+    color: hsl(var(--world-lamp));
+    filter: drop-shadow(0 0.1rem 0.1rem hsl(var(--world-deep)));
+}
+
 /* Where the plates are narrow the face alone says who is a computer player. */
 .sz-tbl__stage--open .sz-tbl__bot {
     display: none;
@@ -78,9 +89,9 @@
     }
 }
 
-/* A line beside whoever said it, where no card lands: next to the plate at the
-   top, above the plates at the sides. It leaves with `LINE_MS` in
-   `_lib/useBanter.ts`. */
+/* A line above the name of whoever said it, where no card lands: at the top that
+   is over the backs of the cards. A longer line stands longer
+   (`_lib/useBanter.ts`). */
 .sz-tbl__says {
     position: absolute;
     z-index: 3;
@@ -94,9 +105,10 @@
     font-size: 0.9375rem;
     font-weight: 700;
     line-height: 1.35;
+    text-align: center;
     text-wrap: balance;
     pointer-events: none;
-    animation: sz-tbl-says 2600ms both;
+    animation: sz-tbl-says both;
 }
 
 .sz-tbl__says::before {
@@ -109,21 +121,18 @@
     border-top-color: hsl(var(--world-ink));
 }
 
-.sz-tbl__seat--n .sz-tbl__says,
-.sz-tbl__seat--s .sz-tbl__says {
-    left: calc(100% + 0.7rem);
-    top: 0.15rem;
-    bottom: auto;
-    max-width: min(14rem, 27cqw);
+.sz-tbl__seat--n .sz-tbl__says {
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    max-width: 18rem;
+    padding: 0.2rem 0.75rem;
+    font-size: clamp(0.8125rem, 3.6cqw, 0.9375rem);
+    line-height: 1.3;
+    translate: -50%;
 }
 
-.sz-tbl__seat--n .sz-tbl__says::before,
-.sz-tbl__seat--s .sz-tbl__says::before {
-    top: 0.65rem;
-    left: auto;
-    right: 100%;
-    border-width: 0.45rem 0.45rem 0.45rem 0;
-    border-color: transparent hsl(var(--world-ink)) transparent transparent;
+.sz-tbl__seat--n .sz-tbl__says::before {
+    left: calc(50% - 0.45rem);
 }
 
 .sz-tbl__seat--w .sz-tbl__says {
@@ -155,18 +164,63 @@
     }
 }
 
+/* A wide table has the room beside the name at the top. */
+@container (min-aspect-ratio: 1/1) {
+    /* Side names never stand lower than what lies in the middle, so their words stay above it. */
+    .sz-tbl__stage--open .sz-tbl__seat--w,
+    .sz-tbl__stage--open .sz-tbl__seat--e {
+        top: min(40% - 3.7 * var(--fan-w) / 2 - var(--plate) + 0.65rem, var(--fan-w) * 0.9 + var(--plate) + 0.35rem);
+    }
+
+    .sz-tbl__seat--n .sz-tbl__says {
+        top: 0.15rem;
+        bottom: auto;
+        left: calc(100% + 0.7rem);
+        max-width: min(14rem, 27cqw);
+        padding: 0.4rem 0.8rem;
+        translate: none;
+    }
+
+    .sz-tbl__seat--n .sz-tbl__says::before {
+        inset: 0.65rem 100% auto auto;
+        border-width: 0.45rem 0.45rem 0.45rem 0;
+        border-color: transparent hsl(var(--world-ink)) transparent transparent;
+    }
+}
+
+@container (max-width: 22rem) {
+    .sz-tbl__says {
+        bottom: calc(100% + 0.45rem);
+        max-width: calc(50cqw - 4.6rem);
+        padding: 0.3rem 0.45rem;
+        font-size: 0.8125rem;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-name {
+        font-size: 0.6875rem;
+    }
+}
+
 /* Tall table: while something wide takes the middle, or a result does, the side
    names go up beside the partner's, three of one width. */
 @container (max-aspect-ratio: 1/1) {
     .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__plate {
-        width: min(30.5cqw, 10rem);
+        width: min(31cqw, 10rem);
         max-width: none;
-        gap: 0.25rem;
-        padding-inline-end: 0.45rem;
+        gap: 0.2rem;
+        padding-inline-end: 0.25rem;
     }
 
     .sz-tbl__stage--open .sz-tbl__plate-name {
         flex: 1;
+        line-height: 1.2;
+    }
+
+    /* The whole width is the name's: what stands beside it goes under its end. */
+    .sz-tbl__stage--open .sz-tbl__plate-name:has(~ .sz-tbl__plate-note) {
+        align-self: flex-start;
+        margin-top: 0.15rem;
+        margin-inline-end: -2.4rem;
     }
 
     .sz-tbl__stage--open .sz-tbl__plate-total {
@@ -174,33 +228,20 @@
     }
 
     .sz-tbl__stage--open .sz-tbl__plate-note {
-        margin-inline-end: 0;
+        align-self: flex-end;
+        margin-block-end: 0.2rem;
+        margin-inline: auto 0.35rem;
         padding-inline: 0.35rem;
         font-size: 0.75rem;
+        line-height: 1.1;
     }
 
-    /* No room around the names: words take the name's place, beside the face. */
     .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says {
-        inset: 0 calc(var(--face) + 0.55rem) 0 0;
-        display: grid;
-        place-items: center;
-        width: auto;
-        max-width: none;
-        padding: 0 0.4rem;
-        font-size: 0.8125rem;
-        line-height: 1.15;
-        text-align: center;
-        transform-origin: right;
-    }
-
-    .sz-tbl__stage--open .sz-tbl__seat:has(> .sz-tbl__says) .sz-tbl__plate-name {
-        visibility: hidden;
-    }
-
-    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says::before {
-        inset: calc(50% - 0.35rem) auto auto 100%;
-        border-width: 0.35rem 0 0.35rem 0.35rem;
-        border-color: transparent transparent transparent hsl(var(--world-ink));
+        bottom: calc(100% + 0.4rem);
+        max-width: 18rem;
+        padding: 0.2rem 0.75rem;
+        font-size: clamp(0.8125rem, 3.6cqw, 0.9375rem);
+        line-height: 1.3;
     }
 
     .sz-tbl__stage--open .sz-tbl__seat--w,

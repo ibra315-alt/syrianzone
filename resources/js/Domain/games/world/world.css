@@ -38,6 +38,54 @@
     --world-lamp-ink: 290 50% 10%;
 }
 
+/* Daylight: pistachio, with the pomegranate of the cloth. */
+.sz-world--barsis {
+    --world-ground: 88 36% 74%;
+    --world-glow: 84 52% 87%;
+    --world-deep: 92 32% 66%;
+    --world-raised: 86 46% 86%;
+    --world-ink: 128 42% 11%;
+    --world-soft: 120 26% 22%;
+    --world-lamp: 347 76% 29%;
+    --world-lamp-ink: 40 70% 95%;
+}
+
+/* A courtyard at night, lit through coloured glass. */
+.sz-world--ludo {
+    --world-ground: 229 50% 15%;
+    --world-glow: 233 44% 29%;
+    --world-deep: 230 58% 9%;
+    --world-raised: 230 42% 21%;
+    --world-ink: 40 60% 96%;
+    --world-soft: 228 34% 82%;
+    --world-lamp: 25 96% 69%;
+    --world-lamp-ink: 230 60% 9%;
+}
+
+/* Walnut, bone and mother of pearl: a Damascus marquetry table. */
+.sz-world--chess {
+    --world-ground: 20 46% 14%;
+    --world-glow: 24 44% 25%;
+    --world-deep: 18 52% 8%;
+    --world-raised: 22 40% 19%;
+    --world-ink: 38 52% 94%;
+    --world-soft: 32 30% 77%;
+    --world-lamp: 174 42% 85%;
+    --world-lamp-ink: 18 52% 10%;
+}
+
+/* A sweets shop in daylight: rose, with the green of pistachio. */
+.sz-world--arbaa {
+    --world-ground: 349 62% 84%;
+    --world-glow: 350 80% 93%;
+    --world-deep: 347 54% 76%;
+    --world-raised: 350 70% 93%;
+    --world-ink: 340 62% 14%;
+    --world-soft: 342 40% 27%;
+    --world-lamp: 152 72% 16%;
+    --world-lamp-ink: 60 60% 95%;
+}
+
 .sz-world {
     --background: var(--world-ground);
     --foreground: var(--world-ink);
@@ -98,6 +146,27 @@ html:has(.sz-world--fit) {
     scrollbar-gutter: auto;
 }
 
+/* As in an app: a pull at the edge does not reload the page in the middle of a match. */
+html:has(.sz-world--fit) {
+    overscroll-behavior: none;
+}
+
+.sz-world--page {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* A phone on its side has no height to spare: the game takes all of it, and the
+   way back is in its own band. */
+@media (width >= 40rem) and (height < 30rem) {
+    html:has(.sz-world--fit) {
+        --sz-navbar-h: 0px;
+    }
+
+    header:has(+ main .sz-world--fit) {
+        display: none;
+    }
+}
+
 /* The band behind the title and the score. The table's cards slide out from under it. */
 .sz-world__band {
     position: relative;
@@ -105,6 +174,14 @@ html:has(.sz-world--fit) {
     background: hsl(var(--world-deep));
     border-end-start-radius: 1.5rem;
     border-end-end-radius: 1.5rem;
+}
+
+.sz-world__band :is(button, a) {
+    transition: color 150ms, background-color 150ms, scale 200ms var(--world-ease);
+}
+
+.sz-world__band :is(button, a):active {
+    scale: 0.86;
 }
 
 /* A card's back in a world: its own colour, with the site's mark in the lamp's. */

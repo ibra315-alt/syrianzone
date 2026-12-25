@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
-import { matchTalk, penaltyTalk, pickLine, roundTalk, talk41, tarneebTalk, trickTalk, trixTalk } from './banter';
+import { matchTalk, penaltyTalk, roundTalk, talk41, tarneebTalk, trickTalk, trixTalk } from './banter';
 import { DEFAULT_TARNEEB, bid, chooseTrump, createRound, pass, playCard, type TarneebRound } from './tarneeb';
 import { bid41, bidOf, createRound41, tricksOf } from './tarneeb41';
 import { choosePlay as chooseTarneebPlay } from './tarneebAi';
@@ -16,7 +16,7 @@ const trick = (first: number, winner: number, ...cards: Card[]) => ({
 
 describe('table talk', () => {
   it('lets the player who lost an ace to a trump complain first, and the partner of the reader praise', () => {
-    // Yazan leads the ace of spades; the reader cuts it with a heart.
+    // Hadi leads the ace of spades; the reader cuts it with a heart.
     const talks = trickTalk(trick(1, 0, card('S', 1), card('S', 5), card('S', 9), card('H', 2)), 'H');
     expect(talks.map(({ seat, moment }) => [seat, moment])).toEqual([
       [1, 'robbed'],
@@ -37,14 +37,6 @@ describe('table talk', () => {
 
   it('always speaks up when the king of hearts lands on a computer player', () => {
     expect(penaltyTalk(trick(1, 3, card('H', 2), card('H', 13), card('H', 1), card('H', 4)), 'kingOfHearts')).toEqual([{ seat: 3, moment: 'sheikh', chance: 1 }]);
-  });
-
-  it('does not repeat the line just said, and stays quiet when the draw is lost', () => {
-    const talks = roundTalk(1, false, false);
-    const first = pickLine(talks, null, () => 0);
-    expect(first).toMatchObject({ seat: 1, sour: true });
-    expect(pickLine(talks, first?.text ?? null, () => 0)?.text).not.toBe(first?.text);
-    expect(pickLine(talks, null, () => 0.95)).toBeNull();
   });
 });
 
@@ -109,27 +101,33 @@ describe('talk during a real round', () => {
     expect(said.flat().filter((talk) => talk.moment === 'boldBid')).toHaveLength(bidOf(end, 0) === 6 ? 0 : 1);
   });
 
-  it('has the first computer player to empty a hand say so, once', () => {
+  it('in التركس hears from whoever had nothing to lay, and once from the first to empty a hand', () => {
     const random = seeded(3);
     const start = beginDeal(createGame({ teams: false }, random), random);
     const games: TrixGame[] = [chooseContract(start, 'trix')];
+    const passes: number[] = [];
     while (games.at(-1)!.deal?.phase === 'playing') {
       const now = games.at(-1)!;
       const deal = now.deal!;
       const seat = deal.contract === 'trix' ? deal.turn : deal.round.turn;
       const played = choosePlay(deal, seat, now.options);
+      if (!played && seat !== 0) passes.push(seat);
       games.push({ ...now, deal: played ? layCard(deal, seat, played) : passTrix(deal, seat) });
     }
     const said = games.flatMap((game, i) => trixTalk(games[i - 1] ?? start, game));
     const deal = games.at(-1)!.deal;
     const first = deal?.contract === 'trix' ? deal.out[0] : null;
-    expect(said).toEqual(first === 0 ? [] : [{ seat: first, moment: 'done', chance: 1 }]);
+    const by = (moment: string) => said.filter((talk) => talk.moment === moment).map((talk) => talk.seat);
+    expect(by('done')).toEqual(first === 0 ? [] : [first]);
+    expect(passes.length).toBeGreaterThan(0);
+    expect(by('stuck')).toEqual(passes);
+    expect(said).toHaveLength(by('done').length + by('stuck').length);
   });
 
   it('leaves the last word to the winner, or to the partner of a reader who won', () => {
     expect(matchTalk(3, false)).toEqual([{ seat: 3, moment: 'wonMatch', chance: 1 }]);
     expect(matchTalk(0, true)).toEqual([{ seat: 2, moment: 'wonTogether', chance: 1 }]);
-    expect(matchTalk(0, false)).toEqual([]);
+    expect(matchTalk(0, false)).toEqual([{ seat: 1, moment: 'lostMatch', chance: 1 }]);
     expect(matchTalk(null, true)).toEqual([]);
   });
 });

@@ -22,15 +22,16 @@ interface TableMenuProps {
   scores: { label: string; value: React.ReactNode; ours?: boolean }[];
   /** Matches finished on this device. */
   stats: MatchStats;
-  large: boolean;
-  onLarge: () => void;
+  /** How the cards look, in a game that has them. */
+  large?: boolean;
+  onLarge?: () => void;
   onNew: () => void;
   /** A choice only this game has. */
   children?: React.ReactNode;
 }
 
-/** The one menu of a card table: where the match stands, how the cards look, and a new match. */
-export default function TableMenu({ scores, stats, large, onLarge, onNew, children }: TableMenuProps): React.ReactElement {
+/** The one menu of a table: where the match stands, how the cards look, and a new match. */
+export default function TableMenu({ scores, stats, large = false, onLarge, onNew, children }: TableMenuProps): React.ReactElement {
   const world = useGameWorld();
   return (
     <HeaderPortal>
@@ -41,7 +42,7 @@ export default function TableMenu({ scores, stats, large, onLarge, onNew, childr
         <DialogContent dir="rtl" className={cn(world, 'max-h-[85dvh] gap-5 overflow-y-auto text-foreground sm:max-w-md')}>
           <DialogHeader className="text-start sm:text-start">
             <DialogTitle>خيارات</DialogTitle>
-            <DialogDescription className="sr-only">نتيجة المباراة، وشكل الورق، ومباراة جديدة</DialogDescription>
+            <DialogDescription className="sr-only">نتيجة المباراة، وطريقة اللعب، ومباراة جديدة</DialogDescription>
           </DialogHeader>
           <dl className="flex flex-wrap justify-around gap-x-4 gap-y-3 text-center">
             {scores.map(({ label, value, ours }) => (
@@ -57,10 +58,12 @@ export default function TableMenu({ scores, stats, large, onLarge, onNew, childr
             فزت <bdi>{stats.wins}</bdi> من <bdi>{stats.played}</bdi> على هذا الجهاز
           </p>
           {children}
-          <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-base font-bold">
-            أرقام كبيرة على الورق
-            <Switch checked={large} onCheckedChange={onLarge} />
-          </label>
+          {onLarge && (
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-base font-bold">
+              أرقام كبيرة على الورق
+              <Switch checked={large} onCheckedChange={onLarge} />
+            </label>
+          )}
           <DialogClose asChild>
             <Button onClick={onNew} className="h-12 rounded-full text-base font-bold">
               <RefreshCw className="size-5" />

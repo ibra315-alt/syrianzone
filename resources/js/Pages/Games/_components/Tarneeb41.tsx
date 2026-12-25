@@ -83,7 +83,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
   const [record, finish] = useMatchRecord('tarneeb');
   const [large, toggleLarge] = useLargeCards();
   const trick = useShownTrick(round?.trick ?? [], round?.history.at(-1) ?? null);
-  const { line, say } = useBanter();
+  const { line, lastWord, say } = useBanter();
   /** The live region's text, and the round it was worked out against. */
   const [announcement, setAnnouncement] = useState('');
   const announced = useRef<TarneebRound | null>(null);
@@ -114,7 +114,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
     const next = applyRound41(match, score41(round));
     setMatch(next);
     if (next.winner === null) return;
-    say(matchTalk(next.winner, true));
+    say(matchTalk(next.winner, true), true);
     finish(next.winner === teamOf(HUMAN) ? 'win' : 'loss');
   }, [round, trick.clear, match, say, finish]);
 
@@ -224,7 +224,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
                 avatar={<Face seat={seat} mood={moodOf(seat)} />}
                 ours={seat === PARTNER}
                 ring={bid !== null && !over && <BidRing bid={bid} taken={taken[seat]} />}
-                says={line?.seat === seat ? line : undefined}
+                says={!matchOver && line?.seat === seat ? line : undefined}
                 count={round.hands[seat].length}
                 note={seatNote(seat)}
                 noteKey={`${bids[seat]}${taken[seat]}`}
@@ -254,6 +254,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
               <MatchEnd
                 title={match.winner === teamOf(HUMAN) ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}
                 record={record}
+                line={lastWord}
                 mark={<SuitMark suit="H" />}
                 onAgain={newGame}
                 result={resultOf(match)}

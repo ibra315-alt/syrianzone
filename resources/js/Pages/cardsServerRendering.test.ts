@@ -147,7 +147,7 @@ describe('online race pages on the server', { timeout: 30_000 }, () => {
     expect(ludo).toContain('العب لودو أونلاين');
     const barsis = await renderOnServer('Games/Barsis/Index', {}, '/games/barsis');
     expect(barsis).toContain('لوح البرسيس');
-    expect(barsis).toContain('ارمِ الودع');
+    expect(barsis).toContain('رمية</button>');
   });
 
   it('renders a waiting race table with its seats', async () => {
@@ -161,9 +161,9 @@ describe('online race pages on the server', { timeout: 30_000 }, () => {
   it('renders an active race table for a spectator: the board, the throws, and no controls', async () => {
     const barsis = await renderOnServer('Games/Race/Online', { table: raceTable('barsis', 'active') }, '/games/barsis/play/abcd1234');
     expect(barsis).toContain('لوح البرسيس');
-    expect(barsis).toContain('دست: 10 وخال');
+    expect(barsis).toContain('<span>10</span><span>خال</span><span>3</span>');
     expect(barsis).toContain('تشاهد الطاولة');
-    expect(barsis).not.toContain('ارمِ الودع');
+    expect(barsis).not.toContain('رمية</button>');
     const ludo = await renderOnServer('Games/Race/Online', { table: raceTable('ludo', 'active') }, '/games/ludo/play/abcd1234');
     expect(ludo).toContain('لوح اللودو');
     expect(ludo).toContain('النرد: 6');

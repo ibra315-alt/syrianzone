@@ -181,3 +181,5 @@ export function useOnlineTable(
 
   return { table, api, busy, announcement, syncError, hasHandle, timeLeft, act, refresh };
 }
+
+export type OnlineTable = ReturnType<typeof useOnlineTable>;

@@ -59,6 +59,12 @@
     animation: sz-tbl-emblem 620ms var(--world-spring) both;
 }
 
+/* The match is over: its score is read on a clear table. */
+.sz-tbl__stage:has(.sz-end__keys) .sz-tbl__emblem {
+    opacity: 0;
+    transition: opacity 300ms;
+}
+
 @keyframes sz-tbl-emblem {
     from {
         opacity: 0;
@@ -605,6 +611,7 @@
     font-size: min(13cqw, 9.5cqh, 4.5rem);
     font-weight: 800;
     line-height: 1.05;
+    word-spacing: 0.15em;
 }
 
 /* A sentence with names in it instead of two words. */
@@ -612,11 +619,11 @@
     font-size: min(9cqw, 7cqh, 3.25rem);
 }
 
-/* A win: the game's own pieces fall across the table once (`WinBurst`). */
+/* A win: the game's own pieces fall down both sides of the table once
+   (`WinBurst`), behind the names, so none of them crosses a word. */
 .sz-burst {
     position: absolute;
     inset: 0;
-    z-index: 1;
     overflow: hidden;
     pointer-events: none;
     color: hsl(var(--world-lamp));
@@ -626,7 +633,8 @@
     position: absolute;
     top: -3rem;
     left: calc(var(--x) * 100%);
-    width: calc(var(--size) * 1.9rem);
+    width: calc(var(--size) * 1.7rem);
+    margin-left: calc(var(--size) * -0.85rem);
     opacity: 0;
     animation: sz-burst-fall calc(2.1s + var(--size) * 0.7s) cubic-bezier(0.3, 0.1, 0.7, 1) calc(var(--late) * 1.1s) both;
 }
@@ -645,7 +653,7 @@
     }
     to {
         opacity: 0;
-        transform: translate(calc(var(--turn) * 9rem), 100cqh) rotate(calc(var(--turn) * 1100deg));
+        transform: translate(calc(var(--turn) * 1.5rem), 100cqh) rotate(calc(var(--turn) * 1100deg));
     }
 }
 
@@ -668,9 +676,13 @@
 }
 
 .sz-bar__label {
+    max-width: min(9rem, 26vw);
+    overflow: hidden;
     font-size: 0.75rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .sz-bar__value {

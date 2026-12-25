@@ -12,6 +12,7 @@
 const RECORD_PREFIX = 'sz-games-record-';
 const MATCH_PREFIX = 'sz-games-stats-';
 const SAVE_PREFIX = 'sz-games-save-';
+const HEARD_KEY = 'sz-games-heard';
 
 /** Games whose record is one best number. */
 export const GAMES_RECORD_KEYS = {
@@ -24,6 +25,10 @@ export const GAMES_RECORD_KEYS = {
 export const GAMES_MATCH_KEYS = {
   tarneeb: `${MATCH_PREFIX}tarneeb`,
   trix: `${MATCH_PREFIX}trix`,
+  barsis: `${MATCH_PREFIX}barsis`,
+  ludo: `${MATCH_PREFIX}ludo`,
+  arbaa: `${MATCH_PREFIX}arbaa`,
+  chess: `${MATCH_PREFIX}chess`,
 } as const;
 
 /** Games that keep the run in progress, so a reload or a closed tab resumes it. */
@@ -157,5 +162,24 @@ export function clearSave(slug: SaveSlug): void {
     storage()?.removeItem(GAMES_SAVE_KEYS[slug]);
   } catch {
     // nothing to clear
+  }
+}
+
+/** When the computer players last said each line on this device. */
+export function readHeard(): Record<string, number> {
+  try {
+    const lines: unknown = JSON.parse(storage()?.getItem(HEARD_KEY) ?? '{}');
+    if (typeof lines !== 'object' || lines === null) return {};
+    return Object.fromEntries(Object.entries(lines).filter((line): line is [string, number] => typeof line[1] === 'number'));
+  } catch {
+    return {};
+  }
+}
+
+export function writeHeard(lines: Readonly<Record<string, number>>): void {
+  try {
+    storage()?.setItem(HEARD_KEY, JSON.stringify(lines));
+  } catch {
+    // private mode: a line may come back on the next visit
   }
 }
