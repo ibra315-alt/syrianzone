@@ -333,28 +333,6 @@
     background: repeating-linear-gradient(90deg, #f3ead7 0 2.25rem, #40566a 2.25rem 4.5rem);
 }
 
-.sz-solo__key {
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    align-self: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    background: hsl(var(--world-ink));
-    color: hsl(var(--world-glow));
-    transition: transform 140ms var(--world-ease), opacity 200ms;
-}
-
-.sz-solo__key:active:not(:disabled) {
-    transform: scale(0.92);
-}
-
-.sz-solo__key:disabled {
-    opacity: 0.32;
-}
-
 /* Nothing is left to work out: the rest can go home by itself. */
 .sz-solo__key--send {
     background: hsl(var(--world-lamp));
@@ -523,41 +501,8 @@
     height: auto;
 }
 
-.sz-solo__sums {
-    display: flex;
-    justify-content: center;
-    gap: 1.75rem;
-    text-align: center;
-}
-
-.sz-solo__sums > div {
-    display: flex;
-    flex-direction: column-reverse;
-}
-
-.sz-solo__sums dt {
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-
-.sz-solo__sums dd {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-}
-
-.sz-solo__sums .sz-solo__record {
-    color: hsl(var(--world-lamp));
-}
-
 .sz-solo__orchard {
     --late: 2;
-}
-
-.sz-tbl__result > .sz-solo__sums {
-    --late: 5;
 }
 
 @container (max-height: 22rem) and (min-aspect-ratio: 3/2) {

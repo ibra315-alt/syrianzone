@@ -22,8 +22,8 @@ import './match/match.css';
 import './solitaire/solitaire.css';
 
 const KINDS: { value: DealKind; label: string }[] = [
-  { value: 'any', label: 'أي توزيعة' },
-  { value: 'today', label: 'توزيعة اليوم' },
+  { value: 'any', label: 'أي دست' },
+  { value: 'today', label: 'دست اليوم' },
 ];
 
 /** What the server draws, and the page before its first deal. */
@@ -52,7 +52,7 @@ export default function Solitaire(): React.ReactElement {
     const sure = !table.canUndo || (await confirmDialog({ title, description: 'ستضيع النقلات الحالية.', confirmText, cancelText: 'متابعة اللعبة', destructive: true }));
     if (sure) go();
   };
-  const said = hint === 'none' ? 'ما في نقلة واضحة' : kind === 'today' && ['توزيعة اليوم', daysText(table.days)].filter(Boolean).join('، ');
+  const said = hint === 'none' ? 'ما في نقلة واضحة' : kind === 'today' && ['دست اليوم', daysText(table.days)].filter(Boolean).join('، ');
 
   return (
     <>
@@ -65,14 +65,14 @@ export default function Solitaire(): React.ReactElement {
           { label: 'الحركات', value: moves },
           ...(best ? [{ label: 'أفضل وقت', value: clock(best) }] : []),
         ]}
-        newLabel={kind === 'today' ? 'توزيعة تانية' : 'توزيعة جديدة'}
-        onNew={() => (kind === 'today' ? table.start('any') : void leave('بدء توزيعة جديدة؟', 'توزيعة جديدة', table.fresh))}
+        newLabel={kind === 'today' ? 'دست تاني' : 'دست جديد'}
+        onNew={() => (kind === 'today' ? table.start('any') : void leave('بدء دست جديد؟', 'دست جديد', table.fresh))}
       >
-        <ModeSwitch label="التوزيعة" options={KINDS} value={kind} onChange={table.start} />
+        <ModeSwitch label="الدست" options={KINDS} value={kind} onChange={table.start} />
         <DialogClose asChild>
           <Button variant="outline" onClick={() => void leave('البدء من الأول؟', 'من الأول', table.again)} disabled={!table.canUndo && !won} className="h-12 rounded-full text-base font-bold">
             <RotateCcw className="size-5" />
-            نفس التوزيعة من الأول
+            نفس الدست من الأول
           </Button>
         </DialogClose>
       </TableMenu>
@@ -87,18 +87,18 @@ export default function Solitaire(): React.ReactElement {
         <div key={match} className={`sz-solo__yard ${deal && dealt !== match ? 'sz-solo__yard--dealing' : ''}`} inert={won}>
           <SolitaireBoard table={table} deal={board} />
           <div className="sz-solo__foot">
-            <button type="button" onClick={table.undo} disabled={!table.canUndo} className="sz-solo__key sz-solo__key--undo" aria-label="تراجع">
+            <button type="button" onClick={table.undo} disabled={!table.canUndo} className="sz-key sz-solo__key sz-solo__key--undo" aria-label="تراجع">
               <Undo2 className="size-6" aria-hidden="true" />
             </button>
             {SUITS.map((suit, index) => (
               <OrangeTree key={suit} suit={suit} count={board.foundations[index].length} className={`sz-solo__tree sz-solo__tree--${index + 1}`} />
             ))}
             {settled ? (
-              <button type="button" onClick={table.send} disabled={table.sending} className="sz-solo__key sz-solo__key--hint sz-solo__key--send" aria-label="طلّع الباقي">
+              <button type="button" onClick={table.send} disabled={table.sending} className="sz-key sz-solo__key sz-solo__key--hint sz-solo__key--send" aria-label="طلّع الباقي">
                 <ChevronsUp className="size-6" aria-hidden="true" />
               </button>
             ) : (
-              <button type="button" onClick={table.showHint} disabled={won} className="sz-solo__key sz-solo__key--hint" aria-label="تلميح">
+              <button type="button" onClick={table.showHint} disabled={won} className="sz-key sz-solo__key sz-solo__key--hint" aria-label="تلميح">
                 <Lightbulb className="size-6" aria-hidden="true" />
               </button>
             )}
@@ -118,8 +118,8 @@ export function SolitaireRules(): React.ReactElement {
       <li>العمود الفاضي بياخد ملك بس.</li>
       <li>المخزون بيعطي ورقة كل مرة، وبس يخلص بينقلب من جديد.</li>
       <li>لمسة على ورقة بتوديها لمكانها، ولمسة تانية بتجرّب مكان غيره. والسحب بيحطها بالمكان المطلوب.</li>
-      <li>كل توزيعة هون إلها حل.</li>
-      <li>توزيعة اليوم وحدة لكل الناس، وبتتغير كل يوم.</li>
+      <li>كل دست هون إله حل.</li>
+      <li>دست اليوم واحد لكل الناس، وبيتغير كل يوم.</li>
     </ul>
   );
 }

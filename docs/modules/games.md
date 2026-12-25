@@ -419,7 +419,7 @@ them in PHP. Regenerate only when the rules change on purpose:
 ```
 resources/js/Pages/Games/
 ├── Index.tsx                    # hub: icon + title tile grid
-├── 2048/Index.tsx               # page shell (MainLayout, GameShell) + styles.css
+├── 2048/Index.tsx               # page shell (MainLayout, GameShell)
 ├── Arbaa/, Chess/               # Index (local + lobby), Online, Leaderboard, Player
 ├── Solitare/Index.tsx           # page shell
 ├── Tarneeb/Index.tsx            # page shell
@@ -433,7 +433,8 @@ resources/js/Pages/Games/
 │   ├── SoundToggle.tsx          # mutes every game
 │   ├── gameWorld.ts             # the world's classes, for dialogs
 │   ├── GamePage.tsx             # a game with a world: this device, or its online lobby
-│   ├── Game2048.tsx             # the board: state, input, rendering
+│   ├── Game2048.tsx             # the page of a tray: menu, band, swipes
+│   ├── soap/                    # its khan, tray, bars, shelf and ending (soap.css)
 │   ├── Arbaa.tsx, Chess.tsx     # the two duels against the computer players or a friend
 │   ├── duel/                    # what they share: a player, the three to beat (duel.css)
 │   ├── arbaa/, chess/           # each one's board, end, lobby and online table
@@ -475,6 +476,9 @@ resources/js/Pages/Games/
     │   ├── avoidance.ts         # shared no-trump trick-avoidance round
     │   └── shedding.ts          # shared domino layout (trix / fan tan)
     ├── engine2048.ts            # pure 2048 rules (no React)
+    ├── use2048.ts               # one game and everything done with it
+    ├── useSwipes.ts             # arrows, WASD and swipes
+    ├── palette2048.ts           # the colour of every bar, and how large its number is
     ├── arbaa.ts                 # pure four-in-a-row rules, move links, computer player
     ├── duelMatch.ts             # a run of games between two sides: tally, sides, who is next
     ├── useArbaa.ts, useChess.ts # the state of a duel on this device (…Online.ts: online)
@@ -781,8 +785,10 @@ license. Four files, from the ground up:
   | Ludo | ajam | glass bells | a glass hall |
   | Four in a row | ajam | a music box | a small shop |
   | Chess | hijaz | a low oud | a study |
+  | Solitaire | kurd | oud | a courtyard |
+  | 2048 | rast | a music box | a stone khan |
 
-  A game without a place of its own is heard at the card table. A loss is always
+  A game that is not in the list is heard at the card table. A loss is always
   told in saba, the scale of sad songs.
 - `gameSounds.ts`: what happens in a game, as notes of those materials.
 
@@ -878,63 +884,50 @@ the registry, so nothing else needs touching.
 
 ## 4. 2048
 
-- **Rules live in `_lib/engine2048.ts`** with no React import, so they can be
-  unit-tested and reused. The board is a flat `Tile[]`, not a 4×4 matrix: each
-  tile carries a stable `id`, which is what lets a slide animate (same DOM node,
-  changed `transform`) rather than snap.
-- **Input**: arrow keys, WASD, and touch swipe. The listener ignores events
-  originating in an input/textarea so the page stays usable.
-- **Seeding happens in a mount effect, not in `useState`.** The server renders
-  an empty grid; seeding a random board during SSR would produce a board the
-  client can never match, and React would report a hydration mismatch.
-- **Win** is 2048 — the overlay offers "متابعة اللعب". A `keepPlaying` latch
-  stops the overlay re-appearing on the next move, since the 2048 tile is still
-  on the board. **Loss** is a full board with no adjacent pair.
+In a soap khan of Aleppo: a lamp, a wooden tray, and bars of laurel soap. Soap is
+pale when it is poured, green while it is fresh, and gold, then brown, as it
+ages, so a higher number is an older bar.
+
+- **Rules live in `_lib/engine2048.ts`**, without React. The board is a flat
+  `Tile[]`, not a 4×4 matrix: each tile carries a stable `id`, which is what lets
+  a slide animate (same element, changed `transform`) rather than snap.
+- **`use2048` keeps the game**: the tray, one step back, the score and the best.
+  A new tray is laid in an effect, never while rendering: random bars laid on the
+  server could not match the ones in the browser.
+- **One move waits.** A push that comes before the last slide has landed is kept,
+  and a newer one takes its place. The tray never blurs, and always does what was
+  asked for last.
+- **Input** (`useSwipes`): the arrows, WASD by the place of the key (so they work
+  on an Arabic keyboard), and a swipe or a mouse drag anywhere on the yard. The
+  move is made as soon as the finger has gone far enough, not when it lets go.
+- **2048 is told once.** `past` (saved as `keepPlaying`) stops the ending from
+  opening again on the next move. When the bar that makes 2048 also fills the
+  tray, no way on is offered. A tray with no move left is over; one step back is
+  still open.
+- **The shelf** under the tray holds the five highest bars there are to make, up
+  to 2048 first, then always one more than the highest so far.
+- **Colours are fixed** (`palette2048.ts`). `palette2048.test.ts` holds every
+  number to 4.5:1 on its bar, and every bar apart from the next one and from an
+  empty place. Bars from 128 up carry the wreath of the soap maker, open at the
+  number's line.
 
 ### 4.1 Animation
 
-Four rules, all of them load-bearing:
+Everything in the tray is measured in `--u`, a hundredth of its width, so it is
+one piece at any size. Three rules hold the movement together:
 
-1. **Tiles are placed with `transform`, never `left`/`top`.** A surviving tile
-   keeps its DOM node across moves, so a move is a transform change the browser
-   can transition. Positioning by `left`/`top` produces identical output and no
-   animation at all — the transition never fires.
-2. **The pitch is a custom property, and the inset is applied explicitly.**
-   Both halves of that rule are non-obvious, and both fail silently:
-   - A percentage in `translate()` resolves against the element's *own* width,
-     so `translate(25%)` moves a quarter of a cell, not a cell — every slot
-     collapses into the corner. `.sz-2048-cell` therefore derives its width from
-     the pad and gaps it has to share (`4·cell + 3·gap = 100% − 2·pad`) and
-     exposes `--sz-2048-pitch: calc(100% + gap)`, so a cell index multiplied by
-     the pitch lands exactly on its slot.
-   - An absolutely positioned element lays out against the containing block's
-     **padding** box, so `left: 0` sits on the border and silently ignores the
-     board's `p-2`. The grid then butts against the top-left and strands the
-     padding on the bottom and right. Cells offset by `--sz-2048-pad` to keep
-     the inset even.
+1. **Bars are placed with `transform`, never `left` or `top`.** A bar keeps its
+   element from move to move, so a move is one change the browser can animate.
+2. **The coloured face is a child of the placed cell.** The slide and the swell
+   both need `transform`; a swell on the cell would undo the slide.
+3. **The face is keyed on `Tile.merges`, the cell on `Tile.id`.** A bar that
+   merges twice in a row keeps its id and its `merged` flag, so only a new face
+   plays the swell again.
 
-   Change `--sz-2048-gap` or the board's padding and the grid still fills
-   correctly; hand-written percentages will not survive it.
-3. **The coloured face is a child element, not the positioned wrapper.** Both
-   the slide and the pop need the transform axis; a pop on the wrapper would
-   clobber the translate doing the sliding.
-4. **The face is keyed on `Tile.merges`, the wrapper on `Tile.id`.** A tile
-   that merges on two consecutive moves keeps both its id and its `merged`
-   flag, so the pop would never replay. Keying the face on the merge count
-   remounts it and restarts the animation.
-
-`move()` also returns the tiles it **absorbed**, with the cell their killer
-landed in. The component keeps them mounted for one slide as "ghosts" that
-travel into the merge point and fade, instead of blinking out of existence.
-They accumulate rather than replace, so a fast second move does not yank a
-still-sliding ghost off the board.
-
-Styles live in `resources/js/Pages/Games/2048/styles.css`, imported by
-`2048/Index.tsx` so the board's CSS ships with the game (the card kit's shared
-`.sz-card*` rules stay in `resources/css/app.css`). Timings are custom properties
-(`--sz-2048-slide`, `--sz-2048-pop`, …) so the component can retune them, and
-`GHOST_MS` in the component must stay in step with the CSS. The whole set is
-disabled under `prefers-reduced-motion: reduce`.
+`move()` also returns the bars it **absorbed** and where the ones that ate them
+landed. They stay for one slide under the others, then go. `--slide` in
+`soap.css` goes with `MOVE_GAP_MS` and `GHOST_MS` in `use2048.ts`; change them
+together. Reduced motion turns all of it off.
 
 ## 5. Solitaire
 
