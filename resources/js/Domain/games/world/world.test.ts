@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from '@/Lib/themeTokens.testing';
+import { GAME_APPS } from '@/Lib/gameApps';
+import { contrastRatio, hslToHex } from '@/Lib/themeTokens.testing';
 import { GAMES } from '../games';
 
 const css = readFileSync(fileURLToPath(new URL('./world.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -31,6 +32,14 @@ describe('game worlds', () => {
   it.each(WORLDS)('$slug is readable in every pair of its colours', ({ colours }) => {
     for (const [text, behind] of READABLE) {
       expect(contrastRatio(colours[text], colours[behind]), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('give their colour to the phone app of the game', () => {
+    expect(GAME_APPS.map((app) => app.slug).sort()).toEqual(WORLDS.map((world) => world.slug).sort());
+    for (const { slug, color } of GAME_APPS) {
+      const { deep } = WORLDS.find((world) => world.slug === slug)!.colours;
+      expect(hslToHex(deep), slug).toBe(color);
     }
   });
 });

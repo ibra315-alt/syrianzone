@@ -66,8 +66,8 @@ function Marble({ look }: { look: number }): React.ReactElement {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="10.7" fill={base} stroke={line} strokeWidth="1" />
-      <path fill={shade} d="M21.5 9.8A9.9 9.9 0 1 1 3.4 17c4.7 3.6 14 2.6 18.1-7.2z" />
-      <path fill={light} opacity=".55" d="M17.6 18.7c1.5-1.2 2.5-2.8 2.9-4.5.5 2.7-1 5.7-3.8 6.9-.7.3-.2-1.5.9-2.4z" />
+      <path fill={shade} d="M21.98 9.88A10.2 10.2 0 0 1 3.17 17.1c4.7 3.6 14.5 2.6 18.81-7.22z" />
+      <path fill={light} opacity=".55" d="M16.9 17.9c1.5-1.2 2.5-2.8 2.9-4.5.5 2.7-1 5.7-3.8 6.9-.7.3-.2-1.5.9-2.4z" />
       <path fill="#fff" d={HEARTS[look]} />
       <path fill="#fff" opacity=".85" d="M5.2 8.6C6.3 5.9 8.8 4 11.4 3.9c1.2 0 .8 1-.2 1.3-2 .6-3.3 1.8-4.2 3.7-.6 1.2-2.3.9-1.8-.3z" />
     </svg>

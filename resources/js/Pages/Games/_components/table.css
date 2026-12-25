@@ -650,6 +650,11 @@
     overflow: hidden;
     pointer-events: none;
     color: hsl(var(--world-lamp));
+
+    /* On a phone the words reach further: the pieces fall closer to the edges. */
+    @container (max-width: 26rem) {
+        inset-inline: -1rem;
+    }
 }
 
 .sz-burst__piece {

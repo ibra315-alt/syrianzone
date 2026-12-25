@@ -3,6 +3,7 @@ import { Undo2 } from 'lucide-react';
 import { canMove } from '../../_lib/engine2048';
 import { playSound } from '../../_lib/gameSounds';
 import type { SoapTable } from '../../_lib/use2048';
+import { GameAppAtEnd } from '../match/GameApp';
 import ShareResult from '../match/ShareResult';
 import WinBurst from '../table/WinBurst';
 import Wreath, { Leaf } from './Laurel';
@@ -68,6 +69,7 @@ export default function SoapEnd({ table }: { table: SoapTable }): React.ReactEle
             scene={(story) => <SoapPicture tiles={run?.tiles ?? []} size={story ? 180 : 132} />}
           />
         </div>
+        <GameAppAtEnd />
       </div>
     </div>
   );

@@ -237,6 +237,7 @@
 /* ---- The lid: it is lifted off when the page opens ---------------------------- */
 .sz-tin__lid {
     position: absolute;
+    z-index: 1;
     inset: calc(var(--cell) * -0.08);
     width: calc(100% + var(--cell) * 0.16);
     height: calc(100% + var(--cell) * 0.16);

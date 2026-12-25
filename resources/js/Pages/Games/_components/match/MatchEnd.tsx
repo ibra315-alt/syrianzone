@@ -4,6 +4,7 @@ import { streakText } from '../../_lib/place';
 import type { LastWord } from '../../_lib/useBanter';
 import type { MatchRecord } from '../../_lib/useMatchRecord';
 import Face from '../table/Face';
+import { GameAppAtEnd } from './GameApp';
 import PlaceRow from './PlaceRow';
 import type { GameResult } from './ResultCard';
 import ShareResult from './ShareResult';
@@ -54,6 +55,7 @@ export default function MatchEnd({ title, record, result, mark, onAgain, line, c
         </button>
         <ShareResult result={{ ...result, streak }} mark={mark} />
       </div>
+      <GameAppAtEnd />
     </div>
   );
 }

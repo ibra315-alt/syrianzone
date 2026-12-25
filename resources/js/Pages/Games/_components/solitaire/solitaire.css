@@ -227,8 +227,10 @@
     z-index: 2;
 }
 
+/* In a column it is the card to put it on, or the empty place. */
 .sz-solo .sz-card--hinted,
-.sz-solo__target {
+.sz-solo__target:not(.sz-solo__column),
+.sz-solo .sz-solo__column.sz-solo__target > :last-child {
     animation: sz-solo-show 900ms ease-in-out 3 both;
 }
 
@@ -452,8 +454,10 @@
 /* ---- A phone on its side: the columns take all of the height --------------- */
 @container (min-aspect-ratio: 3/2) and (max-height: 26rem) {
     .sz-solo__yard {
-        --sz-card-w: min(17cqh, 7.2cqw);
+        --sz-card-w: min(17cqh, 7.5cqw);
         --well: calc(100cqh - 2 * var(--pad));
+        grid-template: 'cards' minmax(0, 1fr) / auto;
+        justify-content: center;
     }
 
     .sz-solo__cards {
@@ -483,8 +487,18 @@
         display: none;
     }
 
+    /* Under the pack and under the homes. */
     .sz-solo__key {
-        margin-block: 0.5rem;
+        grid-area: cards;
+        margin: 0 calc((2 * var(--sz-card-w) + var(--gap) - 3.25rem) / 2) 0.5rem;
+    }
+
+    .sz-solo__key--undo {
+        place-self: end start;
+    }
+
+    .sz-solo__key--hint {
+        place-self: end;
     }
 }
 
@@ -505,10 +519,14 @@
     --late: 2;
 }
 
-@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+@container (max-height: 24rem) and (min-aspect-ratio: 3/2) {
     .sz-solo__orchard {
         grid-row: 1 / span 4;
         grid-column: 2;
+    }
+
+    .sz-solo__orchard > .sz-tree {
+        width: min(9cqw, 17cqh);
     }
 }
 

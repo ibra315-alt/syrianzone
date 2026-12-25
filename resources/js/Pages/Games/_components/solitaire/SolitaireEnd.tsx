@@ -3,6 +3,7 @@ import { SUITS } from '@/Domain/games/cards';
 import { clock } from '../../_lib/clock';
 import { daysText } from '../../_lib/daily';
 import type { SolitaireTable } from '../../_lib/useSolitaire';
+import { GameAppAtEnd } from '../match/GameApp';
 import ShareResult from '../match/ShareResult';
 import WinBurst from '../table/WinBurst';
 import Orange from './Orange';
@@ -76,6 +77,7 @@ export default function SolitaireEnd({ table }: { table: SolitaireTable }): Reac
             )}
           />
         </div>
+        <GameAppAtEnd />
       </div>
     </div>
   );

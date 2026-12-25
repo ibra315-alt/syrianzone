@@ -261,7 +261,7 @@
 }
 
 /* Not high enough for the words under the board: they stand beside it. */
-@container duel (min-height: 22rem) and (max-height: 42rem) {
+@container duel (min-height: 22rem) and (max-height: 45rem) {
     .sz-miniboard {
         width: min(11rem, 93cqh - 17.3rem);
     }
