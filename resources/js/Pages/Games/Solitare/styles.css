@@ -169,6 +169,13 @@
     margin-top: calc(var(--sz-sol-face-step) - var(--sz-card-w) * var(--sz-card-h-ratio));
 }
 
+/* The large face's rank and suit sit side by side here, because a covered card
+   shows its top strip and not its left one. */
+:is(.sz-sol, .sz-sol-ghost) .sz-card--large .sz-card__corner {
+    flex-direction: row;
+    gap: 0.2em;
+}
+
 /* When hidden cards sit above the run, the run is pulled up so it starts *over*
    the last of them — leaving the last hidden card showing the same step as every
    other hidden card (not the wider face-up step), so the column reads as one

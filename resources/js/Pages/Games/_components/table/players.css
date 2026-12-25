@@ -1,0 +1,235 @@
+/* The players around a card table: their faces and what they say. */
+.sz-tbl__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    overflow: hidden;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+}
+
+/* On the reader's side. */
+.sz-tbl__avatar--ours {
+    box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
+}
+
+/* Where the plates are narrow the face alone says who is a computer player. */
+.sz-tbl__stage--open .sz-tbl__bot {
+    display: none;
+}
+
+.sz-face {
+    width: 100%;
+    height: 100%;
+}
+
+.sz-face--happy {
+    animation: sz-face-happy 520ms var(--world-spring);
+}
+
+.sz-face--sad {
+    animation: sz-face-sad 520ms ease;
+}
+
+.sz-face__eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sz-face-blink 5.2s linear infinite;
+}
+
+/* They do not blink together. */
+.sz-tbl__seat--w .sz-face__eyes {
+    animation-delay: -1.7s;
+}
+.sz-tbl__seat--e .sz-face__eyes {
+    animation-delay: -3.4s;
+}
+
+@keyframes sz-face-happy {
+    40% {
+        transform: translateY(-14%) rotate(-6deg);
+    }
+}
+
+@keyframes sz-face-sad {
+    25%,
+    75% {
+        transform: translateX(-6%);
+    }
+    50% {
+        transform: translateX(6%);
+    }
+}
+
+@keyframes sz-face-blink {
+    0%,
+    96%,
+    100% {
+        transform: none;
+    }
+    98% {
+        transform: scaleY(0.1);
+    }
+}
+
+/* A line beside whoever said it, where no card lands: next to the plate at the
+   top, above the plates at the sides. It leaves with `LINE_MS` in
+   `_lib/useBanter.ts`. */
+.sz-tbl__says {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(100% + 0.6rem);
+    width: max-content;
+    max-width: min(14rem, 50cqw - 5.25rem);
+    padding: 0.4rem 0.8rem;
+    border-radius: 1rem;
+    background: hsl(var(--world-ink));
+    color: hsl(var(--world-deep));
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+    pointer-events: none;
+    animation: sz-tbl-says 2600ms both;
+}
+
+.sz-tbl__says::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 1.1rem;
+    border: 0.45rem solid transparent;
+    border-bottom-width: 0;
+    border-top-color: hsl(var(--world-ink));
+}
+
+.sz-tbl__seat--n .sz-tbl__says,
+.sz-tbl__seat--s .sz-tbl__says {
+    left: calc(100% + 0.7rem);
+    top: 0.15rem;
+    bottom: auto;
+    max-width: min(14rem, 27cqw);
+}
+
+.sz-tbl__seat--n .sz-tbl__says::before,
+.sz-tbl__seat--s .sz-tbl__says::before {
+    top: 0.65rem;
+    left: auto;
+    right: 100%;
+    border-width: 0.45rem 0.45rem 0.45rem 0;
+    border-color: transparent hsl(var(--world-ink)) transparent transparent;
+}
+
+.sz-tbl__seat--w .sz-tbl__says {
+    left: 0;
+}
+
+.sz-tbl__seat--e .sz-tbl__says {
+    right: 0;
+}
+
+.sz-tbl__seat--e .sz-tbl__says::before {
+    left: auto;
+    right: 1.1rem;
+}
+
+@container (max-height: 29rem) {
+    .sz-tbl__bot {
+        display: none;
+    }
+
+    .sz-tbl__plate-name:has(> .sz-tbl__plate-total) {
+        font-size: 0.6875rem;
+        line-height: 1.15;
+    }
+
+    .sz-tbl__says {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.8125rem;
+    }
+}
+
+/* Tall table: while something wide takes the middle, or a result does, the side
+   names go up beside the partner's, three of one width. */
+@container (max-aspect-ratio: 1/1) {
+    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__plate {
+        width: min(30.5cqw, 10rem);
+        max-width: none;
+        gap: 0.25rem;
+        padding-inline-end: 0.45rem;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-name {
+        flex: 1;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-total {
+        text-align: right;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__plate-note {
+        margin-inline-end: 0;
+        padding-inline: 0.35rem;
+        font-size: 0.75rem;
+    }
+
+    /* No room around the names: words take the name's place, beside the face. */
+    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says {
+        inset: 0 calc(var(--face) + 0.55rem) 0 0;
+        display: grid;
+        place-items: center;
+        width: auto;
+        max-width: none;
+        padding: 0 0.4rem;
+        font-size: 0.8125rem;
+        line-height: 1.15;
+        text-align: center;
+        transform-origin: right;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat:has(> .sz-tbl__says) .sz-tbl__plate-name {
+        visibility: hidden;
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat .sz-tbl__says::before {
+        inset: calc(50% - 0.35rem) auto auto 100%;
+        border-width: 0.35rem 0 0.35rem 0.35rem;
+        border-color: transparent transparent transparent hsl(var(--world-ink));
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat--w,
+    .sz-tbl__stage--open .sz-tbl__seat--e {
+        top: calc(var(--fan-w) * 0.9);
+    }
+
+    .sz-tbl__stage--open .sz-tbl__seat--w .sz-tbl__fan,
+    .sz-tbl__stage--open .sz-tbl__seat--e .sz-tbl__fan {
+        top: calc(45cqh - var(--fan-w) * 0.9);
+    }
+}
+
+@keyframes sz-tbl-says {
+    0% {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+    7% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+    11%,
+    92% {
+        opacity: 1;
+        transform: none;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}

@@ -43,7 +43,7 @@ export function AuctionPanel({ table, busy, timeLeft, send, round }: PanelProps 
     return legal?.trump ? (
       <TrumpPicker disabled={busy} clock={<TurnClock ms={timeLeft} />} onPick={(suit) => send({ type: 'trump', suit })} />
     ) : (
-      <p>{seatName(table, round.declarer ?? 0)} يختار الطرنيب…</p>
+      <p>الطرنيب عند {seatName(table, round.declarer ?? 0)}…</p>
     );
   }
   const mine = legal?.pass ? legal.bids : null;
@@ -63,7 +63,7 @@ export function AuctionPanel({ table, busy, timeLeft, send, round }: PanelProps 
 /** The king names a contract, or the others wait for it. */
 export function KingPanel({ table, busy, timeLeft, send, king }: PanelProps & { king: number }): React.ReactElement {
   const contracts = table.legal?.contracts ?? [];
-  if (contracts.length === 0) return <p className="text-lg">الملك {seatName(table, king)} يختار الطلب…</p>;
+  if (contracts.length === 0) return <p className="text-lg">الطلب عند الملك {seatName(table, king)}…</p>;
   return (
     <>
       <p className="flex items-center gap-2 text-lg">
@@ -78,12 +78,13 @@ export function KingPanel({ table, busy, timeLeft, send, king }: PanelProps & { 
 interface RoundResultProps {
   table: CardTable;
   round: TarneebView['round'];
+  scores: TarneebView['match']['scores'];
   /** The two sides in the band's order, with their names. */
   sides: { unit: number; label: string }[];
 }
 
 /** How a tarneeb round went, while the table waits to deal the next. */
-export function RoundResult({ table, round, sides }: RoundResultProps): React.ReactElement {
+export function RoundResult({ table, round, scores, sides }: RoundResultProps): React.ReactElement {
   const { declarer, high_bid: high } = round;
   if (declarer === null || high === null) {
     return (
@@ -100,16 +101,10 @@ export function RoundResult({ table, round, sides }: RoundResultProps): React.Re
     <div className="sz-tbl__result">
       <p className="sz-tbl__result-title">{took >= high ? 'نجح الطلب' : 'فشل الطلب'}</p>
       <p>
-        <bdi>{mine ? 'أنت' : seatName(table, declarer)}</bdi> {mine ? 'طلبت' : 'طلب'} {high} {mine ? 'وأكلت' : 'وأكل'} {took}
+        {mine ? 'طلبك' : <>طلب <bdi>{seatName(table, declarer)}</bdi></>} {high}، والأكلات {took}
         {took === TARNEEB_HAND && ' · كبوت!'}
-        <br />
-        {sides.map(({ unit, label }, i) => (
-          <React.Fragment key={unit}>
-            {i > 0 && ' · '}
-            {label} <bdi dir="ltr">{signedPoints(points[unit])}</bdi>
-          </React.Fragment>
-        ))}
       </p>
+      <DealScores rows={sides.map(({ unit, label }) => ({ name: label, brought: points[unit], total: scores[unit] }))} />
     </div>
   );
 }

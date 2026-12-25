@@ -45,26 +45,27 @@ describe('card online helpers', () => {
     expect(sortHand('trix', ['H2', 'S1', 'H1', 'S10']).map((c) => c.id)).toEqual(['S10', 'S1', 'H2', 'H1']);
   });
 
-  it('puts the viewer at the bottom, the next seat on the left and the partner on top', () => {
+  it('puts the viewer at the bottom, the next seat on the right and the partner on top', () => {
     expect([0, 1, 2, 3].map((seat) => screenPosition(seat, 2))).toEqual([2, 3, 0, 1]);
     for (const me of [null, 0, 1, 2, 3]) {
       for (const position of [0, 1, 2, 3]) expect(screenPosition(seatAt(position, me), me)).toBe(position);
     }
   });
 
-  it('names units and the computer', () => {
+  it('names units, and the computer player in a seat', () => {
     const teams = base({ teams: true });
     expect(unitOf(teams, 3)).toBe(1);
     expect(unitName(teams, 0)).toBe('sami و rana');
-    expect(unitName(base(), 1)).toBe('الحاسوب');
+    expect(unitName(base(), 1)).toBe('يزن');
+    expect(unitName(teams, 1)).toBe('يزن ومجد');
   });
 
   it('words the turn and the end for the viewer', () => {
     expect(statusText(base())).toBe('دورك');
-    expect(statusText(base({ turn: 1 }))).toBe('دور الحاسوب…');
+    expect(statusText(base({ turn: 1 }))).toBe('دور يزن…');
     expect(statusText(base({ seats: base().seats.map((s) => (s.seat === 0 ? { ...s, away: true } : s)) }))).toContain('الحاسوب يلعب عنك');
     expect(endText(base({ status: 'finished', end_reason: 'complete', result: { totals: [50, 0, -20, 0], winner: 0 } }))).toBe('فزت!');
-    expect(endText(base({ status: 'finished', end_reason: 'complete', result: { totals: [0, 0, 50, 0], winner: 2 } }))).toBe('فاز rana.');
+    expect(endText(base({ status: 'finished', end_reason: 'complete', result: { totals: [0, 0, 50, 0], winner: 2 } }))).toBe('الفوز لـ rana.');
     expect(endText(base({ status: 'finished', end_reason: 'abandoned' }))).toContain('دون نتيجة');
   });
 
@@ -73,6 +74,6 @@ describe('card online helpers', () => {
     const view = { teams: false, kingdom: 0, king: 0, scores: [0, 0, 0, 0], remaining: [], choosing: false, history: [], deal, hand_sizes: [12, 13, 13, 13], last_deal: null };
     const prev = base({ state: view, turn: 1 });
     const next = base({ version: 2, state: { ...view, deal: { ...deal, trick: [...deal.trick, { seat: 1, card: 'S5' }] } }, turn: 2 });
-    expect(describeChange(prev, next)).toBe('الحاسوب: 5 بستوني (♠)');
+    expect(describeChange(prev, next)).toBe('يزن: 5 بستوني (♠)');
   });
 });

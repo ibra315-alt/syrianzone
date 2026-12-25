@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/Components/ui/button';
 import { cardName, type Card, type Suit } from '@/Domain/games/cards';
 import SuitMark, { CourtMark } from '@/Domain/games/SuitMark';
 import { power } from '../_lib/cardGames/hand';
-import { readLargeCards, writeLargeCards } from '../_lib/cardDisplay';
-import { readStats, recordMatch, type MatchStats } from '../_lib/scores';
+import { matchTalk, trixTalk } from '../_lib/banter';
+import { TABLE_NAMES, bothNames, toName } from '../_lib/cast';
 import {
   CONTRACTS,
   CONTRACT_INFO,
@@ -27,32 +26,32 @@ import {
   type TrixOptions,
 } from '../_lib/trix';
 import { chooseContractFor, choosePlay } from '../_lib/trixAi';
+import MatchEnd from './match/MatchEnd';
+import type { GameResult } from './match/ResultCard';
 import ContractBar from './table/ContractBar';
 import ContractMark from './table/ContractMark';
 import ContractPicker from './table/ContractPicker';
 import DealScores from './table/DealScores';
 import Lanes from './table/Lanes';
+import Face, { type Mood } from './table/Face';
+import ModeSwitch from './table/ModeSwitch';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
 import TableMenu from './table/TableMenu';
 import TableTrick from './table/TableTrick';
 import WinBurst from './table/WinBurst';
-import { useCardFlight } from '../_lib/cardFlight';
 import { points as pointsText, signedPoints } from '../_lib/points';
-import { useCardDrag } from '../_lib/useCardDrag';
+import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
+import { useHandPlay } from '../_lib/useHandPlay';
+import { useLargeCards } from '../_lib/useLargeCards';
+import { useMatchRecord } from '../_lib/useMatchRecord';
+import { useShownTrick } from '../_lib/useShownTrick';
 import { useSoundOn } from '../_lib/useSoundOn';
-import { useSweep } from '../_lib/useSweep';
 import { cn } from '@/Lib/utils';
-import './table.css';
 import './table/trix.css';
 
 /** Seat 0 is the player; 1 right, 2 opposite, 3 left: a turn passes to the right. */
 const HUMAN = 0;
-const SEAT_NAMES = ['أنت', 'يمينك', 'شريكك', 'يسارك'];
-/** In يهودية there is no partner, so the opposite seat is just "across from you". */
-const SOLO_SEAT_NAMES = ['أنت', 'يمينك', 'قبالك', 'يسارك'];
-/** Seat labels for a game: فريقين share partners, يهودية has everyone alone. */
-const seatNames = (teams: boolean) => (teams ? SEAT_NAMES : SOLO_SEAT_NAMES);
 /** Black and red take turns, so two suits never run into each other in the hand. */
 const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
 const AI_DELAY = 700;
@@ -66,7 +65,7 @@ const turnOf = (deal: TrixDeal) => (deal.contract === 'trix' ? deal.turn : deal.
  * not repeated.
  */
 function describeTrix(prev: TrixGame | null, next: TrixGame): string {
-  const names = seatNames(next.options.teams);
+  const names = TABLE_NAMES;
   const parts: string[] = [];
 
   if (next.complete) return prev?.complete ? '' : 'انتهت اللعبة';
@@ -97,7 +96,7 @@ function describeTrix(prev: TrixGame | null, next: TrixGame): string {
         }
       }
       for (const seat of deal.out.slice(before.out.length)) {
-        parts.push(seat === HUMAN ? 'أنهيتَ أوراقك' : `${names[seat]} أنهى أوراقه`);
+        parts.push(seat === HUMAN ? 'أنهيتَ أوراقك' : `انتهت أوراق ${names[seat]}`);
       }
     }
   } else {
@@ -107,7 +106,7 @@ function describeTrix(prev: TrixGame | null, next: TrixGame): string {
       if (play.seat !== HUMAN) parts.push(`${names[play.seat]}: ${cardName(play.card)}`);
     }
     for (const trick of deal.round.history.slice(before?.history.length ?? 0)) {
-      parts.push(trick.winner === HUMAN ? 'أخذتَ الأكلة' : `أخذ ${names[trick.winner]} الأكلة`);
+      parts.push(trick.winner === HUMAN ? 'الأكلة لك' : `الأكلة ل${names[trick.winner]}`);
     }
   }
 
@@ -116,34 +115,62 @@ function describeTrix(prev: TrixGame | null, next: TrixGame): string {
   return parts.join('، ');
 }
 
+/** What the table says once twenty deals are over. */
+function endTitle(winner: number | null, teams: boolean): string {
+  if (winner === null) return 'تعادل';
+  if (teams) return winner === 0 ? 'فزتم بالمباراة!' : 'خسرتم المباراة';
+  return winner === 0 ? 'فزت!' : `الفوز ${toName(TABLE_NAMES[winner])}`;
+}
+
+/** The same match as the reader tells it to a friend. */
+function resultOf(winner: number | null, teams: boolean, totals: number[]): Omit<GameResult, 'streak'> {
+  const won = winner === 0;
+  const rivals = bothNames(TABLE_NAMES[1], TABLE_NAMES[3]);
+  const headline = teams
+    ? won ? `غلبنا ${rivals}!` : `غلبونا ${rivals}`
+    : won ? 'غلبت الطاولة!' : `الفوز ${toName(TABLE_NAMES[winner ?? 0])}`;
+  return {
+    slug: 'trix',
+    won,
+    headline: winner === null ? 'تعادل' : headline,
+    sides: teams
+      ? [
+          { name: `أنا و${TABLE_NAMES[2]}`, total: pointsText(totals[0]), faces: [2], mine: true },
+          { name: rivals, total: pointsText(totals[1]), faces: [1, 3] },
+        ]
+      : totals.map((total, seat) => ({
+          name: seat === HUMAN ? 'أنا' : TABLE_NAMES[seat],
+          total: pointsText(total),
+          faces: seat === HUMAN ? [] : [seat],
+          mine: seat === HUMAN,
+        })),
+    question: won ? 'مين بيغلبهن؟' : 'مين بيقدر عليهن؟',
+  };
+}
+
 export default function Trix() {
   const [game, setGame] = useState<TrixGame | null>(null);
-  const [large, setLarge] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const { sweeping, sweep, stop: stopSweep } = useSweep(() => setPaused(false));
+  const [large, toggleLarge] = useLargeCards();
+  const deal = game?.deal ?? null;
+  /** The running trick of an avoidance contract; a finished one stays for a moment and nobody plays until it is gone. */
+  const running = deal && deal.contract !== 'trix' ? deal.round : null;
+  const trick = useShownTrick(running?.trick ?? [], running?.history.at(-1) ?? null);
   /** The seat that has just passed in التركس, until somebody lays a card. */
   const [passed, setPassed] = useState<number | null>(null);
-  const [stats, setStats] = useState<MatchStats>({ played: 0, wins: 0, losses: 0, draws: 0 });
-  /** The card picked on a touch screen, waiting for a second tap to play it. */
-  const [selected, setSelected] = useState<string | null>(null);
-  const seen = useRef(0);
+  const [record, finish] = useMatchRecord('trix');
   const recorded = useRef(false);
   /** The live region's text, and the game state it was worked out against. */
   const [announcement, setAnnouncement] = useState('');
+  const { line, say } = useBanter();
   const announced = useRef<TrixGame | null>(null);
 
   const fresh = (opts: TrixOptions) => {
-    seen.current = 0;
     recorded.current = false;
-    stopSweep();
-    setPaused(false);
     setPassed(null);
     setGame(beginDeal(createGame(opts)));
   };
 
   useEffect(() => {
-    setLarge(readLargeCards());
-    setStats(readStats('trix'));
     fresh(DEFAULT_TRIX);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -152,25 +179,14 @@ export default function Trix() {
   useEffect(() => {
     if (!game?.complete || recorded.current) return;
     recorded.current = true;
-    setStats(recordMatch('trix', standings(game).winner === 0 ? 'win' : 'loss'));
-  }, [game]);
+    const { winner } = standings(game);
+    say(matchTalk(winner, game.options.teams));
+    finish(winner === 0 ? 'win' : 'loss');
+  }, [game, say, finish]);
 
-  // One effect drives the table: holds a completed trick, and otherwise lets the
-  // next AI seat act after a beat.
+  // One effect drives the table: the next AI seat acts after a beat.
   useEffect(() => {
-    if (!game || game.complete) return;
-
-    const deal = game.deal;
-    if (deal && deal.contract !== 'trix') {
-      const done = deal.round.history.length;
-      if (deal.phase === 'playing' && done > seen.current) {
-        seen.current = done;
-        setPaused(true);
-        return;
-      }
-      seen.current = done;
-    }
-    if (paused) return;
+    if (!game || game.complete || !trick.clear) return;
 
     // The kingdom holder names the next contract.
     if (game.hands) {
@@ -191,7 +207,7 @@ export default function Trix() {
       setGame((g) => (g === game ? { ...g, deal: card ? playCard(d, seat, card) : pass(d, seat) } : g));
     }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [game, paused]);
+  }, [game, trick.clear]);
 
   // The king sees the hand before naming the contract.
   const hand = useMemo(() => {
@@ -202,29 +218,24 @@ export default function Trix() {
   }, [game]);
 
   useEffect(() => {
-    setSelected(null);
-  }, [game?.deal]);
-
-  useEffect(() => {
     if (!game) return;
     const text = describeTrix(announced.current, game);
+    say(trixTalk(announced.current, game));
     announced.current = game;
     if (text) setAnnouncement(text);
-  }, [game]);
+  }, [game, say]);
 
+  const theirTurn = !!deal && deal.phase === 'playing' && turnOf(deal) === HUMAN && trick.clear;
+  useImpatience(theirTurn, say);
   useSoundOn(game?.deal && `${game.kingdom}${game.deal.contract}`, 'named');
   useSoundOn(passed === null ? null : String(passed), 'pass');
   useSoundOn(game?.complete && standings(game).winner !== 0, 'loss');
 
-  // Hooks run before the loading return below; the drop handler reaches the
-  // current render's `play` through a ref.
-  const playRef = useRef<(card: Card) => void>(() => {});
-  const { drag, ghostRef, startDrag, isTouchPick } = useCardDrag<Card>({
-    onDrop: (element, card) => {
-      if (element?.closest('.sz-tbl')) playRef.current(card);
-    },
+  const legal = theirTurn ? legalPlays(deal, HUMAN) : [];
+  const { legalIds, selected, drag, ghostRef, startDrag, tapCard, play, departure } = useHandPlay(legal, (card) => {
+    setPassed(null);
+    setGame((g) => (g?.deal ? { ...g, deal: playCard(g.deal, HUMAN, card) } : g));
   });
-  const { depart, departure } = useCardFlight();
   // Every move unmounts the focused control (a played card, the bid buttons);
   // this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
@@ -233,42 +244,9 @@ export default function Trix() {
     return <div className="py-16 text-center text-sm text-muted-foreground">جاري التوزيع…</div>;
   }
 
-  const deal = game.deal;
   const turnSeat = deal ? (deal.contract === 'trix' ? deal.turn : deal.round.turn) : null;
-  const humanTurn = deal?.phase === 'playing' && turnSeat === HUMAN && !paused;
-  const legal = humanTurn && deal ? legalPlays(deal, HUMAN) : [];
-  const legalIds = new Set(legal.map((card) => card.id));
-  const canPass = humanTurn && deal?.contract === 'trix' && legal.length === 0;
+  const canPass = theirTurn && deal?.contract === 'trix' && legal.length === 0;
 
-  // The trick to draw. While paused the one that just finished stays on the
-  // table, so its cards are still there when the player taps "كمّل" — as in
-  // tarneeb — rather than vanishing before the pause.
-  const liveTrick = deal && deal.contract !== 'trix' ? deal.round.trick : [];
-  const lastTrick =
-    deal && deal.contract !== 'trix' && paused && deal.round.history.length > 0
-      ? deal.round.history[deal.round.history.length - 1]
-      : null;
-  const trickPlays = lastTrick ? lastTrick.plays : liveTrick;
-  const trickWinnerSeat = lastTrick ? lastTrick.winner : null;
-
-  const play = (card: Card) => {
-    if (!legalIds.has(card.id)) return;
-    setSelected(null);
-    setPassed(null);
-    depart(card.id, ghostRef.current ?? document.querySelector(`.sz-tbl__hand [data-card="${card.id}"]`));
-    setGame((g) => (g?.deal ? { ...g, deal: playCard(g.deal, HUMAN, card) } : g));
-  };
-  playRef.current = play;
-  // On a touch screen a tap only picks the card — raised and ringed — and a
-  // second tap on it plays. A mouse click plays at once, and a drag plays out.
-  const tapCard = (card: Card) => {
-    if (!legalIds.has(card.id)) return;
-    if (isTouchPick(selected === card.id)) {
-      setSelected(card.id);
-      return;
-    }
-    play(card);
-  };
   const doPass = () => {
     setPassed(HUMAN);
     setGame((g) => (g?.deal ? { ...g, deal: pass(g.deal, HUMAN) } : g));
@@ -278,10 +256,7 @@ export default function Trix() {
     setGame((g) => (g && g.hands ? chooseContract(g, contract) : g));
 
   const nextDeal = () => {
-    stopSweep();
-    setPaused(false);
     setPassed(null);
-    seen.current = 0;
     setGame((g) => {
       if (!g?.deal || g.deal.phase !== 'complete') return g;
       const finished = finishDeal(g);
@@ -289,23 +264,14 @@ export default function Trix() {
     });
   };
 
-  const toggleLarge = () =>
-    setLarge((value) => {
-      writeLargeCards(!value);
-      return !value;
-    });
-  const setMode = (teams: boolean) => {
-    if (teams === game.options.teams) return;
-    fresh({ teams });
-  };
-
   const { totals, winner } = standings(game);
-  const names = seatNames(game.options.teams);
+  const names = TABLE_NAMES;
   const teams = game.options.teams;
   const units = teams ? ['فريقك', 'الخصوم'] : names;
   const king = kingOf(game);
   const isKing = game.hands !== null && king === HUMAN;
-  const dealOver = deal?.phase === 'complete' && !paused;
+  const dealOver = deal?.phase === 'complete' && trick.clear;
+  const over = game.complete || dealOver;
   /** What the deal on the table brings each seat; an avoidance contract already costs while it runs. */
   const brought = deal && (deal.contract !== 'trix' || dealOver) ? scoreDeal(deal) : null;
   /** The same per side: partners together, or every seat alone. */
@@ -326,6 +292,13 @@ export default function Trix() {
     }
     return brought && brought[seat] !== 0 ? <bdi dir="ltr">{signedPoints(brought[seat])}</bdi> : undefined;
   };
+  const best = brought && Math.max(...brought);
+  const moodOf = (seat: number): Mood => {
+    if (line?.seat === seat) return line.sour ? 'sad' : 'happy';
+    if (dealOver && brought) return brought[seat] === best ? 'happy' : 'sad';
+    // Nobody wants a trick here, unless it cost nothing.
+    return trick.winner === seat && deal?.contract === 'tricks' ? 'sad' : 'calm';
+  };
   const noteKey = (seat: number): string => `${passed === seat}${lanes?.out.includes(seat)}${brought?.[seat]}`;
 
   return (
@@ -337,24 +310,19 @@ export default function Trix() {
           ...totals.map((total, i) => ({ label: units[i], value: pointsText(total), ours: i === 0 })),
           { label: 'المملكة', value: Math.min(game.kingdom + 1, TRIX_PLAYERS) },
         ]}
-        stats={stats}
+        stats={record.stats}
         large={large}
         onLarge={toggleLarge}
         onNew={() => fresh(game.options)}
       >
-        <div className="grid grid-cols-2 gap-2" role="group" aria-label="طريقة اللعب">
-          {[false, true].map((mode) => (
-            <Button
-              key={String(mode)}
-              variant={mode === teams ? 'default' : 'outline'}
-              aria-pressed={mode === teams}
-              onClick={() => setMode(mode)}
-              className="h-12 rounded-full text-base font-bold"
-            >
-              {mode ? 'فريقين' : 'يهودية'}
-            </Button>
-          ))}
-        </div>
+        <ModeSwitch
+          options={[
+            { value: false, label: 'يهودية' },
+            { value: true, label: 'فريقين' },
+          ]}
+          value={teams}
+          onChange={(mode) => fresh({ teams: mode })}
+        />
       </TableMenu>
 
       <ContractBar
@@ -370,7 +338,7 @@ export default function Trix() {
       />
 
       <div className="sz-tbl" dir="ltr">
-        <div className={cn('sz-tbl__stage', (lanes || isKing) && 'sz-tbl__stage--open')}>
+        <div className={cn('sz-tbl__stage', (lanes || isKing || over) && 'sz-tbl__stage--open', over && 'sz-tbl__stage--bare')}>
           {deal && !lanes && !dealOver && (
             <div key={deal.contract} className="sz-tbl__emblem">
               <ContractMark contract={deal.contract} />
@@ -395,7 +363,11 @@ export default function Trix() {
               count={handCount(game, seat)}
               note={seatNote(seat)}
               noteKey={noteKey(seat)}
-              turn={deal?.phase === 'playing' ? turnSeat === seat && !paused : game.hands !== null && king === seat}
+              avatar={<Face seat={seat} mood={moodOf(seat)} />}
+              ours={teams && seat === 2}
+              total={teams || game.complete ? undefined : pointsText(sides[seat].total)}
+              says={line?.seat === seat ? line : undefined}
+              turn={deal?.phase === 'playing' ? turnSeat === seat && trick.clear : game.hands !== null && king === seat}
             />
           ))}
 
@@ -411,10 +383,10 @@ export default function Trix() {
                 places={[2, 1, 3, HUMAN].map((seat) => ({
                   position: SEAT_POSITIONS[seat],
                   seatName: names[seat],
-                  card: trickPlays.find((played) => played.seat === seat)?.card,
+                  card: trick.plays.find((played) => played.seat === seat)?.card,
                 }))}
-                winner={trickWinnerSeat === null ? null : SEAT_POSITIONS[trickWinnerSeat]}
-                sweeping={sweeping}
+                winner={trick.winner === null ? null : SEAT_POSITIONS[trick.winner]}
+                sweeping={trick.sweeping}
                 large={large}
                 departure={departure}
               />
@@ -422,37 +394,33 @@ export default function Trix() {
           </div>
 
           <div
-            className={cn('sz-tbl__actions', (game.complete || isKing || dealOver || !deal) && 'sz-tbl__actions--centre')}
+            className={cn('sz-tbl__actions', (over || isKing || !deal) && 'sz-tbl__actions--centre')}
             data-focus-group="actions"
             dir="rtl"
           >
             {game.complete ? (
-              <div className="sz-tbl__result">
-                <p className="sz-tbl__result-title">
-                  {winner === null ? 'تعادل' : winner === 0 ? (teams ? 'فزتم!' : 'فزت!') : `الفائز ${units[winner]}`}
-                </p>
+              <MatchEnd
+                title={endTitle(winner, teams)}
+                record={record}
+                mark={<ContractMark contract="trix" />}
+                onAgain={() => fresh(game.options)}
+                result={resultOf(winner, teams, totals)}
+              >
                 <DealScores rows={sides.map((side) => ({ ...side, brought: null }))} />
-                <button type="button" onClick={() => fresh(game.options)} className="sz-tbl__go">
-                  لعبة جديدة
-                </button>
-              </div>
+              </MatchEnd>
             ) : isKing ? (
               <>
                 <p className="text-lg">أنت الملك، اختر الطلب</p>
                 <ContractPicker available={game.remaining} onPick={nameContract} />
               </>
-            ) : paused ? (
-              !sweeping && (
-                <button type="button" onClick={sweep} className="sz-tbl__go sz-tbl__go--table">
-                  كمّل
-                </button>
-              )
+            ) : !trick.clear ? (
+              !trick.sweeping && <button type="button" onClick={trick.skip} aria-label="كمّل" className="sz-tbl__skip" />
             ) : deal && dealOver ? (
               <div className="sz-tbl__result">
                 <p className="sz-tbl__result-title">{CONTRACT_INFO[deal.contract].name}</p>
                 <DealScores rows={sides} />
                 <button type="button" onClick={nextDeal} className="sz-tbl__go">
-                  الطلب الجاي
+                  {finishDeal(game).complete ? 'النتيجة النهائية' : 'الطلب الجاي'}
                 </button>
               </div>
             ) : deal ? (
@@ -461,10 +429,10 @@ export default function Trix() {
                   باس
                 </button>
               ) : (
-                <p>{humanTurn ? 'دورك — نزّل ورقة' : `دور ${names[turnSeat ?? 0]}…`}</p>
+                <p>{theirTurn ? 'دورك — نزّل ورقة' : `دور ${names[turnSeat ?? 0]}…`}</p>
               )
             ) : (
-              <p className="text-lg">الملك {names[king]} يختار الطلب…</p>
+              <p className="text-lg">الطلب عند الملك {names[king]}…</p>
             )}
           </div>
 

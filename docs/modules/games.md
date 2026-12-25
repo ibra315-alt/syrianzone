@@ -436,13 +436,27 @@ resources/js/Pages/Games/
 │   ├── Game2048.tsx             # the board: state, input, rendering
 │   ├── Arbaa.tsx                # four in a row: modes, board, link sync, computer turn
 │   ├── Solitaire.tsx            # clock, selection, undo, drag plumbing
-│   ├── Tarneeb.tsx              # the table: seats, trick, bidding, hand
+│   ├── TarneebTable.tsx         # which tarneeb is on the table: 41 or the auction
+│   ├── Tarneeb41.tsx            # سوري 41: bids, play and the pair's totals
+│   ├── Tarneeb.tsx              # the auction game: seats, trick, bidding, hand
 │   ├── Trix.tsx                 # the table: kingdoms, contracts, shed layout
-│   ├── table/                   # the card table's parts, offline and online
+│   ├── table/                   # the card table's parts, offline and online (players.css: faces and talk;
+│   │                            # sideways.css: a phone on its side)
+│   ├── match/                   # the end of a match: score, place, new match, picture
 │   ├── cards/                   # the online lobby, waiting table and running table
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
+    ├── tarneeb41.ts             # سوري 41: bids, play, scoring (no React)
+    ├── tarneeb41Ai.ts           # how the computer bids and plays it (no React)
+    ├── tarneebWay.ts            # which tarneeb the player chose, kept on the device
+    ├── place.ts                 # the place at the gathering a win earns, and streaks
+    ├── useMatchRecord.ts        # writes a finished match once, and says what it earned
+    ├── useHandPlay.ts           # tap, tap again or drag to play a card
+    ├── cast.ts                  # the computer players' names, by seat
+    ├── banter.ts                # what they say, and when (no React)
+    ├── useBanter.ts             # one line at a time, and the wait before they hurry you
+    ├── useShownTrick.ts         # a finished trick stays, then goes to whoever took it
     ├── gameAudio.ts             # the audio context, the mute, a tone and a burst of noise
     ├── gameSounds.ts            # what every game sounds like
     ├── cardGames/
@@ -522,11 +536,29 @@ asserts every one ends in thirteen tricks with a legal score.
 
 `_components/Tarneeb.tsx` is the table. Seat 0 is the player and the other three
 are driven by `tarneebAi` through a timed effect, so a turn is followable. It
-shows the four seats (opponents as a counted back), the trick in a plus with the
-trump in the middle, and the player's hand fanned below, where only the legal
-cards are tappable. The whole round is one `TarneebRound` value; the component
-only turns taps into `bid` / `pass` / `chooseTrump` / `playCard` and lets
+shows the four seats, the trick with the trump drawn large behind it, and the
+player's hand fanned below, where only the legal cards are tappable. The whole
+round is one `TarneebRound` value; the component only turns taps into `bid` / `pass` / `chooseTrump` / `playCard` and lets
 `cardGames/match.ts` carry the score between rounds.
+
+### سوري 41
+
+The game most tables in Syria mean by tarneeb, and what `/games/tarneeb` opens
+with (`TarneebTable.tsx`). The auction game above is one tap away in the options,
+and it is the one the online tables play: the referee (`app/Support/Cards`) knows
+no other. `_lib/tarneeb41.ts` holds the rules, and tables differ, so these are
+the ones chosen:
+
+- Four players, the opposite seats are partners, thirteen cards each. Hearts are
+  always the trump.
+- Everyone bids once, from 3 to 13, for the tricks they will take alone. There is
+  no pass. The seat to the dealer's right bids first and leads.
+- Whoever takes their bid or more scores its value; whoever falls short loses it.
+  Extra tricks bring nothing. 3 and 4 are worth themselves, and from 5 up a bid
+  is worth double (`bidValue`).
+- Each player keeps their own total. A pair wins when one partner has 41 or more
+  and the other is above zero. If both pairs get there in one deal, the higher
+  sum wins, and an equal sum plays on.
 
 ## Trix (تركس)
 
@@ -596,9 +628,35 @@ the room it has, so one set of rules serves a 320 px phone and a wide screen.
   dialog (totals, record, large ranks, trix's mode, a new match).
 - `_components/cards/OnlineCardTable.tsx` draws the server's table with them, and
   `WaitingSeats.tsx` the table before it starts. A finished trick stays 1.3 s
-  (`_lib/useShownTrick.ts`); the server waits longer before the next card.
+  (`_lib/useShownTrick.ts`), or until the player taps anywhere on the table; the
+  server waits longer before the next card.
 - A played card flies from the hand, or from the finger that dropped it, to its
   place (`_lib/cardFlight.ts`).
+
+**The computer players.** Four young men with a seat each: كرم (seat 0, online
+only), يزن, رامي and مجد (`_lib/cast.ts`, drawn in `table/Face.tsx`). A face is
+glad or sorry for a moment after something happens to it. Offline they also talk:
+`_lib/banter.ts` reads the last move and lists the moments worth a word, the most
+telling first, and `useBanter` says at most one line in seven seconds, never the
+same twice running. The lines are for the eye only (`aria-hidden`): the live
+region already says what happened. Online nobody talks, because every browser
+would draw a different line. The reader may be a man or a woman, so no line and
+no announcement depends on it.
+
+**A phone on its side** has room for a wide table and no height. The `phone` and
+`sideways` variants in `resources/css/app.css` put the header on one row there,
+and `table/sideways.css` moves the plates to the top edge. Two classes on the
+stage make room for what sits in the middle: `--open` (something wide, or a
+result: the three plates share the top row) and `--bare` (no hand is held, so the
+middle takes the whole table).
+
+**The end of a match** is one panel for every game against the computer,
+`match/MatchEnd`: the score, the reader's place, a new match and شارك. The place
+(`_lib/place.ts`) grows with wins on this device, from على الباب to راس الطاولة,
+and is drawn as glasses of tea; two wins in a row or more also show the streak.
+شارك opens the site's own `ShareImageDialog` with `ResultCard`, drawn in the
+world's colours (`worldColours()` reads them as plain values, because the picture
+is made outside the page). Nothing in the picture may move: `Face` takes `still`.
 
 **The Syrian way round.** The turn passes to the right, against the clock, in
 both games, so the seat after the player's is drawn on the right
@@ -643,7 +701,7 @@ reads it to drop the back link and the title and to grow from
 - **A best record** — one number, for a run game. `recordResult('2048', score,
   'higher')` and `recordResult('solitare', seconds, 'lower')` keep the best, and
   `readRecord` reads it.
-- **A match tally** — `{ played, wins, losses, draws }`, for a match game.
+- **A match tally** — `{ played, wins, losses, draws, streak }`, for a match game.
   `recordMatch('tarneeb', 'win')` returns the updated tally and `readStats`
   reads it; the value is JSON with a `v` field so the shape can migrate.
 

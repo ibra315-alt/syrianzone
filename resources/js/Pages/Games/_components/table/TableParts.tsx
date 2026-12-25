@@ -4,6 +4,9 @@ import PlayingCard from '@/Domain/games/PlayingCard';
 import { cn } from '@/Lib/utils';
 import { useLanding, type useCardFlight } from '../../_lib/cardFlight';
 import { useSoundOn } from '../../_lib/useSoundOn';
+import '../table.css';
+import './players.css';
+import './sideways.css';
 
 /** A whole hand, just dealt. */
 const FULL_HAND = 13;
@@ -26,6 +29,16 @@ const fanned = (index: number, count: number): CSSProperties =>
 interface TableSeatProps {
   position: SeatPosition;
   name: React.ReactNode;
+  /** A face, or the first letter of a handle. */
+  avatar?: React.ReactNode;
+  /** On the reader's side: the avatar wears the lamp's colour. */
+  ours?: boolean;
+  /** طرنيب 41: the seat's bid, drawn around the avatar. */
+  ring?: React.ReactNode;
+  /** Where the seat stands, when everyone plays alone. */
+  total?: string;
+  /** What the player has just said. */
+  says?: { text: string; key: number };
   count: number;
   /** What the seat last said or holds: a bid, "باس", the contract it took. */
   note?: React.ReactNode;
@@ -37,7 +50,7 @@ interface TableSeatProps {
 }
 
 /** Another player: their cards reaching in from the edge, and a plate with the name and the last word. */
-export function TableSeat({ position, name, count, note, noteKey, turn, fuse }: TableSeatProps): React.ReactElement {
+export function TableSeat({ position, name, avatar, ours, ring, total, says, count, note, noteKey, turn, fuse }: TableSeatProps): React.ReactElement {
   return (
     <div className={cn('sz-tbl__seat', `sz-tbl__seat--${position}`, turn && 'sz-tbl__seat--turn')}>
       <div className="sz-tbl__fan" aria-hidden="true" style={{ '--n': count } as CSSProperties}>
@@ -46,8 +59,15 @@ export function TableSeat({ position, name, count, note, noteKey, turn, fuse }: 
         ))}
       </div>
       <div className="sz-tbl__plate" dir="rtl">
+        {avatar && <span className={cn('sz-tbl__avatar', ours && 'sz-tbl__avatar--ours')}>{avatar}</span>}
+        {ring}
         <span className="sz-tbl__plate-name" dir="auto">
           {name}
+          {total !== undefined && (
+            <bdi dir="ltr" className="sz-tbl__plate-total">
+              {total}
+            </bdi>
+          )}
         </span>
         {note !== undefined && note !== '' && (
           <span key={noteKey} className="sz-tbl__plate-note">
@@ -58,6 +78,11 @@ export function TableSeat({ position, name, count, note, noteKey, turn, fuse }: 
           <span className="sz-tbl__fuse" aria-hidden="true" style={{ transform: `scaleX(${Math.min(1, fuse)})` }} />
         )}
       </div>
+      {says && (
+        <span key={says.key} className="sz-tbl__says" dir="rtl" aria-hidden="true">
+          {says.text}
+        </span>
+      )}
     </div>
   );
 }
