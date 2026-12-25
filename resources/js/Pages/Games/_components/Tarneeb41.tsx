@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
-import { matchTalk, talk41 } from '../_lib/banter';
+import { BOLD_41, matchTalk, talk41 } from '../_lib/banter';
+import { bidMoment } from '../_lib/gameSounds';
+import { slapsTrump } from '../_lib/slaps';
 import { power } from '../_lib/cardGames/hand';
 import { TABLE_NAMES, bothNames } from '../_lib/cast';
 import { describeTarneeb } from '../_lib/describeTarneeb';
@@ -120,7 +122,7 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
 
   const myTurn = round?.turn === HUMAN && trick.clear;
   useImpatience(myTurn, say);
-  useSoundOn(round?.auction.actions.length, 'bid');
+  useSoundOn(round?.auction.actions.length, 'bid', bidMoment(round?.auction.actions.at(-1), BOLD_41));
   useSoundOn(match.winner !== null && match.winner !== teamOf(HUMAN), 'loss');
 
   const hand = useMemo(
@@ -243,6 +245,8 @@ export default function Tarneeb41({ menu }: { menu?: React.ReactNode }): React.R
               winner={trick.winner === null ? null : SEAT_POSITIONS[trick.winner]}
               sweeping={trick.sweeping}
               large={large}
+              slapped={slapsTrump(round.trump, trick.plays[0]?.card.suit, round.history.length)}
+              taken={trick.winner !== null && teamOf(trick.winner) === teamOf(HUMAN) ? round.tricks[teamOf(HUMAN)] : 0}
               departure={departure}
             />
           </div>

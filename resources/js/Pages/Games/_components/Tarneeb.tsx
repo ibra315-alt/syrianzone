@@ -31,7 +31,9 @@ import TableTrick from './table/TableTrick';
 import TrickBar from './table/TrickBar';
 import TrumpPicker from './table/TrumpPicker';
 import WinBurst from './table/WinBurst';
-import { matchTalk, tarneebTalk } from '../_lib/banter';
+import { BOLD, matchTalk, tarneebTalk } from '../_lib/banter';
+import { bidMoment } from '../_lib/gameSounds';
+import { slapsTrump } from '../_lib/slaps';
 import { TABLE_NAMES, bothNames } from '../_lib/cast';
 import { describeTarneeb } from '../_lib/describeTarneeb';
 import { useShownTrick } from '../_lib/useShownTrick';
@@ -132,7 +134,7 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
   }, [round]);
 
   const said = round?.auction.actions.at(-1);
-  useSoundOn(round?.auction.actions.length, said && 'pass' in said ? 'pass' : 'bid');
+  useSoundOn(round?.auction.actions.length, said && 'pass' in said ? 'pass' : 'bid', bidMoment(said, BOLD));
   useSoundOn(round?.trump, 'named');
   useSoundOn(match && isMatchOver(match) && match.winner !== teamOf(HUMAN), 'loss');
 
@@ -258,6 +260,8 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
               winner={trick.winner === null ? null : SEAT_POSITIONS[trick.winner]}
               sweeping={trick.sweeping}
               large={large}
+              slapped={slapsTrump(round.trump, trick.plays[0]?.card.suit, round.history.length)}
+              taken={trick.winner !== null && teamOf(trick.winner) === you ? round.tricks[you] : 0}
               departure={departure}
             />
           </div>

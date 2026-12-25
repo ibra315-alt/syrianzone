@@ -7,7 +7,7 @@ import { apiErrorMessage } from '@/Lib/api';
 import { notify } from '@/Lib/notify';
 import { nameOf, sideOf } from '../../_lib/chessOnline';
 import { other } from '../../_lib/chess';
-import { playChessSound } from '../../_lib/chessSounds';
+import { playSound } from '../../_lib/gameSounds';
 import { actionClass } from './parts';
 
 type Pace = Exclude<ChessPace, 'daily'>;
@@ -19,7 +19,7 @@ export const PACES = [
 
 export function announceMatch(game: ChessGame, handle: string | null) {
   const side = sideOf(game, handle);
-  playChessSound('joined');
+  playSound('joined');
   if (side) notify.message(`بدأت المباراة ضد ${nameOf(game, other(side))}. ${game.turn === side ? 'دورك!' : 'خصمك يبدأ.'}`);
 }
 
@@ -36,7 +36,7 @@ export default function Matchmaking({ handle, retry }: { handle: string; retry?:
           // A rival can take the seat between the POST and the page visit.
           const game = props.game as ChessGame;
           if (game?.status === 'active') announceMatch(game, handle);
-          else if (game?.status === 'waiting') playChessSound('start');
+          else if (game?.status === 'waiting') playSound('named');
         },
         onFinish: () => setBusy(null),
       });

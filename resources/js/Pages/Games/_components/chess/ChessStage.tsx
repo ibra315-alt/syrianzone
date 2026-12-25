@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Move } from 'chess.js';
 import { INITIAL_FEN, other, type Colour } from '../../_lib/chess';
+import { playSound } from '../../_lib/gameSounds';
 import type { Review } from '../../_lib/useReview';
 import ChessBoard from './ChessBoard';
 import MosaicFrame from './MosaicFrame';
@@ -33,6 +34,7 @@ export default function ChessStage({ orientation, history, review, movable, onMo
   const far = other(orientation);
   const shown = history.slice(0, ply);
   const last = shown.at(-1);
+  useEffect(() => playSound('open'), []);
 
   // Only a step forward moves a piece; going back, the board is simply as it was.
   const [seen, setSeen] = useState({ ply, forward: false });

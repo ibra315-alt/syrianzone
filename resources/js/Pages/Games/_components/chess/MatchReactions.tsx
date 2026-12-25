@@ -10,7 +10,7 @@ import { cn } from '@/Lib/utils';
 import { clockSkew, nameOf } from '../../_lib/chessOnline';
 import { other } from '../../_lib/chess';
 import { REACTIONS, reactionWindow } from '../../_lib/chessReactions';
-import { playChessSound } from '../../_lib/chessSounds';
+import { playSound } from '../../_lib/gameSounds';
 import { useGameWorld } from '../gameWorld';
 
 const MUTE_KEY = 'sz-chess-hide-reactions';
@@ -87,7 +87,7 @@ const Picker = React.memo(function Picker({ code, me, orientation, opponent, ser
         if (reaction && reaction.id !== lastId.current && Date.parse(reaction.expires_at) > Date.now() + skew.current) {
           lastId.current = reaction.id;
           setIncoming(reaction);
-          playChessSound('message');
+          playSound('message');
         }
       } catch {
         if (!signal.aborted) setUnavailable(true);

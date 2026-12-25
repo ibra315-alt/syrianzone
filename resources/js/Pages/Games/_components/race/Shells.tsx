@@ -23,7 +23,7 @@ const ORDERS = [
 /** One throw: six shells tumble across the cloth, some with their mouths up, and its name is called. */
 function Throw({ up, turn }: { up: number; turn: number }): React.ReactElement {
   const order = ORDERS[turn % ORDERS.length];
-  useEffect(() => playSound('shells'), []);
+  useEffect(() => playSound('shells', { force: hasKhal(up) ? 1 : 0 }), [up]);
   return (
     <div className="sz-throw">
       <div className="sz-throw__shells">

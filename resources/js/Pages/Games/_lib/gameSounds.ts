@@ -1,107 +1,232 @@
-import { liveAudio, noise, tone } from './gameAudio';
+import { liveAudio, playNotes, type Note } from './gameAudio';
+import { FALL_S, type Material } from './soundBank';
+import { pitch, soundWorld, worldNamed, type SoundWorld, type SoundWorldName } from './soundWorlds';
 
-// What the games sound like: paper, wood, shells and one plucked string. Every
-// sound is short and quiet enough to hear a hundred times in a match.
+// What happens in a game, as it is heard: a few touches of its own materials,
+// harder for a bigger moment, from where on the table it happens, and never
+// quite the same twice.
 
-/** The Rast scale above a root, in cents: its third and seventh sit between the piano's keys. */
-const RAST = [0, 200, 350, 500, 700, 900, 1050];
-const ROOT_HZ = 261.6;
-
-/** The pitch of a degree of the scale; degree 7 is the root an octave up. */
-export function rast(degree: number): number {
-  const octave = Math.floor(degree / RAST.length);
-  return ROOT_HZ * 2 ** (octave + RAST[degree - octave * RAST.length] / 1200);
+/** What there is to know about a moment; a sound uses what it needs. */
+export interface Moment {
+  /** What it counts: steps walked, rows fallen, tricks taken. */
+  value?: number;
+  /** How hard: 0 for a card slid down, 1 for one slapped on the table. */
+  force?: number;
+  /** Where on the table, −1 left to 1 right. */
+  pan?: number;
 }
 
-type Draw = (audio: BaseAudioContext, at: number, value: number) => void;
+interface Scene extends Required<Moment> {
+  name: SoundWorldName;
+  world: SoundWorld;
+}
+type Draw = (scene: Scene) => Note[];
 
-/** A plucked string: a bright start that settles on its note. */
-const pluck: (audio: BaseAudioContext, at: number, hz: number, volume: number) => void = (audio, at, hz, volume) => {
-  noise(audio, at, { hz: hz * 6, q: 1.2, for: 0.025, volume: volume * 0.7 });
-  [1, 2, 3, 4].forEach((partial) => tone(audio, at, { hz: hz * partial, for: 0.9 / partial, volume: volume / partial ** 1.5 }));
+/** A hand never does the same thing twice: up to `by` more or less. */
+const vary = (value: number, by: number): number => value * (1 + (Math.random() * 2 - 1) * by);
+const hit = (material: Material, gain: number, at = 0, hz?: number, pan?: number): Note => ({ material, gain, at, hz, pan });
+const times = <T>(count: number, make: (i: number) => T): T[] => Array.from({ length: count }, (_, i) => make(i));
+
+/** Notes of the game's own scale on its own instrument, one after the other. */
+const phrase = ({ world }: Scene, degrees: readonly number[], step: number, gain: number, at = 0): Note[] =>
+  degrees.map((degree, i) => hit(world.lead, vary(gain * world.leadLevel, 0.08), at + i * step, pitch(world.maqam, world.root, degree)));
+
+const touch = ({ world }: Scene, gain: number, at = 0, higher = 1): Note => hit(world.touch, gain * world.touchLevel, at, world.touchHz && world.touchHz * higher);
+
+/** A chess piece set down, from a pawn (0) to the king (1). */
+const placed = (force: number, at = 0): Note[] => [
+  hit('chessman', 0.44 + 0.2 * force, at, vary(1_060 - 330 * force, 0.03)),
+  hit('felt', 0.05, at + 0.012),
+];
+
+const shells = (count: number, gain: number, from: number, spread: number): Note[] =>
+  times(count, (i) => hit('shell', vary(gain * (1 - i / (count * 1.5)), 0.25), from + spread * (i / count) ** 1.5, vary(2_350, 0.22), Math.random() * 0.8 - 0.4));
+
+/** What falls with the pieces when a match is won, in each game's own stuff. */
+const SHOWER: Record<SoundWorldName, () => Note[]> = {
+  tarneeb: () => times(14, (i) => hit('flick', 0.07, 0.8 + i * 0.045, vary(4_600, 0.2), (i / 13) * 1.2 - 0.6)),
+  trix: () => times(14, (i) => hit('flick', 0.07, 0.8 + i * 0.045, vary(4_600, 0.2), 0.6 - (i / 13) * 1.2)),
+  barsis: () => shells(16, 0.12, 0.8, 0.8),
+  ludo: () => times(12, (i) => hit('glass', 0.045, 0.8 + i * 0.06, vary(2_600, 0.3), Math.random() * 1.4 - 0.7)),
+  arbaa: () => times(16, (i) => hit('sweet', 0.09, 0.8 + 0.8 * (i / 16) ** 0.8, vary(1_250, 0.25), Math.random() * 1.2 - 0.6)),
+  chess: () => [...placed(1, 0.86), ...placed(0.2, 1.05)],
 };
 
-/** Wood on wood, higher for a smaller piece. */
-const knock: (audio: BaseAudioContext, at: number, hz: number, volume: number) => void = (audio, at, hz, volume) => {
-  noise(audio, at, { hz: hz * 5, q: 1.5, for: 0.03, volume: volume * 0.8 });
-  tone(audio, at, { hz, for: 0.11, volume });
-  tone(audio, at, { hz: hz * 2.71, for: 0.06, volume: volume * 0.5 });
+const step: Draw = (scene) => {
+  const { value, name, world } = scene;
+  // On glass a walk is a tune: every square is the next note.
+  if (name === 'ludo') return [hit('glass', 0.12, 0, pitch(world.maqam, world.root * 2, Math.min(value - 1, 13)))];
+  return [hit('wood', 0.32, 0, vary(560 * 1.022 ** Math.min(value, 24), 0.02)), hit('cloth', 0.18)];
 };
 
-/** Several plucks, one after the other. */
-const phrase = (degrees: number[], step: number, volume: number): Draw => (audio, at) =>
-  degrees.forEach((degree, i) => pluck(audio, at + i * step, rast(degree), volume));
+const capture: Draw = ({ name }) => {
+  if (name === 'ludo') return [hit('dum', 0.4), ...times(8, (i) => hit('glass', 0.16 * 0.86 ** i, i * 0.032, vary(3_100 * 0.86 ** i, 0.08), Math.random() - 0.5))];
+  return [hit('wood', 0.34, 0, 700), hit('tak', 0.24, 0.004), hit('dum', 0.42, 0.01), hit('wood', 0.2, 0.06, 470), hit('sweep', 0.09, 0.05)];
+};
 
-const card: Draw = (audio, at) => {
-  noise(audio, at, { hz: 2600, to: 900, q: 0.7, for: 0.075, volume: 0.5 });
-  tone(audio, at + 0.012, { hz: 170, to: 90, for: 0.08, volume: 0.28 });
+const home: Draw = (scene) => {
+  // One more note for every piece that is already there.
+  const run = [0, 2, 4, 7, 9].slice(0, Math.min(scene.value, 4) + 1);
+  if (scene.name === 'ludo') return phrase(scene, run, 0.075, 0.11);
+  return [hit('copper', 0.15), hit('wood', 0.16, 0, 560), ...phrase(scene, run, 0.09, 0.15, 0.05)];
+};
+
+/** How a board is laid out, in step with its opening on the screen. */
+const OPENING: Record<SoundWorldName, Draw> = {
+  // The hand being dealt is the opening of a card table.
+  tarneeb: () => [],
+  trix: () => [],
+  barsis: () => [hit('unroll', 0.12, 0.1), hit('copper', 0.04), ...times(8, (i) => hit('wood', 0.09, 0.74 + i * 0.056, vary(600, 0.1), (i % 4) * 0.3 - 0.45))],
+  ludo: (scene) => phrase(scene, [0, 2, 4, 7], 0.11, 0.075, 0.18).map((note, i) => ({ ...note, pan: [-0.5, 0.5, 0.5, -0.5][i] })),
+  arbaa: () => [hit('tin', 0.07, 0.02, 560), hit('lid', 0.13, 0.62), hit('tin', 0.17, 0.66, 700), hit('tin', 0.05, 1.3, 980)],
+  chess: () => [hit('board', 0.2, 0, 130), hit('felt', 0.12, 0.05), ...times(8, (i) => hit('chessman', 0.08, 0.24 + i * 0.05, vary(1_000, 0.1), i % 2 ? 0.35 : -0.35))],
 };
 
 const SOUNDS = {
-  /** A card put down on the table. */
-  card,
-  /** A hand dealt: a run of cards off the pack. */
-  deal: (audio, at) => {
-    for (let i = 0; i < 9; i++) noise(audio, at + i * 0.052, { hz: 3000 + (i % 3) * 350, q: 1, for: 0.045, volume: 0.34 });
-  },
-  /** A finished trick swept off to whoever took it. */
-  sweep: (audio, at) => noise(audio, at, { hz: 700, to: 2600, q: 0.8, for: 0.26, volume: 0.32, attack: 0.09 }),
-  /** Something said at the table: a bid, a pass a step lower. */
-  bid: (audio, at) => knock(audio, at, 392, 0.2),
-  pass: (audio, at) => knock(audio, at, 233, 0.16),
+  /** A button. */
+  tap: (scene) => [touch(scene, 0.17)],
+  /** The rules opened like a book. */
+  page: () => [hit('page', 0.1)],
+  open: (scene) => OPENING[scene.name](scene),
+
+  /** A card put down; one that cuts, or ends the hand, is slapped on the table. */
+  card: ({ force }) => [
+    hit('flick', 0.2 + 0.1 * force, 0, vary(4_600, 0.12)),
+    hit('cloth', 0.3 + 0.3 * force, 0.075, vary(128, 0.08)),
+    ...(force > 0.6 ? [hit('board', 0.36 * force, 0.077, vary(172, 0.05)), hit('tak', 0.2 * force, 0.075, 320)] : []),
+  ],
+  /** A hand dealt: thirteen cards across the table, then squared up. */
+  deal: () => [
+    ...times(13, (i) => hit('flick', vary(0.2, 0.15), i * 0.042, vary(4_300 + i * 60, 0.06), i / 12 - 0.5)),
+    hit('cloth', 0.2, 0.6),
+    hit('board', 0.07, 0.6),
+  ],
+  /** A finished trick gathered up. `value` is how many the reader's side has when it is theirs: each one a note higher. */
+  sweep: (scene) => [hit('sweep', 0.17), ...(scene.value > 0 ? phrase(scene, [Math.min(scene.value - 1, 14)], 0, 0.15, 0.14) : [])],
+  /** A bid is knocked on the table, higher for a higher one; a bold one twice, with the drum. */
+  bid: ({ value, force }) => [
+    hit('board', 0.5, 0, vary(196 * 1.035 ** value, 0.02)),
+    ...(force > 0.6 ? [hit('board', 0.4, 0.11, 230 * 1.035 ** value), hit('dum', 0.4, 0.11)] : []),
+  ],
+  /** A pass is a flat hand on the cloth. */
+  pass: () => [hit('cloth', 0.5, 0, vary(118, 0.05)), hit('board', 0.2, 0, 150)],
   /** The trump or the contract is named. */
-  named: phrase([0, 4], 0.1, 0.13),
-  /** Online: your turn has come. */
-  turn: phrase([4, 7], 0.12, 0.1),
-  /** Online: the last seconds of your turn. */
-  late: phrase([4, 4], 0.16, 0.12),
-  /** Six cowries thrown on a cloth, each settling in its own time. */
-  shells: (audio, at) => {
-    for (let i = 0; i < 11; i++) {
-      const time = at + 0.04 + 0.5 * (i / 11) ** 1.6 + Math.random() * 0.03;
-      const fade = 1 - i / 14;
-      noise(audio, time, { hz: 2300 + Math.random() * 1900, q: 6, for: 0.04, volume: 1.2 * fade });
-      tone(audio, time, { hz: 1500 + Math.random() * 900, for: 0.03, volume: 0.12 * fade });
-    }
+  named: (scene) => [hit('dum', 0.36), hit('tak', 0.13, 0.2), ...phrase(scene, [0, 2, 4], 0.1, 0.17)],
+
+  /** Online: the turn has come. */
+  turn: (scene) => phrase(scene, [4, 7], 0.12, 0.13),
+  /** Online: the last seconds, `value` left, each a little higher. */
+  tick: (scene) => [touch(scene, 0.34 + 0.05 * (5 - scene.value), 0, 1.06 ** (5 - scene.value)), hit('board', 0.3, 0, 240)],
+  /** Online: somebody sat down. */
+  joined: (scene) => [hit('dum', 0.26), ...phrase(scene, [0, 2, 4], 0.09, 0.14)],
+  /** Online: a word from across the table. */
+  message: () => [hit('teaGlass', 0.05, 0, 1_900), hit('teaGlass', 0.05, 0.09, 2_400)],
+
+  /** Six cowries shaken, thrown on the cloth and settling; a throw that enters a piece is sung. */
+  shells: (scene) => [
+    ...shells(5, 0.1, 0, 0.16),
+    hit('cloth', 0.24, 0.19),
+    ...shells(15, 0.3, 0.19, 0.5),
+    ...(scene.force > 0.6 ? phrase(scene, [0, 2, 4], 0.09, 0.14, 0.82) : []),
+  ],
+  /** A die tumbling over glass; a six rings. */
+  dice: (scene) => [
+    ...[0, 0.1, 0.19, 0.27, 0.34, 0.4, 0.45].flatMap((at, i) => [
+      hit('wood', 0.26 - i * 0.026, at, vary(980 + (i % 2) * 190, 0.05), 0.3 - i * 0.05),
+      hit('glass', 0.05, at, vary(1_180, 0.06)),
+    ]),
+    ...(scene.value === 6 ? phrase(scene, [4, 7], 0.09, 0.12, 0.6) : []),
+  ],
+  /** A piece moves one square; `value` counts the squares. */
+  step,
+  capture,
+  /** A piece is home; `value` is how many are. */
+  home,
+
+  /** A sweet falls `value` rows past the front of the tin, onto the tin itself or onto the ones below. */
+  drop: ({ value }) => {
+    const rows = Math.max(value, 1);
+    const land = 0.09 + rows * 0.035;
+    return [
+      // It ends where the sweet lands; a short way is gone faster.
+      hit('fall', 0.07, Math.max(0, land - FALL_S), 2_600 * Math.max(1, FALL_S / land)),
+      ...times(rows - 1, (i) => hit('tin', 0.022, 0.12 + i * 0.035, 1_900)),
+      ...(rows >= 6 ? [hit('tin', 0.2, land, vary(740, 0.02)), hit('sweet', 0.22, land)] : [hit('sweet', 0.36, land, vary(1_100 * 1.05 ** (5 - rows), 0.03)), hit('tin', 0.04, land, 620)]),
+      hit('sweet', 0.11, land + 0.085, 1_320),
+    ];
   },
-  /** One die tumbling to a stop. */
-  dice: (audio, at) => [0, 0.09, 0.17, 0.24, 0.29, 0.33].forEach((time, i) => knock(audio, at + time, 520 + (i % 2) * 140, 0.2 - i * 0.026)),
-  /** A piece moves one square; `value` counts the squares, each a little higher. */
-  step: (audio, at, value) => knock(audio, at, 330 * 1.035 ** Math.min(value, 14), 0.15),
-  /** A piece is taken. */
-  capture: (audio, at) => {
-    knock(audio, at, 260, 0.26);
-    tone(audio, at + 0.05, { hz: 420, to: 130, for: 0.24, volume: 0.16 });
-  },
-  /** A piece is home. */
-  home: phrase([4, 5, 7], 0.08, 0.12),
-  /** A disc falls into its column; `value` is how many rows it falls. */
-  drop: (audio, at, value) => {
-    const land = 0.09 + Math.max(value, 1) * 0.035;
-    noise(audio, at, { hz: 1500, to: 600, q: 1.5, for: land, volume: 0.1, attack: land * 0.7 });
-    knock(audio, at + land, 220, 0.26);
-    knock(audio, at + land + 0.085, 240, 0.09);
-  },
+  /** Four in a row light up one after the other (`sz-tin-won`). */
+  line: (scene) => phrase(scene, [0, 2, 4, 7], 0.13, 0.2, 0.36),
+  /** The bottom of the tin opens. */
+  empty: () => [hit('tin', 0.14, 0, 520), ...times(14, (i) => hit('sweet', vary(0.24, 0.4), 0.05 + 0.5 * (i / 14) ** 0.8, vary(1_180, 0.2), Math.random() - 0.5))],
+
+  /** Chess: a piece set down, heavier for a bigger one. */
+  move: ({ force }) => placed(force),
+  /** Chess: one piece knocks another off its square. */
+  take: ({ force }) => [hit('chessman', 0.24, 0, vary(1_320, 0.04)), ...placed(Math.max(force, 0.35), 0.075)],
+  castle: () => [...placed(1), hit('felt', 0.1, 0.07), ...placed(0.6, 0.17)],
+  /** Chess: the half step above the first note, and back. */
+  check: (scene) => [...placed(scene.force), ...phrase(scene, [8, 7], 0.12, 0.17, 0.07)],
+  promotion: (scene) => [...placed(0.8), ...phrase(scene, [0, 2, 4, 7], 0.08, 0.16, 0.07)],
+  undo: (scene) => [hit('felt', 0.16), ...phrase(scene, [2, 0], 0.09, 0.08, 0.04)],
+
   /** Tiles slide without meeting. */
-  slide: (audio, at) => noise(audio, at, { hz: 500, to: 900, q: 0.9, for: 0.09, volume: 0.2, attack: 0.03 }),
+  slide: () => [hit('felt', 0.13)],
   /** Two tiles become one; `value` climbs the scale with the tile. */
-  merge: (audio, at, value) => pluck(audio, at, rast(value), 0.15),
-  /** A win: up the Rast scale and home. */
-  win: phrase([0, 2, 4, 5, 6, 7], 0.115, 0.16),
-  loss: phrase([4, 3, 2, 0], 0.17, 0.1),
-  draw: phrase([4, 2, 4], 0.16, 0.1),
+  merge: (scene) => [hit('wood', 0.12), ...phrase(scene, [scene.value], 0, 0.16)],
+
+  /** A win: the drum, and a run up the game's scale to its first note. */
+  win: (scene) => [
+    ...[0, 0.46].map((at) => hit('dum', 0.5, at)),
+    ...[0.115, 0.345, 0.69].map((at) => hit('tak', 0.2, at)),
+    ...phrase(scene, [0, 2, 4, 5, 6, 7], 0.115, 0.2),
+    ...phrase(scene, [4, 7, 9], 0.02, 0.13, 0.7),
+    ...SHOWER[scene.name](),
+  ],
+  /** The third win in a row and every one after it: the tune goes on, an octave up. */
+  streak: (scene) => [...phrase(scene, [7, 9, 11, 14], 0.115, 0.13, 0.95), hit('dum', 0.4, 0.95), hit('tak', 0.2, 1.18), hit('tak', 0.2, 1.295)],
+  /** A loss, in «صبا»: the scale of a sad song. */
+  loss: ({ world }) => [
+    ...[4, 3, 2, 1, 0].map((degree, i) => hit(world.lead, (0.15 - i * 0.01) * world.leadLevel, i * 0.19, pitch('saba', world.root, degree))),
+    hit('dum', 0.24, 0.76),
+  ],
+  draw: (scene) => phrase(scene, [4, 2, 4], 0.16, 0.13),
+  /** A new place in the gathering: two glasses touch and the tea is poured, as the row shows it. */
+  tea: () => [hit('teaGlass', 0.1, 0.92), hit('teaGlass', 0.07, 0.99, 2_840), hit('felt', 0.12, 1.3, 460), hit('felt', 0.13, 1.5, 560), hit('felt', 0.12, 1.7, 680)],
 } satisfies Record<string, Draw>;
 
 export type GameSound = keyof typeof SOUNDS;
 export const GAME_SOUNDS = Object.keys(SOUNDS) as GameSound[];
 
-/** Draw a sound into any audio context, so a check can listen to it without a speaker. */
-export const drawSound = (audio: BaseAudioContext, sound: GameSound, at = 0, value = 0): void => (SOUNDS[sound] as Draw)(audio, at, value);
+/** The notes of a sound in a game's world; nothing is played. */
+export function notesOf(name: SoundWorldName, sound: GameSound, { value = 0, force = 0, pan = 0 }: Moment = {}): Note[] {
+  const draw: Draw = SOUNDS[sound];
+  const notes = draw({ name, world: soundWorld(name), value, force, pan });
+  return pan ? notes.map((note) => ({ ...note, pan: Math.max(-1, Math.min(1, (note.pan ?? 0) + pan)) })) : notes;
+}
+
+/** Everyone has their own throat, by portrait: مكدوس the deepest, نور the lightest. */
+const VOICES = [125, 158, 112, 176];
+const SYLLABLE_S = 0.078;
+
+/** Somebody at the table talks: a mumble as long as the line, which rises for a question and starts high for a shout. */
+export function mumble(seat: number, text: string, pan = 0): Note[] {
+  const count = Math.max(2, Math.min(7, Math.round(text.length / 4)));
+  const asks = text.endsWith('؟');
+  const shouts = text.endsWith('!');
+  const own = VOICES[seat % VOICES.length];
+  return times(count, (i) => {
+    const share = i / (count - 1);
+    const lean = asks ? 0.94 + 0.3 * share ** 3 : (shouts ? 1.22 : 1.06) - 0.2 * share;
+    const letter = text.codePointAt(Math.floor(share * (text.length - 1))) ?? 0;
+    return { material: 'voice', gain: (shouts ? 0.085 : 0.065) * (1 - 0.3 * share), at: i * SYLLABLE_S, hz: own * lean, kind: letter % 4, pan };
+  });
+}
 
 /** What is also felt in the hand, on a phone that can: milliseconds on, off, on. Only what concerns whoever holds it. */
 const TOUCH: Partial<Record<GameSound, number[]>> = {
   turn: [14],
-  late: [30, 60, 30],
+  tick: [16],
   capture: [28],
   home: [12, 50, 12],
   win: [18, 60, 18, 60, 45],
@@ -109,14 +234,48 @@ const TOUCH: Partial<Record<GameSound, number[]>> = {
 
 /** Two parts of a page may ask for the same sound for the same event. */
 const REPEAT_S = 0.03;
-const last = new Map<GameSound, number>();
+/** How long a sound stays in the ear: heard again before that, it comes back softer. */
+const TIRED_S = 0.6;
+const heard = new Map<string, { at: number; often: number }>();
+
+let place: SoundWorldName = 'tarneeb';
+
+/** From here on sounds are those of this game. */
+export function enterSoundWorld(slug: string): void {
+  place = worldNamed(slug);
+}
+
+function play(key: string, notes: () => Note[]): boolean {
+  const audio = liveAudio();
+  if (!audio) return false;
+  const now = audio.currentTime;
+  const before = heard.get(key);
+  if (before && now - before.at < REPEAT_S) return false;
+  const often = 1 + (before ? before.often * Math.exp((before.at - now) / TIRED_S) : 0);
+  heard.set(key, { at: now, often });
+  playNotes(audio, notes(), soundWorld(place).room, now, 1 / (1 + 0.14 * (often - 1)));
+  return true;
+}
 
 /** Play a sound now; silent while muted, or before the player has touched the page. */
-export function playSound(sound: GameSound, value = 0): void {
-  const audio = liveAudio();
-  if (!audio || audio.currentTime - (last.get(sound) ?? -1) < REPEAT_S) return;
-  last.set(sound, audio.currentTime);
-  drawSound(audio, sound, audio.currentTime, value);
-  const touch = TOUCH[sound];
-  if (touch && 'vibrate' in navigator) navigator.vibrate(touch);
+export function playSound(sound: GameSound, moment?: Moment): void {
+  if (!play(sound, () => notesOf(place, sound, moment))) return;
+  const felt = TOUCH[sound];
+  if (felt && 'vibrate' in navigator) navigator.vibrate(felt);
 }
+
+/** Where a seat is heard from, the reader's being the first: at the bottom, then to the right and around. */
+const SEAT_PAN = [0, 0.5, 0, -0.5];
+
+/** Let whoever has this portrait be heard saying a line, from their seat at the table. */
+export const playWords = (portrait: number, text: string, seat: number): void => void play('words', () => mumble(portrait, text, SEAT_PAN[seat]));
+
+/** What a bid sounds like: from `bold` up it is knocked twice. */
+export function bidMoment(said: { seat: number; value: number } | { seat: number; pass: true } | undefined, bold: number, me = 0): Moment | undefined {
+  if (!said) return undefined;
+  const value = 'value' in said ? said.value : 0;
+  return { value, force: value >= bold ? 1 : 0, pan: SEAT_PAN[(said.seat - me + 4) % 4] };
+}
+
+/** A sweet dropped into a column, counted from the right, down to a row, counted from the top. */
+export const dropMoment = (row: number, column: number): Moment => ({ value: row + 1, pan: (3 - column) / 6 });

@@ -4,7 +4,8 @@ import { confirmDialog } from '@/Lib/confirm';
 import { useComputerMove } from '../_components/useComputerMove';
 import { describeMove, other, outcomeText, replay, type Colour, type Outcome } from './chess';
 import { chooseMove, type Level } from './chessAi';
-import { moveSound, playChessSound } from './chessSounds';
+import { playMove } from './chessSounds';
+import { playSound } from './gameSounds';
 import { chessTalk } from './chessTalk';
 import { RIVALS, addResult, newSitting, nextSitting, outcomeFor, type DuelMode, type Sitting } from './duelMatch';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
@@ -91,11 +92,13 @@ export function useChess(): ChessTable {
   }, [fresh, human, say]);
   useImpatience(mode === 'computer' && canMove, say, RIVAL_SEAT, PATIENCE_MS);
 
+  const near = mode === 'computer' ? human : 'w';
+  const orientation = flipped ? other(near) : near;
   const advance = (uci: string): void => {
     const next = replay([...moves, uci]);
     const played = next.history.at(-1);
     if (next.illegalAt !== null || !played) return;
-    playChessSound(moveSound(played));
+    playMove(played, orientation);
     setMoves([...moves, uci]);
     setAnnouncement(`${describeMove(played)}${next.outcome ? ` ${outcomeText(next.outcome)}` : ''}`);
     if (mode === 'computer') say(chessTalk(played, next.outcome, human), next.outcome !== null);
@@ -118,7 +121,6 @@ export function useChess(): ChessTable {
       if (next !== mode || moves.length > 0) setMatch((count) => count + 1);
       setMoves([]);
       setFlipped(false);
-      playChessSound('start');
       setAnnouncement('بدأت لعبة جديدة.');
     },
     [human, mode, moves.length, outcome, sitting],
@@ -129,13 +131,12 @@ export function useChess(): ChessTable {
     // Against the computer, back to the reader's own turn.
     while (mode === 'computer' && next.length > 0 && replay(next).chess.turn() !== human) next = next.slice(0, -1);
     setMoves(next);
-    playChessSound('undo');
+    playSound('undo');
     setAnnouncement('رجعت النقلة الأخيرة.');
     if (mode === 'computer') say([{ seat: 1, moment: 'takenBack', chance: 0.7 }]);
   };
 
   const flip = useCallback(() => setFlipped((was) => !was), []);
-  const near = mode === 'computer' ? human : 'w';
   return {
     match,
     history,
@@ -147,7 +148,7 @@ export function useChess(): ChessTable {
     face,
     level,
     setLevel,
-    orientation: flipped ? other(near) : near,
+    orientation,
     flip,
     ended: outcome !== null && seen === moves,
     canMove,

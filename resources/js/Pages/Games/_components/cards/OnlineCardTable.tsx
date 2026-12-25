@@ -12,7 +12,10 @@ import { teamOf } from '../../_lib/tarneeb';
 import { TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
 import { useCardDrag } from '../../_lib/useCardDrag';
 import { useFocusRescue } from '../../_lib/useFocusRescue';
+import { slapsFeared, slapsTrump } from '../../_lib/slaps';
 import { useShownTrick } from '../../_lib/useShownTrick';
+import { BOLD } from '../../_lib/banter';
+import { bidMoment } from '../../_lib/gameSounds';
 import { useSoundOn } from '../../_lib/useSoundOn';
 import ContractBar from '../table/ContractBar';
 import ContractMark from '../table/ContractMark';
@@ -57,9 +60,11 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
   const hand = useMemo(() => sortHand(game, table.hand ?? []), [game, table.hand]);
   const trick = useShownTrick(round?.trick ?? deal?.trick ?? [], round?.last_trick ?? deal?.last_trick ?? null);
   const legalIds = new Set(busy ? [] : (legal?.cards ?? []));
+  const lead = trick.plays[0] && cardOf(trick.plays[0].card).suit;
+  const slapped = round ? slapsTrump(round.trump, lead, round.tricks[0] + round.tricks[1]) : deal ? slapsFeared(deal.contract) : undefined;
 
   const said = round?.actions.at(-1);
-  useSoundOn(round?.actions.length, said && 'pass' in said ? 'pass' : 'bid');
+  useSoundOn(round?.actions.length, said && 'pass' in said ? 'pass' : 'bid', bidMoment(said, BOLD, me ?? 0));
   useSoundOn(round?.trump ?? (deal && `${trix?.kingdom}${deal.contract}`), 'named');
   useSoundOn(active && me !== null && table.turn === me, 'turn');
   useSoundOn(!!table.result && me !== null && !viewerWon(table), 'loss');
@@ -234,6 +239,8 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
                   winner={trick.winner === null ? null : SEAT_POSITIONS[(trick.winner - (me ?? 0) + 4) % 4]}
                   sweeping={trick.sweeping}
                   large={large}
+                  slapped={slapped}
+                  taken={round && trick.winner !== null && teamOf(trick.winner) === teamOf(me ?? 0) ? round.tricks[teamOf(me ?? 0)] : 0}
                   departure={departure}
                 />
               )

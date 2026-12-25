@@ -461,8 +461,11 @@ resources/js/Pages/Games/
     ├── voices.ts                # the words: each player's own, the shared ones, the answers
     ├── useBanter.ts             # one line at a time, and the wait before they hurry you
     ├── useShownTrick.ts         # a finished trick stays, then goes to whoever took it
-    ├── gameAudio.ts             # the audio context, the mute, a tone and a burst of noise
+    ├── gameAudio.ts             # the audio context, the mute, the room and the limiter
     ├── gameSounds.ts            # what every game sounds like
+    ├── samples.ts, soundBank.ts # its materials, worked out as numbers
+    ├── soundWorlds.ts           # each game's scale, instrument and room
+    ├── slaps.ts                 # which cards are slapped on the table
     ├── cardGames/
     │   ├── trick.ts             # shared trick-taking primitives
     │   ├── bidding.ts           # shared ascending auction
@@ -749,14 +752,50 @@ size, worked out from the room that is left, so nothing scrolls.
 
 ## Sounds
 
-`_lib/gameSounds.ts` draws every sound in code (short damped tones and bursts of
-noise through `_lib/gameAudio.ts`), so there is no file to load. `playSound`
-plays one; `useSoundOn(trigger, sound)` plays it when something on the table
-changes, and stays silent for what was already there when the page opened.
+Every sound is worked out in code, so there is no file to load and none to
+license. Four files, from the ground up:
+
+- `samples.ts`: recordings as numbers, no audio context: `struck` (wood, glass,
+  tin, a drum: each rings at its own overtones), `plucked` (a pair of oud
+  strings), `rushed` (paper, cloth, a lid) and `murmured` (one syllable of a
+  mumble). The tests measure them: in tune, silent at the end, never too loud.
+- `soundBank.ts`: what the games are made of, by name (`cloth`, `shell`,
+  `sweet`, `chessman`…), each recorded once and then played faster or slower.
+- `soundWorlds.ts`: every game's own place: its scale, the instrument that
+  carries its phrases, what its buttons are made of, and the room.
+
+  | Game | Scale | Instrument | Room |
+  | --- | --- | --- | --- |
+  | Tarneeb | rast | oud | a café |
+  | Trix | nahawand | oud | a café |
+  | Barsis | bayati | oud | a courtyard |
+  | Ludo | ajam | glass bells | a glass hall |
+  | Four in a row | ajam | a music box | a small shop |
+  | Chess | hijaz | a low oud | a study |
+
+  A game without a place of its own is heard at the card table. A loss is always
+  told in saba, the scale of sad songs.
+- `gameSounds.ts`: what happens in a game, as notes of those materials.
+
+`playSound(sound, moment)` plays one, and `useSoundOn(trigger, sound, moment)`
+plays it when something on the table changes; it stays silent for what was
+already there when the page opened. The moment is what the sound answers to:
+`value` (each trick of the reader's side is a note higher, each square of ludo
+the next note, a six rings), `force` (a card that cuts or ends the hand is
+slapped, `slaps.ts`; a king is set down harder than a pawn) and `pan` (where on
+the table it happened). Pitch and loudness vary a little every time, and a sound
+heard many times in a row grows softer. `GameShell` enters the game's place with
+`enterSoundWorld`; the opening of a board and the four of a line are timed with
+their animations, so change both together.
+
+The computer players are heard too: `playWords` mumbles as long as the line in
+the bubble, in that player's own voice, rising for a question. No words are
+spoken.
+
 Nothing sounds before the player's first tap or key, as browsers require. One
 button in the header mutes every game, and the choice is kept on the device
 (`sz-chess-muted`: chess had sounds first). A sound is never the only sign of an
-event. The win tune climbs the Rast scale, quarter tones included.
+event. Everything leaves through one limiter (`gameAudio.ts`).
 
 A few of them are felt too: the sounds in `TOUCH` also give a short tap of the
 phone's motor where the browser has one (Android), under the same button.

@@ -47,14 +47,15 @@ const whereTo = (state: RaceState, to: number): string => {
 };
 
 /** The sounds of a walk, a step at a time, and what it ends in. */
-function soundsOf(walk: Walk, ending: 'capture' | 'home' | null): number[] {
+function soundsOf(walk: Walk, points: Spot[], ending: 'capture' | 'home' | null, home: number): number[] {
   const steps = walk.path.length - 1;
   const every = Math.max(1, Math.ceil(STEP_GAP_MS / (walk.ms / steps)));
   const timers: number[] = [];
+  const pan = (step: number): number => points[step].x - 0.5;
   for (let step = every; step < steps || (step === steps && !ending); step += every) {
-    timers.push(window.setTimeout(() => playSound('step', step), walk.delay + (step / steps) * walk.ms));
+    timers.push(window.setTimeout(() => playSound('step', { value: step, pan: pan(step) }), walk.delay + (step / steps) * walk.ms));
   }
-  if (ending) timers.push(window.setTimeout(() => playSound(ending), walk.delay + walk.ms));
+  if (ending) timers.push(window.setTimeout(() => playSound(ending, { value: home, pan: pan(steps) }), walk.delay + walk.ms));
   return timers;
 }
 
@@ -107,7 +108,11 @@ export default function RacePieces({ game, from, state, settled, view, moves, on
     const walks = walksBetween(from, state);
     const timers = walks
       .filter(({ delay }) => delay === 0)
-      .flatMap((walk) => soundsOf(walk, captured ? 'capture' : walk.path.at(-1) === goalOf(state) ? 'home' : null));
+      .flatMap((walk) => {
+        const home = state.pieces[Math.floor(walk.piece / PIECES)].filter((position) => position === goalOf(state)).length;
+        const points = walk.path.map((position) => spotOf(walk.piece, position));
+        return soundsOf(walk, points, captured ? 'capture' : walk.path.at(-1) === goalOf(state) ? 'home' : null, home);
+      });
     const running = prefersStill()
       ? []
       : walks.flatMap((walk) => {

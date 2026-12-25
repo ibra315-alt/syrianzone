@@ -7,7 +7,8 @@ import { initEcho } from '@/echo';
 import { announceMatch } from '../_components/chess/Matchmaking';
 import { describeMove, other, replay, type Replay } from './chess';
 import { clockAt, clockSkew, endText, firstMoveLeft, isLive, isNewer, nameOf, sideOf } from './chessOnline';
-import { moveSound, playChessSound } from './chessSounds';
+import { playMove } from './chessSounds';
+import { playSound } from './gameSounds';
 
 /** Poll interval without a live socket (or while the tab is hidden), and with one. */
 const POLL_FAST_MS = 2_000;
@@ -92,7 +93,7 @@ export function useChessOnline(initial: ChessGame, signedIn: boolean): ChessOnli
       const result = replay(next.moves);
       const last = result.history.at(-1);
       if (last) {
-        playChessSound(moveSound(last));
+        playMove(last, mine ?? 'w');
       }
       for (const move of result.history.slice(current.moves.length)) lines.push(describeMove(move));
     }
@@ -100,11 +101,11 @@ export function useChessOnline(initial: ChessGame, signedIn: boolean): ChessOnli
       const offer = `يعرض ${nameOf(next, next.draw_offer)} التعادل.`;
       lines.push(offer);
       notify.info(offer);
-      playChessSound('message');
+      playSound('message');
     }
     if (isLive(current) && !isLive(next)) {
       lines.push(endText(next, mine));
-      if (next.end_reason === 'expired') playChessSound('warning');
+      if (next.end_reason === 'expired') playSound('tick');
     }
     if (lines.length) setAnnouncement(lines.join(' '));
   }, []);
@@ -214,7 +215,7 @@ export function useChessOnline(initial: ChessGame, signedIn: boolean): ChessOnli
 
   const lowTime = game.clock.running === me && me !== null && runningLeft !== null && runningLeft < LOW_TIME_MS;
   useEffect(() => {
-    if (lowTime) playChessSound('warning');
+    if (lowTime) playSound('tick');
   }, [lowTime]);
 
   // The server ends a timed-out game lazily; ask once when a clock runs out.

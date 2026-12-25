@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { playWords } from './gameSounds';
 import { readHeard, writeHeard } from './scores';
 import { FULL_TABLE, pickLine, type Heard, type Line, type Talk } from './voices';
 
@@ -59,6 +60,8 @@ export function useBanter(cast: readonly number[] = FULL_TABLE): Banter {
 
   useEffect(() => {
     if (!line) return;
+    // The end of a match has its own tune.
+    if (!line.last) playWords(table.current[line.seat], line.text, line.seat);
     const timer = window.setTimeout(() => setLine(line.answer ? spoken(line.answer, line.last) : null), line.ms);
     return () => window.clearTimeout(timer);
   }, [line]);

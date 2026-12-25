@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { BookOpen, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
 import {
@@ -13,6 +13,7 @@ import { PageBreadcrumbs, PageShell, type Crumb, type ShellWidth } from '@/Compo
 import { GameHeaderActions, GameHeaderScore } from './gameHeaderActions';
 import HeaderButton from './HeaderButton';
 import SoundToggle from './SoundToggle';
+import { enterSoundWorld, playSound } from '../_lib/gameSounds';
 import { gameBySlug } from '../../../Domain/games/games';
 import { useFocusMode } from '@/Contexts/FocusModeContext';
 import { cn } from '@/Lib/utils';
@@ -84,6 +85,8 @@ export default function GameShell({
 }: Props) {
   const { title, icon: Icon } = gameBySlug(slug);
   const skin = cn(palette, world && `sz-world sz-world--${slug}`);
+  // Before the game inside plays its opening.
+  useLayoutEffect(() => enterSoundWorld(slug), [slug]);
   // Filled once the header slot mounts; a game portals its own buttons into it.
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   // In a world, the score a game portals into the band (`ScorePortal`).
@@ -155,7 +158,7 @@ export default function GameShell({
             className={`flex flex-wrap items-center gap-2 ${world ? 'phone:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`}`}
           />
           {rules && (
-            <Dialog>
+            <Dialog onOpenChange={(open) => open && playSound('page')}>
               <DialogTrigger asChild>
                 <HeaderButton icon={BookOpen}>القوانين</HeaderButton>
               </DialogTrigger>
