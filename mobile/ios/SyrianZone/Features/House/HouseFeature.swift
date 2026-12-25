@@ -73,7 +73,8 @@ struct HouseFeature: Sendable {
 
       case .loaded(let members):
         state.loading = .idle
-        state.members = members
+        // Someone who left the Assembly is not counted or listed among its members.
+        state.members = members.filter { $0.status == "active" }
         return .none
 
       case .failed:
