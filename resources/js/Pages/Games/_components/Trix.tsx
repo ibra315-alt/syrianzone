@@ -8,7 +8,6 @@ import { TABLE_NAMES, bothNames, toName } from '../_lib/cast';
 import {
   CONTRACTS,
   CONTRACT_INFO,
-  DEFAULT_TRIX,
   TRIX_PLAYERS,
   TRIX_POSITION,
   beginDeal,
@@ -24,7 +23,6 @@ import {
   type Contract,
   type TrixDeal,
   type TrixGame,
-  type TrixOptions,
 } from '../_lib/trix';
 import { chooseContractFor, choosePlay } from '../_lib/trixAi';
 import MatchEnd from './match/MatchEnd';
@@ -32,6 +30,7 @@ import type { GameResult } from './match/ResultCard';
 import ContractBar from './table/ContractBar';
 import ContractMark from './table/ContractMark';
 import ContractPicker from './table/ContractPicker';
+import Crowning, { CROWNING_MS, SeatFace } from './table/Kingdom';
 import DealScores from './table/DealScores';
 import Lanes from './table/Lanes';
 import Face, { type Mood } from './table/Face';
@@ -39,7 +38,9 @@ import ModeSwitch from './table/ModeSwitch';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
 import TableMenu from './table/TableMenu';
 import TableTrick from './table/TableTrick';
+import TrixWays from './table/TrixWays';
 import WinBurst from './table/WinBurst';
+import { readTrixTeams, writeTrixTeams } from '../_lib/trixWay';
 import { points as pointsText, signedPoints } from '../_lib/points';
 import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
@@ -73,6 +74,7 @@ function describeTrix(prev: TrixGame | null, next: TrixGame): string {
   if (next.hands && kingOf(next) === HUMAN && !(prev?.hands && kingOf(prev) === HUMAN)) {
     return 'أنت الملك، اختر الطلب';
   }
+  if (next.hands && next.remaining.length === CONTRACTS.length && !prev?.hands) return `مملكة ${names[kingOf(next)]}`;
 
   const deal = next.deal;
   if (!deal) return '';
@@ -164,17 +166,36 @@ export default function Trix() {
   const [announcement, setAnnouncement] = useState('');
   const { line, lastWord, say } = useBanter();
   const announced = useRef<TrixGame | null>(null);
+  /** The first match waits for the reader to say with whom they play. */
+  const [asking, setAsking] = useState(false);
+  /** The last kingdom whose king was shown to the table: nobody names a contract before that. */
+  const [crowned, setCrowned] = useState(-1);
+  const crowning = !!game?.hands && game.kingdom > crowned;
 
-  const fresh = (opts: TrixOptions) => {
+  const fresh = (teams: boolean) => {
     recorded.current = false;
     setPassed(null);
-    setGame(beginDeal(createGame(opts)));
+    setCrowned(-1);
+    setGame(beginDeal(createGame({ teams })));
+  };
+
+  const chooseWay = (teams: boolean) => {
+    writeTrixTeams(teams);
+    fresh(teams);
   };
 
   useEffect(() => {
-    fresh(DEFAULT_TRIX);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const teams = readTrixTeams();
+    if (teams === null) setAsking(true);
+    else fresh(teams);
   }, []);
+
+  const kingdom = game?.kingdom ?? 0;
+  useEffect(() => {
+    if (!crowning) return;
+    const timer = window.setTimeout(() => setCrowned(kingdom), CROWNING_MS);
+    return () => window.clearTimeout(timer);
+  }, [crowning, kingdom]);
 
   // Record the session once it ends: the player's unit is always index 0.
   useEffect(() => {
@@ -187,7 +208,7 @@ export default function Trix() {
 
   // One effect drives the table: the next AI seat acts after a beat.
   useEffect(() => {
-    if (!game || game.complete || !trick.clear) return;
+    if (!game || game.complete || crowning || !trick.clear) return;
 
     // The kingdom holder names the next contract.
     if (game.hands) {
@@ -208,7 +229,7 @@ export default function Trix() {
       setGame((g) => (g === game ? { ...g, deal: card ? playCard(d, seat, card) : pass(d, seat) } : g));
     }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [game, trick.clear]);
+  }, [game, crowning, trick.clear]);
 
   // The king sees the hand before naming the contract.
   const hand = useMemo(() => {
@@ -229,6 +250,7 @@ export default function Trix() {
 
   const theirTurn = !!deal && deal.phase === 'playing' && turnOf(deal) === HUMAN && trick.clear;
   useImpatience(theirTurn, say);
+  useSoundOn(crowning && `${kingdom}`, 'crowned');
   useSoundOn(game?.deal && `${game.kingdom}${game.deal.contract}`, 'named');
   useSoundOn(passed === null ? null : String(passed), 'pass');
   useSoundOn(game?.complete && standings(game).winner !== 0, 'loss');
@@ -242,6 +264,17 @@ export default function Trix() {
   // this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
 
+  if (!game && asking) {
+    return (
+      <div className="sz-tbl" dir="ltr">
+        <div className="sz-tbl__stage sz-tbl__stage--bare">
+          <div className="sz-tbl__actions sz-tbl__actions--centre" dir="rtl">
+            <TrixWays onPick={chooseWay} />
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!game) {
     return <div className="py-16 text-center text-sm text-muted-foreground">جاري التوزيع…</div>;
   }
@@ -271,7 +304,7 @@ export default function Trix() {
   const teams = game.options.teams;
   const units = teams ? ['فريقك', 'الخصوم'] : names;
   const king = kingOf(game);
-  const isKing = game.hands !== null && king === HUMAN;
+  const isKing = game.hands !== null && king === HUMAN && !crowning;
   const dealOver = deal?.phase === 'complete' && trick.clear;
   const over = game.complete || dealOver;
   /** What the deal on the table brings each seat; an avoidance contract already costs while it runs. */
@@ -315,32 +348,33 @@ export default function Trix() {
         stats={record.stats}
         large={large}
         onLarge={toggleLarge}
-        onNew={() => fresh(game.options)}
+        onNew={() => fresh(teams)}
       >
         <ModeSwitch
           options={[
-            { value: false, label: 'يهودية' },
-            { value: true, label: 'فريقين' },
+            { value: true, label: 'شراكة' },
+            { value: false, label: 'فردي' },
           ]}
           value={teams}
-          onChange={(mode) => fresh({ teams: mode })}
+          onChange={chooseWay}
         />
       </TableMenu>
 
       <ContractBar
-        start={{ label: teams ? 'لنا' : 'أنت', value: pointsText(sides[0].total), king: king === HUMAN && !game.complete }}
+        start={{ label: teams ? 'لنا' : 'أنت', value: pointsText(sides[0].total) }}
         end={
           teams
             ? { label: 'لهم', value: pointsText(sides[1].total) }
             : { label: 'المملكة', value: `${Math.min(game.kingdom + 1, TRIX_PLAYERS)}/${TRIX_PLAYERS}` }
         }
+        king={!game.complete && <SeatFace seat={king} />}
         remaining={game.remaining}
         current={deal?.contract ?? null}
         summary={deal ? `الطلب ${CONTRACT_INFO[deal.contract].name}، الملك ${names[king]}` : ''}
       />
 
       <div className="sz-tbl" dir="ltr">
-        <div className={cn('sz-tbl__stage', (lanes || isKing || over) && 'sz-tbl__stage--open', over && 'sz-tbl__stage--bare')}>
+        <div className={cn('sz-tbl__stage', (lanes || isKing || crowning || over) && 'sz-tbl__stage--open', over && 'sz-tbl__stage--bare')}>
           {deal && !lanes && !dealOver && (
             <div key={deal.contract} className="sz-tbl__emblem">
               <ContractMark contract={deal.contract} />
@@ -353,7 +387,7 @@ export default function Trix() {
               position={SEAT_POSITIONS[seat]}
               name={names[seat]}
               king={king === seat && !game.complete}
-              count={handCount(game, seat)}
+              count={over ? 0 : handCount(game, seat)}
               note={seatNote(seat)}
               noteKey={noteKey(seat)}
               avatar={<Face seat={seat} mood={moodOf(seat)} />}
@@ -398,11 +432,13 @@ export default function Trix() {
                 record={record}
                 line={lastWord}
                 mark={<ContractMark contract="trix" />}
-                onAgain={() => fresh(game.options)}
+                onAgain={() => fresh(teams)}
                 result={resultOf(winner, teams, totals)}
               >
                 <DealScores rows={sides.map((side) => ({ ...side, brought: null }))} />
               </MatchEnd>
+            ) : crowning ? (
+              <Crowning order={Array.from({ length: TRIX_PLAYERS }, (_, i) => (game.firstKing + i) % TRIX_PLAYERS)} now={game.kingdom} />
             ) : isKing ? (
               <>
                 <p className="text-lg">أنت الملك، اختر الطلب</p>
@@ -434,7 +470,7 @@ export default function Trix() {
           {won && <WinBurst marks={SUITS.map((suit) => <SuitMark key={suit} suit={suit} />)} />}
 
           <TableHand
-            cards={hand}
+            cards={over ? [] : hand}
             large={large}
             legalIds={legalIds}
             selected={selected}
@@ -462,7 +498,9 @@ export function TrixRules() {
         <li>البنات: كل بنت −25. الديناري: كل دينارية −10. اللطوش: كل لطش −15. شيخ الكبة: من يأخذه −75.</li>
         <li>التركس: ابدأ من الشاب، ومن أنهى أوراقه أولًا +200 ثم +150 ثم +100 ثم +50.</li>
         <li>يمشي الدور إلى اليمين، ويجب اتباع اللون. وفي شيخ الكبة لا تبدأ بالكبة إلا إن كانت كل أوراقك كبة.</li>
-        <li>يهودية: كل لاعب لنفسه. فريقين: المتقابلان شريكان وتُجمع نقاطهما.</li>
+        <li>شراكة: المتقابلان شريكان وتُجمع نقاطهما. فردي: كل لاعب لنفسه.</li>
+        <li>أول مملكة لمن وصله سبعة الكبة في أول توزيع، ثم تنتقل إلى اليمين. والملك يرى أوراقه ويختار الطلبات بأي ترتيب.</li>
+        <li>ينتهي الطلب حين يؤكل شيخ الكبة، أو رابع بنت، أو آخر دينارية.</li>
         <li>
           أونلاين: افتح طاولة وادعُ أصحابك برابطها، والمقاعد الفارغة يلعبها الحاسوب. لكل حركة 30 ثانية، ومن ينفد وقته يلعب
           عنه الحاسوب حتى يعود. تُحتسب الطاولة في التصنيف حين يجلس لاعبان على الأقل في طرفين متنافسين.

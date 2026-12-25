@@ -11,6 +11,9 @@ namespace App\Support\Cards;
  */
 final class TrixAi
 {
+    /** What the thirteen cards of an ordinary hand add up to. */
+    private const ORDINARY_HAND = 104;
+
     /**
      * The card to play, or null when the only move is to pass (trix contract).
      *
@@ -26,7 +29,7 @@ final class TrixAi
             return self::shedPlay($deal, $legal);
         }
         if ($deal['trick'] === []) {
-            $safe = array_values(array_filter($legal, fn (string $card) => ! self::isPenalty($card, $deal['contract'])));
+            $safe = array_values(array_filter($legal, fn (string $card) => ! Trix::isPenalty($card, $deal['contract'])));
 
             return Cards::lowest($safe !== [] ? $safe : $legal);
         }
@@ -38,7 +41,7 @@ final class TrixAi
             if ($teams && $current['seat'] === ($seat + 2) % Trix::PLAYERS) {
                 return Cards::lowest($legal);
             }
-            $penalties = array_values(array_filter($legal, fn (string $card) => self::isPenalty($card, $deal['contract'])));
+            $penalties = array_values(array_filter($legal, fn (string $card) => Trix::isPenalty($card, $deal['contract'])));
 
             return Cards::highest($penalties !== [] ? $penalties : $legal);
         }
@@ -66,21 +69,23 @@ final class TrixAi
     }
 
     /**
-     * How well a hand suits a contract.
+     * The points a hand is likely to bring its king over an ordinary hand under
+     * the same contract. `_lib/trixAi.ts` has the same numbers and says where
+     * they come from.
      *
      * @param  list<string>  $hand
      */
     public static function fit(array $hand, string $contract): float
     {
-        $groups = Cards::bySuit($hand);
-        $rankSum = array_sum(array_map(Cards::power(...), $hand));
+        $above = array_sum(array_map(Cards::power(...), $hand)) - self::ORDINARY_HAND;
+        $count = fn (callable $is): int => count(array_filter($hand, $is));
 
         return match ($contract) {
-            'queens' => -25 * count(array_filter($hand, fn (string $c) => Cards::rank($c) === 12)) - $rankSum / 20,
-            'diamonds' => -10 * count($groups['D']) - $rankSum / 20,
-            'kingOfHearts' => (in_array('H13', $hand, true) ? -75 : 0) - count($groups['H']) * 2,
-            'tricks' => -$rankSum / 4,
-            default => 10 * array_sum(array_map(self::longestRun(...), $groups)) - $rankSum / 40,
+            'queens' => -0.85 * $above - 5 * ($count(fn (string $c) => Cards::rank($c) === 12) - 1),
+            'diamonds' => -1.35 * $above + 5 * ($count(fn (string $c) => Cards::suit($c) === 'D') - 3.25),
+            'tricks' => -2 * $above,
+            'kingOfHearts' => -0.7 * $above + (in_array('H13', $hand, true) ? 13.5 : -4.5),
+            default => 32 * (2 - $count(fn (string $c) => Cards::power($c) <= 3)),
         };
     }
 
@@ -95,36 +100,5 @@ final class TrixAi
             ?: (Cards::power($b) - Cards::power($a)));
 
         return $legal[0];
-    }
-
-    private static function isPenalty(string $card, string $contract): bool
-    {
-        return match ($contract) {
-            'queens' => Cards::rank($card) === 12,
-            'diamonds' => Cards::suit($card) === 'D',
-            'kingOfHearts' => $card === 'H13',
-            default => false,
-        };
-    }
-
-    /**
-     * The longest run of consecutive ranks in one suit.
-     *
-     * @param  list<string>  $cards
-     */
-    private static function longestRun(array $cards): int
-    {
-        $powers = array_values(array_unique(array_map(Cards::power(...), $cards)));
-        sort($powers);
-        $best = 0;
-        $run = 0;
-        $previous = -2;
-        foreach ($powers as $power) {
-            $run = $power === $previous + 1 ? $run + 1 : 1;
-            $previous = $power;
-            $best = max($best, $run);
-        }
-
-        return $best;
     }
 }

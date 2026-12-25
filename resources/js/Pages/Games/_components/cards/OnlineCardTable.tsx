@@ -126,6 +126,12 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
     return 'happy';
   };
 
+  /** A face for the computer, the first letter for a player, and «أنت» for the reader. */
+  const avatarOf = (seat: number): React.ReactNode => {
+    if (table.seats[seat].bot) return <Face seat={seat} mood={moodOf(seat)} />;
+    return seat === me ? <span className="sz-you">أنت</span> : <span aria-hidden="true">{seatName(table, seat).charAt(0).toUpperCase()}</span>;
+  };
+
   const seatPlate = (position: number) => {
     const seat = seatAt(position, me);
     const entry = table.seats[seat];
@@ -143,11 +149,11 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             {me !== null && position === 2 && table.teams && <span className="sr-only">، شريكك</span>}
           </>
         }
-        avatar={entry.bot ? <Face seat={seat} mood={moodOf(seat)} /> : <span aria-hidden="true">{seatName(table, seat).charAt(0).toUpperCase()}</span>}
+        avatar={avatarOf(seat)}
         ours={myUnit !== null && unitOf(table, seat) === myUnit}
         king={active && trix?.king === seat}
         total={trix && active && !table.teams ? pointsText(trix.scores[seat] + (deal?.points?.[seat] ?? 0)) : undefined}
-        count={(round?.hand_sizes ?? trix?.hand_sizes)?.[seat] ?? 0}
+        count={roundOver ? 0 : ((round?.hand_sizes ?? trix?.hand_sizes)?.[seat] ?? 0)}
         note={note ?? undefined}
         noteKey={`${entry.away}${auction?.actions.length}${deal?.points?.[seat]}${lanes?.out.includes(seat)}`}
         turn={turn}
@@ -196,12 +202,13 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
       )}
       {trix && first && (
         <ContractBar
-          start={{ label: first.name, value: pointsText(first.total), king: active && trix.king === me }}
+          start={{ label: first.name, value: pointsText(first.total) }}
           end={
             table.teams
               ? { label: units[sides[1].unit].name, value: pointsText(units[sides[1].unit].total) }
               : { label: 'المملكة', value: `${Math.min(trix.kingdom + 1, TRIX_PLAYERS)}/${TRIX_PLAYERS}` }
           }
+          king={active && avatarOf(trix.king)}
           remaining={trix.remaining}
           current={deal?.contract ?? null}
           summary={deal ? `الطلب ${CONTRACT_NAME[deal.contract]}، الملك ${seatName(table, trix.king)}` : ''}
@@ -210,7 +217,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
 
       <div className="sz-tbl" dir="ltr">
         <div className={cn('sz-tbl__stage', (lanes || kingPicks || roundOver || !active || (round?.phase === 'trump' && legal?.trump)) && 'sz-tbl__stage--open',
-            hand.length === 0 && 'sz-tbl__stage--bare', me === null && 'sz-tbl__stage--watch')}>
+            (roundOver || hand.length === 0) && 'sz-tbl__stage--bare', me === null && 'sz-tbl__stage--watch')}>
           {active && round?.trump && !roundOver && (
             <div key={round.trump} className="sz-tbl__emblem">
               <SuitMark suit={round.trump} />
@@ -283,7 +290,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
           {viewerWon(table) && <WinBurst marks={SUITS.map((suit) => <SuitMark key={suit} suit={suit} />)} />}
 
           {me !== null && (
-            <TableHand cards={hand} large={large} legalIds={legalIds} selected={selected} onPress={startDrag} onTap={tapCard} />
+            <TableHand cards={roundOver ? [] : hand} large={large} legalIds={legalIds} selected={selected} onPress={startDrag} onTap={tapCard} />
           )}
         </div>
       </div>

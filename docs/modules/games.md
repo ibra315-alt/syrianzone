@@ -456,6 +456,7 @@ resources/js/Pages/Games/
     ├── tarneeb41.ts             # سوري 41: bids, play, scoring (no React)
     ├── tarneeb41Ai.ts           # how the computer bids and plays it (no React)
     ├── tarneebWay.ts            # which tarneeb the player chose, kept on the device
+    ├── trixWay.ts               # with a partner or alone, kept the same way
     ├── place.ts                 # the place at the gathering a win earns, and streaks
     ├── useMatchRecord.ts        # writes a finished match once, and says what it earned
     ├── useHandPlay.ts           # tap, tap again or drag to play a card
@@ -599,8 +600,19 @@ deal and names each contract, leading it. Highest total wins.
   kingOfHearts شيخ الكبة   whoever takes the king of hearts −75
   trix         التركس      shed onto a layout from the Jacks +200/+150/+100/+50
 
-Two ways to play, which is the **coop / single** split: **يهودية** every player
-alone, or **فريقين** opposite seats are partners and their scores combine.
+A deal stops with the trick that takes the last card that costs: شيخ الكبة once the
+king is taken, البنات after the fourth queen, الديناري after the last diamond.
+اللطوش and التركس always run to the end.
+
+Two ways to play: **شراكة**, where opposite seats are partners and their scores
+combine, or **فردي**, every player alone. Against the computer the table asks
+before the first match (`TrixWays.tsx`), keeps the answer on the device
+(`_lib/trixWay.ts`) and leaves the switch in the options.
+
+Whoever was dealt the 7♥ in a first deal that is not played has the first kingdom,
+and the next one passes to the right. A kingdom opens with its king on the table
+(`Kingdom.tsx`), among those who had theirs and those who wait. After that the
+crown stays on the king's name plate and on their face in the band.
 
 - The four avoidance contracts reduce to `cardGames/avoidance.ts` (a no-trump
   trick round that records what each seat collects); the positive التركس contract
@@ -609,8 +621,8 @@ alone, or **فريقين** opposite seats are partners and their scores combine.
   the kingdom/session structure (`createGame` → `beginDeal` → `chooseContract` →
   `finishDeal`). A deal is dealt *first* and the king names the contract from it,
   as at a real table.
-- `_lib/trixAi.ts` is the opponent: it names a contract (picking التركس first,
-  which is unavoidable — it is the only positive contract), and plays each
+- `_lib/trixAi.ts` is the opponent: it names the contract its hand gains most from
+  against an ordinary hand (`fit`), so the order changes with the cards, and plays each
   avoidance contract by ducking and shedding the penalty card, sparing a winning
   partner in coop; the التركس contract is shed by building the longest suit.
 - `_components/Trix.tsx` is the table; it shares the four-seat table boundary
@@ -618,8 +630,9 @@ alone, or **فريقين** opposite seats are partners and their scores combine.
   shedding layout in the middle.
 
 `scores.ts` tallies both tarneeb and trix (`GAMES_MATCH_KEYS`). The conventions
-in `_lib/trix.ts` use the common numbers; doubling (التدبيل), early deal ends,
-and redeal conditions are not modelled.
+in `_lib/trix.ts` use the common numbers; doubling (التدبيل), showing
+the twos to a partner in التركس, the complex (الكومبلكس) and redeal conditions
+are not modelled.
 
 ## Game worlds
 

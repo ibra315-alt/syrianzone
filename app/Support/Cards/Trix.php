@@ -121,7 +121,7 @@ final class Trix
         $winner = Cards::trickWinner($trick, null)['seat'];
         $collected = $deal['collected'];
         $collected[$winner] = [...$collected[$winner], ...array_column($trick, 'card')];
-        $complete = array_sum(array_map('count', $hands)) === 0;
+        $complete = self::isSettled($hands, $deal['contract']);
 
         return [
             ...$deal,
@@ -308,7 +308,30 @@ final class Trix
         return ['totals' => $totals, 'winner' => count($leaders) === 1 ? $leaders[0] : null];
     }
 
+    /** Whether taking this card is what the contract makes you pay for. In tricks it is the trick, not a card. */
+    public static function isPenalty(string $card, string $contract): bool
+    {
+        return match ($contract) {
+            'queens' => Cards::rank($card) === 12,
+            'diamonds' => Cards::suit($card) === 'D',
+            'kingOfHearts' => $card === 'H13',
+            default => false,
+        };
+    }
+
     // --- Internals ---------------------------------------------------------
+
+    /**
+     * After a trick: no hand holds anything that can still cost a point.
+     *
+     * @param  list<list<string>>  $hands
+     */
+    private static function isSettled(array $hands, string $contract): bool
+    {
+        $costs = fn (string $card) => $contract === 'tricks' || self::isPenalty($card, $contract);
+
+        return array_filter(array_merge(...$hands), $costs) === [];
+    }
 
     /**
      * A card may open a suit only at the Jack, or extend an open run by one.

@@ -9,12 +9,13 @@
 //
 // CONVENTIONS. The common rules are used: queens −25, diamonds −10, tricks −15,
 // شيخ الكبة −75, and التركس paying +200/+150/+100/+50 by finish. Nothing is
-// doubled (التدبيل) yet, deals always run their course (no early end), and the
-// direction the kingdoms pass is seat order. Values that a table is likely to
+// doubled (التدبيل) yet, a deal ends as soon as nothing left in it can cost
+// anybody (شيخ الكبة once the king is taken), and the direction the kingdoms pass
+// is seat order. Values that a table is likely to
 // change (partnerships) are options.
 
 import { createDeck, shuffle, type Card, type Suit } from '@/Domain/games/cards';
-import { createAvoidanceRound, isComplete as avoidanceComplete, legalPlays as avoidanceLegal, playCard as avoidancePlay, type AvoidanceRound } from './cardGames/avoidance';
+import { createAvoidanceRound, legalPlays as avoidanceLegal, playCard as avoidancePlay, type AvoidanceRound } from './cardGames/avoidance';
 import { emptyLayout, lay, legalCards, type ShedLayout } from './cardGames/shedding';
 import { nextSeat, type Seat } from './cardGames/trick';
 
@@ -38,7 +39,7 @@ export const CONTRACT_INFO: Record<Contract, { name: string; kind: 'avoid' | 'sh
 };
 
 export interface TrixOptions {
-  /** فريقين (partnerships) or يهودية (every player alone). */
+  /** شراكة (the players opposite are partners) or فردي (every player alone). */
   teams: boolean;
 }
 
@@ -95,6 +96,20 @@ export function legalPlays(deal: TrixDeal, seat: Seat): Card[] {
   return avoidanceLegal(deal.round, seat, deal.contract === 'kingOfHearts' ? 'H' : undefined);
 }
 
+/** Whether taking this card is what the contract makes you pay for. In اللطوش it is the trick, not a card. */
+export function isPenalty(card: Card, contract: Contract): boolean {
+  if (contract === 'queens') return card.rank === 12;
+  if (contract === 'diamonds') return card.suit === 'D';
+  if (contract === 'kingOfHearts') return card.id === 'H13';
+  return false;
+}
+
+/** The trick is finished and no hand holds anything that can still cost a point. */
+function isSettled(round: AvoidanceRound, contract: Contract): boolean {
+  if (round.trick.length > 0) return false;
+  return !round.hands.flat().some((card) => contract === 'tricks' || isPenalty(card, contract));
+}
+
 export function playCard(deal: TrixDeal, seat: Seat, card: Card): TrixDeal {
   if (deal.phase !== 'playing') throw new Error('the deal is over');
   if (!legalPlays(deal, seat).some((c) => c.id === card.id)) throw new Error(`illegal play ${card.id}`);
@@ -114,7 +129,7 @@ export function playCard(deal: TrixDeal, seat: Seat, card: Card): TrixDeal {
   }
 
   const round = avoidancePlay(deal.round, seat, card, deal.contract === 'kingOfHearts' ? 'H' : undefined);
-  return { ...deal, round, phase: avoidanceComplete(round) ? 'complete' : 'playing' };
+  return { ...deal, round, phase: isSettled(round, deal.contract) ? 'complete' : 'playing' };
 }
 
 /** The التركس contract's only non-play action, legal only when nothing can be laid. */
