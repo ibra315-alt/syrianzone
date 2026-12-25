@@ -15,7 +15,7 @@ renders on the server like any other Inertia page.
 
 | Method | Path | Inertia component | Notes |
 |---|---|---|---|
-| GET | `/games` | `Games/Index` | Hub; renders the tile grid from `GAMES` |
+| GET | `/games` | `Games/Index` | Hub: a window into every game with a world, «دست اليوم», and the rest of `GAMES` as tiles |
 | GET | `/games/arbaa` | `Games/Arbaa/Index` | Playable (الأربعة تربح, four in a row: two players on one device or by a shared link, against the computer, or online) |
 | GET | `/games/arbaa/play/{code}` | `Games/Arbaa/Online` | One online game, props `{game}` (`ArbaaPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/arbaa/leaderboard` | `Games/Arbaa/Leaderboard` | The top 100 rated players, props `{players}` (`ArbaaPageController@leaderboard`; indexed) |
@@ -418,7 +418,7 @@ them in PHP. Regenerate only when the rules change on purpose:
 
 ```
 resources/js/Pages/Games/
-├── Index.tsx                    # hub: icon + title tile grid
+├── Index.tsx                    # the games page: a window into every game (§7)
 ├── 2048/Index.tsx               # page shell (MainLayout, GameShell)
 ├── Arbaa/, Chess/               # Index (local + lobby), Online, Leaderboard, Player
 ├── Solitare/Index.tsx           # page shell
@@ -426,6 +426,7 @@ resources/js/Pages/Games/
 ├── Trix/Index.tsx               # page shell
 ├── _components/
 │   ├── GameShell.tsx            # shared sub-page chrome: back link + title
+│   ├── hub/                     # the windows of the games page, and «دست اليوم» (hub.css)
 │   ├── GameMenu.tsx             # الإحصائيات / خيارات modals (jisr)
 │   ├── HeaderButton.tsx         # the strip button shape "القوانين" uses
 │   ├── HeaderPortal.tsx         # portals a game's buttons into that strip
@@ -487,6 +488,7 @@ resources/js/Pages/Games/
     ├── solitaireDeals.ts        # the numbers of the deals that can be won
     ├── solitaireSolver.testing.ts # what found them; only the tests import it
     ├── daily.ts                 # the deal of the day, and days in a row
+    ├── hubFacts.ts              # the one thing the games page says about each game
     ├── useSolitaire.ts          # one deal and everything done with it
     ├── useGlide.ts              # cards glide from where they were
     ├── clock.ts                 # seconds as a clock
@@ -879,8 +881,9 @@ environment — no DOM, no browser — because the rules carry no React.
    `Components/Icons/ProjectIcons.tsx`, and let `projectIcons.test.ts` check the
    paint tokens it lists.
 
-The hub grid, the `comingSoon` badge and the back navigation all follow from
-the registry, so nothing else needs touching.
+The game then appears under «ألعاب أخرى» on the games page, with its badges, and
+the back navigation works. To give it a window there, add its world, a scene in
+`_components/hub/scenes.tsx` and its place in `WORLDS` in `Index.tsx`.
 
 ## 4. 2048
 
@@ -981,7 +984,35 @@ settings-sync engine walks. `recordResult(slug, value, compare)` takes
 `higher` (2048's best score) or `lower` (solitaire's best time) and reports
 whether the run set a record, so the UI can say so.
 
-## 7. Discovery
+## 7. The games page
+
+`/games` shows each game as a window into the place it is played in. A tile takes
+its colours from the game's world and its picture from the game's own pieces, so
+it changes when the game does.
+
+- **The scenes** (`_components/hub/scenes.tsx`) are drawn with the same
+  components as the tables: `PlayingCard`, `Face`, `BarsisCloth`, `LudoGlass`,
+  `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. They are `aria-hidden`; the
+  link is named by the title and what the device knows.
+- **Every length in a scene is in `cqw` or `cqh`** of its window, so it is the
+  same picture at any size. The name stands on a solid sill under the window:
+  nothing is written over a picture.
+- **The layout** (`hub.css`) is two columns on a phone and four from 48rem, in
+  rows of one unit. A short tile is two units and a tall one four. The order in
+  `WORLDS` is the one in which they close without a gap.
+- **What the device remembers** (`_lib/hubFacts.ts`) is one fact a game: a saved
+  run to go on with, or else the wins, the best score or the best time. A game
+  nothing is known about says nothing. It is read after the page has mounted, so
+  the server and the first render agree.
+- **«دست اليوم»** is the first tile. Its trees fill up when today's deal is
+  finished, and then it shows the time; days in a row are counted from
+  `sz-games-daily`.
+- **A tile grows into its game.** `openWorld.ts` asks Inertia for a view
+  transition and gives the tapped tile the name `.sz-world--page` has in
+  `world.css`. With reduced motion, or in a browser without view transitions,
+  the page simply opens.
+
+## 8. Discovery
 
 `/games` is one entry in `resources/data/site-modules.json` (the catalogue
 behind `Lib/siteLinks.ts`), so it appears in the homepage app grid and the

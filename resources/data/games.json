@@ -34,11 +34,13 @@
   },
   {
     "slug": "tarneeb",
-    "title": "طرنيب"
+    "title": "طرنيب",
+    "online": true
   },
   {
     "slug": "trix",
-    "title": "تركس"
+    "title": "تركس",
+    "online": true
   },
   {
     "slug": "guesswho",

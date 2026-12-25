@@ -165,6 +165,23 @@
     background: radial-gradient(120% 75% at 50% 58%, hsl(var(--world-glow)) 0%, hsl(var(--world-ground)) 78%) hsl(var(--world-ground));
 }
 
+/* On the way in from the games page, the tile that was tapped grows into it. */
+.sz-world--page {
+    view-transition-name: sz-world;
+}
+
+::view-transition-group(sz-world) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(sz-world),
+::view-transition-new(sz-world) {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+}
+
 /* Nothing scrolls here, so no empty strip is kept for a scrollbar beside the colour. */
 html:has(.sz-world--fit) {
     scrollbar-gutter: auto;
