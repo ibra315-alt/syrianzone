@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 const DRAG_THRESHOLD_PX = 8;
 /** How long the click that follows a release stays swallowed. */
 const SWALLOW_MS = 500;
+const CAPTURE = { capture: true };
 
 interface CardDragState<T> {
   payload: T;
@@ -33,15 +34,24 @@ function elementUnder(clientX: number, clientY: number): Element | null {
   return element instanceof Element ? element : null;
 }
 
-/** Swallow the click the browser fires after a drag release. */
-function swallowNextClick() {
+/**
+ * Swallow the click the browser fires after a drag release. There is none when
+ * the drop took the card out of the page, so the next press ends the wait: its
+ * own click must be heard.
+ */
+export function swallowNextClick(): void {
+  const stop = () => {
+    window.removeEventListener('click', swallow, CAPTURE);
+    window.removeEventListener('pointerdown', stop, CAPTURE);
+  };
   const swallow = (ce: Event) => {
     ce.stopPropagation();
     ce.preventDefault();
-    window.removeEventListener('click', swallow, true);
+    stop();
   };
-  window.addEventListener('click', swallow, true);
-  window.setTimeout(() => window.removeEventListener('click', swallow, true), SWALLOW_MS);
+  window.addEventListener('click', swallow, CAPTURE);
+  window.addEventListener('pointerdown', stop, CAPTURE);
+  window.setTimeout(stop, SWALLOW_MS);
 }
 
 /**
