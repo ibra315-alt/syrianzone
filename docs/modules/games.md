@@ -571,8 +571,12 @@ and it is the one the online tables play: the referee (`app/Support/Cards`) know
 no other. `_lib/tarneeb41.ts` holds the rules, and tables differ, so these are
 the ones chosen:
 
-- Four players, the opposite seats are partners, thirteen cards each. Hearts are
-  always the trump.
+- Four players, the opposite seats are partners, thirteen cards each. The last
+  card dealt, the dealer's, is turned up for everyone (`round.flipped`) and the
+  other suit of its colour is the trump of the round: hearts for a diamond, spades
+  for a club, and back. The card stays in the dealer's hand. Some tables keep
+  hearts as the trump for good; ours is the other common way. Nobody bids before
+  the card has been seen (`FlipCard.tsx`).
 - Everyone bids once, from 3 to 13, for the tricks they will take alone. There is
   no pass. The seat to the dealer's right bids first and leads.
 - Whoever takes their bid or more scores its value; whoever falls short loses it.

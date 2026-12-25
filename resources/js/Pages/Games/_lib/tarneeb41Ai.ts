@@ -2,13 +2,12 @@
 // hand is likely to take, then plays for that number: its own first, its
 // partner's next, and against the other pair once both are home.
 
-import { SUITS, type Card } from '@/Domain/games/cards';
+import { SUITS, type Card, type Suit } from '@/Domain/games/cards';
 import { groupBySuit, highest, lowest, power } from './cardGames/hand';
 import { beats, trickWinner, type Seat } from './cardGames/trick';
 import { TARNEEB_PLAYERS, legalBids, legalPlays, type TarneebRound } from './tarneeb';
 import { bidOf, bidValue, tricksOf } from './tarneeb41';
 
-const TRUMP = 'H';
 /** How far a hand strays from its estimate, in tricks. */
 const SPREAD = 0.8;
 /** What each seat adds to its hand before it speaks: Hadi is bold, Nour a little, Makdous counts his tricks. */
@@ -16,12 +15,12 @@ const DARING = [0, 0.45, 0, 0.2];
 
 /*
  * What each part of a hand is worth, fitted to the tricks these players took in
- * 24,000 hands: every heart, the hearts that win on their own, the high cards
- * of the other suits, and the short suits a small heart can trump.
+ * 24,000 hands: every trump, the trumps that win on their own, the high cards
+ * of the other suits, and the short suits a small trump can cut.
  */
 const HAND_START = -0.9;
-const PER_HEART = 0.7;
-const HEART_HONOURS: Record<number, number> = { 14: 0.9, 13: 0.75, 12: 0.45, 11: 0.2 };
+const PER_TRUMP = 0.7;
+const TRUMP_HONOURS: Record<number, number> = { 14: 0.9, 13: 0.75, 12: 0.45, 11: 0.2 };
 const SHORT_SUIT = [0.55, 0.3];
 
 function plainSuit(cards: Card[]): number {
@@ -32,18 +31,23 @@ function plainSuit(cards: Card[]): number {
   return ace + king + queen + (SHORT_SUIT[cards.length] ?? 0);
 }
 
-/** The tricks a hand is likely to take alone, with hearts as the trump. */
-export function expectedTricks(hand: Card[]): number {
-  const { [TRUMP]: hearts, ...plain } = groupBySuit(hand);
-  const trumps = hearts.reduce((sum, card) => sum + PER_HEART + (HEART_HONOURS[power(card)] ?? 0), HAND_START);
-  return Object.values(plain).reduce((sum, cards) => sum + plainSuit(cards), trumps);
+/** The tricks a hand is likely to take alone. */
+export function expectedTricks(hand: Card[], trump: Suit | null): number {
+  const suits = groupBySuit(hand);
+  return SUITS.reduce(
+    (sum, suit) =>
+      suit === trump
+        ? suits[suit].reduce((held, card) => held + PER_TRUMP + (TRUMP_HONOURS[power(card)] ?? 0), sum)
+        : sum + plainSuit(suits[suit]),
+    HAND_START,
+  );
 }
 
 /** The chance of taking at least `bid` tricks. */
 const chanceOf = (bid: number, expected: number): number => 1 / (1 + Math.exp(((bid - 0.5 - expected) / SPREAD) * 1.7));
 
 export function chooseBid41(round: TarneebRound, seat: Seat): number {
-  const expected = expectedTricks(round.hands[seat]) + DARING[seat];
+  const expected = expectedTricks(round.hands[seat], round.trump) + DARING[seat];
   const worth = (bid: number): number => bidValue(bid) * (2 * chanceOf(bid, expected) - 1);
   return legalBids(round).reduce((best, bid) => (worth(bid) > worth(best) ? bid : best));
 }
@@ -52,8 +56,8 @@ export function chooseBid41(round: TarneebRound, seat: Seat): number {
 const owes = (round: TarneebRound, seat: Seat): number => Math.max(0, (bidOf(round, seat) ?? 0) - tricksOf(round, seat));
 
 /** The card that costs least: a small one from a plain suit before any trump. */
-function discard(legal: Card[]): Card {
-  const plain = legal.filter((card) => card.suit !== TRUMP);
+function discard(legal: Card[], trump: Suit | null): Card {
+  const plain = legal.filter((card) => card.suit !== trump);
   return lowest(plain.length > 0 ? plain : legal);
 }
 
@@ -66,23 +70,24 @@ export function choosePlay41(round: TarneebRound, seat: Seat): Card {
 
   if (round.trick.length === 0) return lead(round, legal, mine > 0);
 
+  const { trump } = round;
   const led = round.trick[0].card.suit;
-  const current = trickWinner(round.trick, TRUMP);
-  const winning = legal.filter((card) => beats(card, current.card, led, TRUMP));
-  if (winning.length === 0) return discard(legal);
+  const current = trickWinner(round.trick, trump);
+  const winning = legal.filter((card) => beats(card, current.card, led, trump));
+  if (winning.length === 0) return discard(legal, trump);
   const last = round.trick.length === TARNEEB_PLAYERS - 1;
   // The partner's trick is left alone while they need it more.
-  if (current.seat === partner && owes(round, partner) >= mine && (last || power(current.card) >= 12 || current.card.suit === TRUMP)) {
-    return discard(legal);
+  if (current.seat === partner && owes(round, partner) >= mine && (last || power(current.card) >= 12 || current.card.suit === trump)) {
+    return discard(legal, trump);
   }
-  if (mine === 0 && current.seat !== partner && owes(round, current.seat) === 0 && owes(round, partner) === 0) return discard(legal);
+  if (mine === 0 && current.seat !== partner && owes(round, current.seat) === 0 && owes(round, partner) === 0) return discard(legal, trump);
   // Last to play, the smallest winner is enough; before that, a plain suit needs its best.
   const plain = winning.filter((card) => card.suit === led);
-  return last || plain.length === 0 || led === TRUMP ? lowest(winning) : highest(plain);
+  return last || plain.length === 0 || led === trump ? lowest(winning) : highest(plain);
 }
 
 function lead(round: TarneebRound, legal: Card[], hungry: boolean): Card {
-  const plain = legal.filter((card) => card.suit !== TRUMP);
+  const plain = legal.filter((card) => card.suit !== round.trump);
   if (hungry) {
     const ace = plain.find((card) => power(card) === 14);
     if (ace) return ace;
@@ -93,7 +98,7 @@ function lead(round: TarneebRound, legal: Card[], hungry: boolean): Card {
     const short = SUITS.filter((suit) => suits[suit].length > 0).toSorted((a, b) => suits[a].length - suits[b].length)[0];
     if (short) return lowest(suits[short]);
   }
-  return discard(legal);
+  return discard(legal, round.trump);
 }
 
 /** Every higher card of its suit has been played. */

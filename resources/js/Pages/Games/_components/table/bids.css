@@ -144,8 +144,158 @@
     box-shadow: none;
 }
 
+/* The dealer's last card comes to the middle, turns over and goes back; the trump
+   comes out of it and spreads into the drawing on the cloth. `FlipCard.tsx`
+   keeps the same times for the sounds and for the first bid. */
+.sz-flip {
+    --sz-card-w: min(34cqw, 26cqh, 9rem);
+    --from-x: 0cqw;
+    --from-y: 0cqh;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 40%;
+    width: var(--sz-card-w);
+    aspect-ratio: 0.7;
+    translate: -50% -50%;
+    perspective: 60rem;
+    pointer-events: none;
+}
+
+.sz-flip--n {
+    --from-y: -38cqh;
+}
+
+.sz-flip--s {
+    --from-y: 44cqh;
+}
+
+.sz-flip--w {
+    --from-x: -50cqw;
+}
+
+.sz-flip--e {
+    --from-x: 50cqw;
+}
+
+.sz-flip__card {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: sz-flip-card 1.45s 0.25s both;
+}
+
+.sz-flip__card > .sz-card {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    /* On the two sides, not on the card: a fading parent would flatten it and lose its back. */
+    animation: sz-flip-seen 1.45s 0.25s both;
+}
+
+.sz-flip__card > .sz-card--back {
+    transform: rotateY(180deg);
+}
+
+@keyframes sz-flip-card {
+    from {
+        transform: translate(var(--from-x), var(--from-y)) rotateY(180deg) scale(0.45);
+        animation-timing-function: var(--world-ease);
+    }
+    22% {
+        transform: rotateY(180deg);
+        animation-timing-function: ease-in-out;
+    }
+    42%,
+    78% {
+        transform: rotateY(0deg);
+        animation-timing-function: ease-in;
+    }
+    to {
+        transform: translate(var(--from-x), var(--from-y)) scale(0.45);
+    }
+}
+
+@keyframes sz-flip-seen {
+    from,
+    to {
+        opacity: 0;
+    }
+    8%,
+    78% {
+        opacity: 1;
+    }
+}
+
+.sz-flip__trump {
+    position: absolute;
+    left: 78%;
+    top: 76%;
+    width: 58%;
+    box-shadow: 0 0.4rem 1.2rem hsl(var(--world-deep) / 0.5);
+    translate: -50% -50%;
+    animation: sz-flip-trump 0.95s 0.83s both;
+}
+
+.sz-trump {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-trump--red {
+    color: #b01f1f;
+}
+
+.sz-trump > svg {
+    width: 62%;
+}
+
+/* In the band the disc has a place of its own beside the score, empty until the card has turned. */
+.sz-bar.sz-bar--bids {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+
+.sz-bar__trump {
+    display: block;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 0.1rem hsl(var(--world-ink) / 0.25);
+}
+
+@media (max-width: 429px) {
+    .sz-bar.sz-bar--bids {
+        gap: 0.6rem;
+    }
+}
+
+@keyframes sz-flip-trump {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+        animation-timing-function: var(--world-spring);
+    }
+    32%,
+    72% {
+        opacity: 1;
+        transform: none;
+        animation-timing-function: ease-in;
+    }
+    to {
+        opacity: 0;
+        transform: translate(-48%, -46%) scale(2.6);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sz-keys,
+    .sz-flip__card,
+    .sz-flip__card > .sz-card,
+    .sz-flip__trump,
     .sz-ring__taken {
         animation: none;
     }

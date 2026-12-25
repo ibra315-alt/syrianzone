@@ -33,7 +33,7 @@ function play(round: TarneebRound): TarneebRound {
 
 /** A trick under way, with these bids and this hand for seat 0. */
 function table(bids: number[], hand: Card[], trick: { seat: number; card: Card }[]): TarneebRound {
-  const start = createRound41(3, random(1));
+  const start: TarneebRound = { ...createRound41(3, random(1)), trump: 'H' };
   const round = bids.reduce((current, value, seat) => bid41(current, seat, value), start);
   return { ...round, hands: [hand, ...round.hands.slice(1)], trick, turn: 0 };
 }
@@ -45,14 +45,19 @@ describe('the bid', () => {
   };
 
   it('is 3 on a hand with nothing in it', () => {
-    const round = { ...createRound41(3), hands: [hands.poor, [], [], []] };
-    expect(expectedTricks(hands.poor)).toBeLessThan(2);
+    const round = { ...createRound41(3), trump: 'H' as const, hands: [hands.poor, [], [], []] };
+    expect(expectedTricks(hands.poor, 'H')).toBeLessThan(2);
     expect(chooseBid41(round, 0)).toBe(3);
   });
 
-  it('goes up with the hearts and the aces', () => {
-    const round = { ...createRound41(3), hands: [hands.strong, [], [], []] };
+  it('goes up with the trumps and the aces', () => {
+    const round = { ...createRound41(3), trump: 'H' as const, hands: [hands.strong, [], [], []] };
     expect(chooseBid41(round, 0)).toBeGreaterThanOrEqual(6);
+  });
+
+  it('counts the suit that is the trump this round, whichever it is', () => {
+    const [asHearts, asClubs] = (['H', 'C'] as const).map((trump) => expectedTricks(hands.strong, trump));
+    expect(asHearts).toBeGreaterThan(asClubs + 2);
   });
 
   it('is made more often than not', () => {
@@ -85,6 +90,16 @@ describe('the play', () => {
       { seat: 3, card: cards('S:5')[0] },
     ]);
     expect(choosePlay41(round, 0).id).toBe('S11');
+  });
+
+  it('cuts with the trump of the round, not with a heart', () => {
+    const trick = [
+      { seat: 1, card: cards('S:K')[0] },
+      { seat: 2, card: cards('S:4')[0] },
+      { seat: 3, card: cards('S:5')[0] },
+    ];
+    const round = { ...table([5, 3, 3, 3], cards('H:A2 C:3'), trick), trump: 'C' as const };
+    expect(choosePlay41(round, 0).id).toBe('C3');
   });
 
   it('leads an ace while its bid is open', () => {
