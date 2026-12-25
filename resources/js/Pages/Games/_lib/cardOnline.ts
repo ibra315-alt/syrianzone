@@ -6,6 +6,7 @@
 import { SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/cards';
 import type { CardGameSlug, CardTable, CardTableSummary, TarneebView, TrixContractId, TrixView } from '@/Domain/cards/types';
 import { power } from './cardGames/hand';
+import { bothNames, castName, toName } from './cast';
 import { CONTRACT_INFO } from './trix';
 
 export { formatCountdown, isLive, isNewer, RESULT_LABEL } from './arbaaOnline';
@@ -30,7 +31,7 @@ export function sortHand(game: CardGameSlug, ids: string[]): Card[] {
   return ids.map(cardOf).sort((a, b) => SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || dir * (power(a) - power(b)));
 }
 
-/** Where a seat sits on screen around the viewer: 0 bottom (the viewer), 1 left, 2 top, 3 right. */
+/** Where a seat sits on screen around the viewer: 0 bottom (the viewer), 1 right, 2 top, 3 left. */
 export function screenPosition(seat: number, mySeat: number | null): number {
   return (seat - (mySeat ?? 0) + 4) % 4;
 }
@@ -49,16 +50,16 @@ export function unitOf(table: Pick<CardTableSummary, 'teams'>, seat: number): nu
   return table.teams ? seat % 2 : seat;
 }
 
-/** A seat's name for copy: the handle, the computer, or an empty seat. */
+/** A seat's name for copy: the handle, the computer player who has it, or an empty seat. */
 export function seatName(table: Pick<CardTableSummary, 'seats' | 'status'>, seat: number): string {
   const entry = table.seats[seat];
   if (entry?.player) return entry.player.handle;
-  return table.status === 'waiting' ? 'مقعد فارغ' : 'الحاسوب';
+  return table.status === 'waiting' ? 'مقعد فارغ' : castName(seat);
 }
 
 /** A unit's name: the two partners' names, or the one player's. */
 export function unitName(table: Pick<CardTableSummary, 'seats' | 'status' | 'teams'>, unit: number): string {
-  return unitsOf(table)[unit].map((seat) => seatName(table, seat)).join(' و ');
+  return unitsOf(table)[unit].map((seat) => seatName(table, seat)).reduce(bothNames);
 }
 
 /** The status line, worded for the viewer. */
@@ -73,8 +74,7 @@ export function statusText(table: CardTable): string {
     if (table.seats[turn].away) return 'دورك، والحاسوب يلعب عنك حتى تعود.';
     return 'دورك';
   }
-  const who = seatName(table, turn);
-  return table.seats[turn].bot || table.seats[turn].away ? `دور ${who}${table.seats[turn].away ? ' (يلعب عنه الحاسوب)' : ''}…` : `دور ${who}، بانتظاره…`;
+  return `دور ${seatName(table, turn)}${table.seats[turn].away ? '، والحاسوب يلعب' : ''}…`;
 }
 
 /** How a finished or cancelled table ended, worded for the viewer. */
@@ -93,9 +93,9 @@ export function endText(table: CardTableSummary & { my_seat?: number | null }): 
   if (result.winner === null) return 'انتهت اللعبة بالتعادل على المركز الأول.';
   if (mine !== null) {
     if (mine === result.winner) return table.teams ? 'فزتم!' : 'فزت!';
-    return table.teams ? 'خسرتم هذه المرة.' : `فاز ${unitName(table, result.winner)}.`;
+    if (table.teams) return 'خسرتم هذه المرة.';
   }
-  return `فاز ${unitName(table, result.winner)}.`;
+  return `الفوز ${toName(unitName(table, result.winner))}.`;
 }
 
 /** The points line of a finished table: each unit and its total. */
@@ -144,7 +144,7 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     const actions = after.actions.slice(sameRound ? before.actions.length : 0);
     for (const action of actions) {
       if (action.seat === me) continue;
-      parts.push('pass' in action ? `${seatName(next, action.seat)} باس` : `${seatName(next, action.seat)} طلب ${action.value}`);
+      parts.push('pass' in action ? `${seatName(next, action.seat)}: باس` : `طلب ${seatName(next, action.seat)} ${action.value}`);
     }
     if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الطرنيب ${SUIT_NAME_AR[after.trump]}`);
   }

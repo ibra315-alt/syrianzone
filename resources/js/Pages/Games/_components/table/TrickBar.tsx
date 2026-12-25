@@ -1,9 +1,9 @@
 import React from 'react';
 import { SUIT_NAME_AR, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
-import { TARNEEB_HAND } from '../../_lib/tarneeb';
 import { ScorePortal } from '../HeaderPortal';
 import BarScore from './BarScore';
+import TrickTrack from './TrickTrack';
 
 interface Side {
   label: string;
@@ -24,7 +24,6 @@ interface TrickBarProps {
  * bidder has to reach.
  */
 export default function TrickBar({ ours, theirs, contract }: TrickBarProps): React.ReactElement {
-  const flagEdge = contract?.ours ? 'insetInlineStart' : 'insetInlineEnd';
   return (
     <>
       <p className="sr-only">
@@ -35,26 +34,11 @@ export default function TrickBar({ ours, theirs, contract }: TrickBarProps): Rea
       <ScorePortal>
         <div className="sz-bar">
           <BarScore label={ours.label} value={ours.score} lamp />
-          <div className="sz-bar__track" aria-hidden="true">
-            {Array.from({ length: TARNEEB_HAND }, (_, i) => (
-              <span
-                key={i}
-                className={`sz-bar__trick ${
-                  i < ours.tricks ? 'sz-bar__trick--ours' : i >= TARNEEB_HAND - theirs.tricks ? 'sz-bar__trick--theirs' : ''
-                }`}
-              />
-            ))}
-            {contract && (
-              <span
-                key={`${contract.value}${contract.suit ?? ''}`}
-                className={`sz-bar__flag ${contract.ours ? 'sz-bar__flag--ours' : ''}`}
-                style={{ [flagEdge]: `${(contract.value / TARNEEB_HAND) * 100}%` }}
-              >
-                {contract.value}
-                {contract.suit && <SuitMark suit={contract.suit} className="size-3.5" />}
-              </span>
-            )}
-          </div>
+          <TrickTrack
+            ours={ours.tricks}
+            theirs={theirs.tricks}
+            flag={contract && { ...contract, mark: contract.suit && <SuitMark suit={contract.suit} className="size-3.5" /> }}
+          />
           <BarScore label={theirs.label} value={theirs.score} />
         </div>
       </ScorePortal>

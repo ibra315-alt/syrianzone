@@ -33,7 +33,8 @@ export const GAMES_SAVE_KEYS = {
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;
 type SaveSlug = keyof typeof GAMES_SAVE_KEYS;
-type MatchSlug = keyof typeof GAMES_MATCH_KEYS;
+export type MatchSlug = keyof typeof GAMES_MATCH_KEYS;
+export type MatchOutcome = 'win' | 'loss' | 'draw';
 
 /** 2048 wants the biggest score; solitaire wants the shortest time. */
 export type Compare = 'higher' | 'lower';
@@ -43,9 +44,11 @@ export interface MatchStats {
   wins: number;
   losses: number;
   draws: number;
+  /** Wins in a row up to the last match. */
+  streak: number;
 }
 
-const EMPTY_STATS: MatchStats = { played: 0, wins: 0, losses: 0, draws: 0 };
+const EMPTY_STATS: MatchStats = { played: 0, wins: 0, losses: 0, draws: 0, streak: 0 };
 
 /** localStorage, or null where there is none (SSR, private mode that throws). */
 function storage(): Storage | null {
@@ -100,15 +103,22 @@ export function readStats(slug: MatchSlug): MatchStats {
       wins: Number(parsed.wins) || 0,
       losses: Number(parsed.losses) || 0,
       draws: Number(parsed.draws) || 0,
+      streak: Number(parsed.streak) || 0,
     };
   } catch {
     return { ...EMPTY_STATS };
   }
 }
 
-export function recordMatch(slug: MatchSlug, result: 'win' | 'loss' | 'draw'): MatchStats {
+/** Matches won on this device, in every game that keeps a tally. */
+export function totalWins(): number {
+  return (Object.keys(GAMES_MATCH_KEYS) as MatchSlug[]).reduce((sum, slug) => sum + readStats(slug).wins, 0);
+}
+
+export function recordMatch(slug: MatchSlug, result: MatchOutcome): MatchStats {
   const next = readStats(slug);
   next.played += 1;
+  next.streak = result === 'win' ? next.streak + 1 : 0;
   if (result === 'win') next.wins += 1;
   else if (result === 'loss') next.losses += 1;
   else next.draws += 1;

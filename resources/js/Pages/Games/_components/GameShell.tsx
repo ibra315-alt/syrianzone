@@ -66,7 +66,7 @@ const FOUR_ON_ONE_ROW =
 // In a world the header is one row on a phone: every action is a round icon that
 // keeps its name for screen readers and as a tooltip.
 const ICONS_ON_PHONES =
-  'ms-auto max-sm:gap-0.5 max-sm:[&_button]:size-10 max-sm:[&_button]:justify-center max-sm:[&_button]:rounded-full max-sm:[&_button]:border-0 max-sm:[&_button]:bg-transparent max-sm:[&_button]:p-0 max-sm:[&_button]:text-foreground max-sm:[&_button>svg]:size-5 max-sm:[&_button>span]:sr-only max-sm:[&_a]:size-10 max-sm:[&_a]:justify-center max-sm:[&_a]:rounded-full max-sm:[&_a]:border-0 max-sm:[&_a]:bg-transparent max-sm:[&_a]:p-0 max-sm:[&_a]:text-foreground max-sm:[&_a>svg]:size-5 max-sm:[&_a>span]:sr-only max-sm:-me-2.5 max-[23.4rem]:gap-0 max-[23.4rem]:[&_button]:size-9 max-[23.4rem]:[&_a]:size-9';
+  'ms-auto phone:gap-0.5 phone:[&_button]:size-10 phone:[&_button]:justify-center phone:[&_button]:rounded-full phone:[&_button]:border-0 phone:[&_button]:bg-transparent phone:[&_button]:p-0 phone:[&_button]:text-foreground phone:[&_button>svg]:size-5 phone:[&_button>span]:sr-only phone:[&_a]:size-10 phone:[&_a]:justify-center phone:[&_a]:rounded-full phone:[&_a]:border-0 phone:[&_a]:bg-transparent phone:[&_a]:p-0 phone:[&_a]:text-foreground phone:[&_a>svg]:size-5 phone:[&_a>span]:sr-only phone:-me-2.5 max-[23.4rem]:gap-0 max-[23.4rem]:[&_button]:size-9 max-[23.4rem]:[&_a]:size-9';
 
 // Chrome shared by every /games/<slug> page: a back link to the hub, the game
 // title, a rules button, the focus toggle, whatever buttons the game portals in,
@@ -110,14 +110,14 @@ export default function GameShell({
             trail?.length ? { label: title, href: `/games/${slug}` } : { label: title },
             ...(trail ?? []),
           ]}
-          className={cn('mb-2.5 shrink-0', world && 'max-md:hidden')}
+          className={cn('mb-2.5 shrink-0', world && 'max-md:hidden sideways:hidden')}
         />
       )}
 
       <div
         className={cn(
           'game-heading flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 max-sm:gap-x-2',
-          world ? 'lg:flex-nowrap' : fit ? 'mb-2' : 'mb-5',
+          world ? 'lg:flex-nowrap sideways:flex-nowrap' : fit ? 'mb-2' : 'mb-5',
         )}
       >
         {world && !focus && (
@@ -140,14 +140,14 @@ export default function GameShell({
             <p className="mt-0.5 text-sm font-medium text-muted-foreground">{subtitle}</p>
           </div>
         ) : (
-          <h1 className={focus ? "sr-only" : cn('min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight', world ? 'lg:flex-none' : 'max-sm:flex-auto')}>{title}</h1>
+          <h1 className={focus ? "sr-only" : cn('min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight', world ? 'lg:flex-none sideways:flex-none' : 'max-sm:flex-auto')}>{title}</h1>
         )}
 
         {/* On phones the rules and the focus toggle stay beside the title and the
             game's own buttons take the row below; chess keeps one scrollable strip,
             and a world draws them all as icons on the title's row. */}
         <div
-          className={`flex items-center gap-2 ${world ? 'lg:order-last' : ''} ${
+          className={`flex items-center gap-2 ${world ? 'lg:order-last sideways:order-last' : ''} ${
             focus
               ? 'ms-auto max-sm:[&>button:first-of-type]:ms-auto'
               : scrollActionsOnMobile
@@ -164,7 +164,7 @@ export default function GameShell({
           <div
             ref={setActions}
             className={`flex flex-wrap items-center gap-2 ${
-              world || scrollActionsOnMobile ? 'max-sm:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`
+              world ? 'phone:contents' : scrollActionsOnMobile ? 'max-sm:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`
             }`}
           />
           {rules && (
@@ -193,7 +193,7 @@ export default function GameShell({
             </HeaderButton>
           )}
         </div>
-        {world && <div ref={setScore} className="w-full min-w-0 empty:hidden lg:w-auto lg:flex-1" />}
+        {world && <div ref={setScore} className="w-full min-w-0 empty:hidden lg:w-auto lg:flex-1 sideways:w-auto sideways:flex-1" />}
       </div>
     </>
   );
@@ -212,15 +212,22 @@ export default function GameShell({
       <GameHeaderActions.Provider value={actions}>
         <GameWorld.Provider value={skin}>
           <GameHeaderScore.Provider value={score}>
-          {world && fit ? (
+          {world ? (
             // The band and the table run edge to edge; only the title keeps the page's width.
+            // The online tables that scroll share it, so the header stays put when the mode changes.
             <>
               <div className="sz-world__band shrink-0">
-                <PageShell width={width} className="pb-3 pt-1.5 md:pt-3">
+                <PageShell width={width} className="pb-3 pt-1.5 md:pt-3 sideways:py-1.5">
                   {header}
                 </PageShell>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+              {fit ? (
+                <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+              ) : (
+                <PageShell width={width} className="game-shell py-6">
+                  {children}
+                </PageShell>
+              )}
             </>
           ) : (
             <PageShell width={width} className={fit ? 'flex min-h-0 flex-1 flex-col py-3' : 'game-shell py-6'}>

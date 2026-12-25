@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/cards';
+import { SUIT_NAME_AR, type Card, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
 import { applyRound, createMatch, isMatchOver, type MatchState } from '../_lib/cardGames/match';
 import { power } from '../_lib/cardGames/hand';
-import { readStats, recordMatch, type MatchStats } from '../_lib/scores';
-import { readLargeCards, writeLargeCards } from '../_lib/cardDisplay';
 import {
   DEFAULT_TARNEEB,
   TARNEEB_HAND,
@@ -23,114 +21,68 @@ import {
   type TarneebRound,
 } from '../_lib/tarneeb';
 import { chooseBid, choosePlay, chooseTrump } from '../_lib/tarneebAi';
+import MatchEnd from './match/MatchEnd';
 import Bidding from './table/Bidding';
+import DealScores from './table/DealScores';
+import Face, { type Mood } from './table/Face';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from './table/TableParts';
 import TableMenu from './table/TableMenu';
 import TableTrick from './table/TableTrick';
 import TrickBar from './table/TrickBar';
 import TrumpPicker from './table/TrumpPicker';
 import WinBurst from './table/WinBurst';
-import { useCardFlight } from '../_lib/cardFlight';
+import { matchTalk, tarneebTalk } from '../_lib/banter';
+import { TABLE_NAMES, bothNames } from '../_lib/cast';
+import { describeTarneeb } from '../_lib/describeTarneeb';
+import { useShownTrick } from '../_lib/useShownTrick';
 import { useSoundOn } from '../_lib/useSoundOn';
-import { useSweep } from '../_lib/useSweep';
-import { useCardDrag } from '../_lib/useCardDrag';
+import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
+import { useHandPlay } from '../_lib/useHandPlay';
+import { useLargeCards } from '../_lib/useLargeCards';
+import { useMatchRecord } from '../_lib/useMatchRecord';
 import { cn } from '@/Lib/utils';
-import './table.css';
 
 /** Seat 0 is the player; 1 on the right, 2 opposite (the partner), 3 on the left: a turn passes to the right. */
 const HUMAN = 0;
-const SEAT_NAMES = ['أنت', 'يمينك', 'شريكك', 'يسارك'];
-/** The seats said as "from …", since "أنت" has no such form ("من أنت" is wrong). */
-const SEAT_FROM = ['منك', 'من يمينك', 'من شريكك', 'من يسارك'];
+/** "of X", with the second person for the player ("من أنت" is wrong). */
+const from = (seat: number): string => (seat === HUMAN ? 'منك' : `من ${TABLE_NAMES[seat]}`);
 /** Black and red take turns, so two suits never run into each other in the hand. */
 const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, C: 2, D: 3 };
 const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
 /** How long an AI seat "thinks" before acting, so the table is followable. */
 const AI_DELAY = 750;
 
-/** "X took the trick", with the second person for the player. */
-const TOOK_TRICK = ['الأكلة لك', 'الأكلة ليمينك', 'الأكلة لشريكك', 'الأكلة ليسارك'];
-
-const allPlays = (round: TarneebRound) => [...round.history.flatMap((trick) => trick.plays), ...round.trick];
-
-/**
- * What changed at the table since the last state, as one sentence for the
- * polite live region: the AI seats' bids and cards, the trump, who took each
- * trick, and the player's turn. The player's own moves are not repeated.
- */
-function describeTarneeb(prev: TarneebRound | null, next: TarneebRound): string {
-  const parts: string[] = [];
-  // A new round starts with a new, empty auction.
-  const fresh =
-    !prev ||
-    (next.auction.actions.length === 0 && next.auction !== prev.auction) ||
-    next.history.length < prev.history.length;
-  const base = fresh ? null : prev;
-  if (fresh) parts.push('توزيع جديد');
-
-  for (const action of next.auction.actions.slice(base?.auction.actions.length ?? 0)) {
-    if (action.seat === HUMAN) continue;
-    parts.push('pass' in action ? `${SEAT_NAMES[action.seat]} باس` : `${SEAT_NAMES[action.seat]} طلب ${action.value}`);
-  }
-  if (next.trump && next.trump !== base?.trump) parts.push(`الطرنيب ${SUIT_NAME_AR[next.trump]}`);
-  for (const play of allPlays(next).slice(base ? allPlays(base).length : 0)) {
-    if (play.seat !== HUMAN) parts.push(`${SEAT_NAMES[play.seat]}: ${cardName(play.card)}`);
-  }
-  for (const trick of next.history.slice(base?.history.length ?? 0)) parts.push(TOOK_TRICK[trick.winner]);
-  if (next.phase === 'complete' && base?.phase !== 'complete') parts.push('انتهى الدست');
-
-  const yourTurn = next.turn === HUMAN && (base?.turn !== HUMAN || base?.phase !== next.phase);
-  if (yourTurn) {
-    if (next.phase === 'bidding') parts.push('دورك للمزايدة');
-    else if (next.phase === 'trump') parts.push('اختر الطرنيب');
-    else if (next.phase === 'playing') parts.push('دورك');
-  }
-  return parts.join('، ');
-}
-
 const createFreshMatch = () =>
   createMatch({ players: TARNEEB_PLAYERS, units: TARNEEB_TEAMS, target: DEFAULT_TARNEEB.target });
 
-const EMPTY_STATS: MatchStats = { played: 0, wins: 0, losses: 0, draws: 0 };
+/** The two players across from the reader's side. */
+const RIVALS = bothNames(TABLE_NAMES[1], TABLE_NAMES[3]);
 
-export default function Tarneeb() {
+/** The auction game, as the online tables play it. `menu` is a choice for the options. */
+export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
   const [match, setMatch] = useState<MatchState | null>(null);
   const [round, setRound] = useState<TarneebRound | null>(null);
-  const [stats, setStats] = useState<MatchStats>(EMPTY_STATS);
-  /** A completed trick stays on the table until the player says continue. */
-  const [paused, setPaused] = useState(false);
-  const { sweeping, sweep, stop: stopSweep } = useSweep(() => setPaused(false));
-  /** Draw every card as one big rank instead of pips. */
-  const [large, setLarge] = useState(false);
-  /** The card picked on a touch screen, waiting for a second tap to play it. */
-  const [selected, setSelected] = useState<string | null>(null);
+  const [record, finish] = useMatchRecord('tarneeb');
+  /** A finished trick stays on the table for a moment; nobody plays until it is gone. */
+  const trick = useShownTrick(round?.trick ?? [], round?.history.at(-1) ?? null);
+  const [large, toggleLarge] = useLargeCards();
 
   /** The live region's text, and the round it was worked out against. */
   const [announcement, setAnnouncement] = useState('');
+  const { line, say } = useBanter();
   const announced = useRef<TarneebRound | null>(null);
   const recorded = useRef<MatchState | null>(null);
-  const seenHistory = useRef(0);
 
   useEffect(() => {
     const fresh = createFreshMatch();
     setMatch(fresh);
     setRound(createRound(DEFAULT_TARNEEB, fresh.dealer));
-    setStats(readStats('tarneeb'));
-    setLarge(readLargeCards());
   }, []);
 
-  // One effect drives the whole table: it holds a just-completed trick for the
-  // player, and otherwise lets the next AI seat act after a beat.
+  // One effect drives the whole table: the next AI seat acts after a beat.
   useEffect(() => {
-    if (!round) return;
-    if (round.phase === 'playing' && round.history.length > seenHistory.current) {
-      seenHistory.current = round.history.length;
-      setPaused(true);
-      return;
-    }
-    seenHistory.current = round.history.length;
-    if (paused || round.phase === 'complete') return;
+    if (!round || !trick.clear || round.phase === 'complete') return;
     const seat = round.turn;
     if (seat === null || seat === HUMAN) return;
     const timer = window.setTimeout(() => {
@@ -146,24 +98,31 @@ export default function Tarneeb() {
       });
     }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [round, paused]);
-
-  useEffect(() => {
-    setSelected(null);
-  }, [round]);
+  }, [round, trick.clear]);
 
   useEffect(() => {
     if (!round) return;
     const text = describeTarneeb(announced.current, round);
+    say(tarneebTalk(announced.current, round));
     announced.current = round;
     if (text) setAnnouncement(text);
-  }, [round]);
+  }, [round, say]);
 
   useEffect(() => {
     if (!match || !isMatchOver(match) || recorded.current === match) return;
     recorded.current = match;
-    setStats(recordMatch('tarneeb', match.winner === teamOf(HUMAN) ? 'win' : 'loss'));
-  }, [match]);
+    say(matchTalk(match.winner, true));
+    finish(match.winner === teamOf(HUMAN) ? 'win' : 'loss');
+  }, [match, say, finish]);
+
+  // A round counts as soon as its last trick has left the table.
+  const settled = useRef<TarneebRound | null>(null);
+  useEffect(() => {
+    if (round?.phase !== 'complete' || !trick.clear || settled.current === round) return;
+    settled.current = round;
+    setMatch((current) => current && applyRound(current, isRedeal(round) ? [0, 0] : scoreRound(round)));
+  }, [round, trick.clear]);
+  useImpatience(round?.turn === HUMAN && trick.clear, say);
 
   const hand = useMemo(() => {
     if (!round) return [];
@@ -177,15 +136,11 @@ export default function Tarneeb() {
   useSoundOn(round?.trump, 'named');
   useSoundOn(match && isMatchOver(match) && match.winner !== teamOf(HUMAN), 'loss');
 
-  // Hooks run before the loading return below; the drop handler reaches the
-  // current render's `play` through a ref.
-  const playRef = useRef<(card: Card) => void>(() => {});
-  const { drag, ghostRef, startDrag, isTouchPick } = useCardDrag<Card>({
-    onDrop: (element, card) => {
-      if (element?.closest('.sz-tbl')) playRef.current(card);
-    },
-  });
-  const { depart, departure } = useCardFlight();
+  const canPlay = round?.phase === 'playing' && round.turn === HUMAN && trick.clear;
+  const { legalIds, selected, drag, ghostRef, startDrag, tapCard, departure } = useHandPlay(
+    round && canPlay ? legalPlays(round, HUMAN) : [],
+    (card) => setRound((current) => (current ? playCard(current, HUMAN, card) : current)),
+  );
   // Every move unmounts the focused control (a played card, the bid buttons);
   // this puts focus back on the table instead of <body>.
   const tableRef = useFocusRescue<HTMLDivElement>(['.sz-tbl__actions', '.sz-tbl__hand']);
@@ -195,60 +150,22 @@ export default function Tarneeb() {
   }
 
   const humanTurn = round.turn === HUMAN;
-  const canPlay = round.phase === 'playing' && humanTurn && !paused;
-  const legal = canPlay ? legalPlays(round, HUMAN) : [];
-  const legalIds = new Set(legal.map((card) => card.id));
-
-  const play = (card: Card) => {
-    if (!legalIds.has(card.id)) return;
-    setSelected(null);
-    depart(card.id, ghostRef.current ?? document.querySelector(`.sz-tbl__hand [data-card="${card.id}"]`));
-    setRound((current) => (current ? playCard(current, HUMAN, card) : current));
-  };
-  playRef.current = play;
-  // On a touch screen a tap only picks the card — raised and ringed — and a
-  // second tap on it plays. A mouse click plays at once, and a drag plays out.
-  const tapCard = (card: Card) => {
-    if (!legalIds.has(card.id)) return;
-    if (isTouchPick(selected === card.id)) {
-      setSelected(card.id);
-      return;
-    }
-    play(card);
-  };
   const placeBid = (value: number) => setRound((current) => (current ? bid(current, HUMAN, value) : current));
   const doPass = () => setRound((current) => (current ? pass(current, HUMAN) : current));
   const nameTrump = (suit: Suit) =>
     setRound((current) => (current ? engineChooseTrump(current, HUMAN, suit) : current));
 
   const nextRound = () => {
-    if (round.phase !== 'complete') return;
-    const advanced = applyRound(match, isRedeal(round) ? [0, 0] : scoreRound(round));
-    setMatch(advanced);
-    seenHistory.current = 0;
-    stopSweep();
-    setPaused(false);
-    if (!isMatchOver(advanced)) setRound(createRound(DEFAULT_TARNEEB, advanced.dealer));
+    if (round.phase === 'complete') setRound(createRound(DEFAULT_TARNEEB, match.dealer));
   };
   const newGame = () => {
     const fresh = createFreshMatch();
     recorded.current = null;
-    seenHistory.current = 0;
-    stopSweep();
-    setPaused(false);
     setMatch(fresh);
     setRound(createRound(DEFAULT_TARNEEB, fresh.dealer));
   };
 
-  const toggleLarge = () =>
-    setLarge((value) => {
-      writeLargeCards(!value);
-      return !value;
-    });
-
-  const trick = paused && round.history.length > 0 ? round.history[round.history.length - 1].plays : round.trick;
-  const trickWinnerSeat = paused && round.history.length > 0 ? round.history[round.history.length - 1].winner : null;
-  const cardAt = (seat: number) => trick.find((play) => play.seat === seat)?.card;
+  const cardAt = (seat: number) => trick.plays.find((play) => play.seat === seat)?.card;
 
   const you = teamOf(HUMAN);
   const them = you === 0 ? 1 : 0;
@@ -256,9 +173,6 @@ export default function Tarneeb() {
   const declTricks = declTeam !== null ? round.tricks[declTeam] : 0;
   const made = declTeam !== null && declTricks >= (round.auction.highBid ?? 0);
   const swept = declTricks >= TARNEEB_HAND;
-  // Second person when the declarer is you: "أنت طلبت 8 وأكلت 9".
-  const bidVerb = round.declarer === HUMAN ? 'طلبت' : 'طلب';
-  const tookVerb = round.declarer === HUMAN ? 'وأكلت' : 'وأكل';
   const roundPoints = round.phase === 'complete' && !isRedeal(round) ? scoreRound(round) : null;
   const bidding = round.phase === 'bidding' || round.phase === 'trump';
   /** What a seat last said in the auction; afterwards, only what the bidder has to make. */
@@ -268,9 +182,17 @@ export default function Tarneeb() {
     if (!last) return undefined;
     return 'pass' in last ? 'باس' : last.value;
   };
-  const choosing = !paused && round.phase !== 'playing';
+  const choosing = trick.clear && round.phase !== 'playing';
+  const over = round.phase === 'complete' && trick.clear;
+  /** Null until the match is over. */
+  const matchWon = over && isMatchOver(match) ? match.winner === you : null;
   /** The round went to the player's side: the bid held, or the others' fell. */
-  const won = round.phase === 'complete' && !paused && roundPoints !== null && roundPoints[you] > 0;
+  const won = over && roundPoints !== null && roundPoints[you] > 0;
+  const moodOf = (seat: number): Mood => {
+    if (line?.seat === seat) return line.sour ? 'sad' : 'happy';
+    if (over && roundPoints) return roundPoints[teamOf(seat)] > 0 ? 'happy' : 'sad';
+    return trick.winner === seat ? 'happy' : 'calm';
+  };
 
   return (
     <div ref={tableRef} className="flex h-full select-none flex-col">
@@ -281,26 +203,28 @@ export default function Tarneeb() {
           { label: 'لنا', value: match.scores[you], ours: true },
           { label: 'لهم', value: match.scores[them] },
           { label: 'الهدف', value: match.options.target },
-          { label: 'الدست', value: match.round + 1 },
+          { label: 'الدست', value: over ? match.round : match.round + 1 },
         ]}
-        stats={stats}
+        stats={record.stats}
         large={large}
         onLarge={toggleLarge}
         onNew={newGame}
-      />
+      >
+        {menu}
+      </TableMenu>
 
       <TrickBar
         ours={{ label: 'لنا', score: match.scores[you], tricks: round.tricks[you] }}
         theirs={{ label: 'لهم', score: match.scores[them], tricks: round.tricks[them] }}
         contract={
           round.declarer !== null && round.auction.highBid !== null
-            ? { value: round.auction.highBid, ours: declTeam === you, suit: round.trump, from: SEAT_FROM[round.declarer] }
+            ? { value: round.auction.highBid, ours: declTeam === you, suit: round.trump, from: from(round.declarer) }
             : null
         }
       />
 
       <div className="sz-tbl" dir="ltr">
-        <div className="sz-tbl__stage">
+        <div className={cn('sz-tbl__stage', over && 'sz-tbl__stage--open', over && hand.length === 0 && 'sz-tbl__stage--bare')}>
           {round.trump && (
             <div key={round.trump} className="sz-tbl__emblem">
               <SuitMark suit={round.trump} />
@@ -312,19 +236,27 @@ export default function Tarneeb() {
             <TableSeat
               key={seat}
               position={SEAT_POSITIONS[seat]}
-              name={SEAT_NAMES[seat]}
+              name={
+                <>
+                  {TABLE_NAMES[seat]}
+                  {seat === 2 && <span className="sr-only">، شريكك</span>}
+                </>
+              }
+              avatar={<Face seat={seat} mood={moodOf(seat)} />}
+              ours={teamOf(seat) === you}
+              says={line?.seat === seat ? line : undefined}
               count={round.hands[seat].length}
               note={seatNote(seat)}
               noteKey={round.auction.actions.filter((action) => action.seat === seat).length}
-              turn={round.turn === seat && !paused}
+              turn={round.turn === seat && trick.clear}
             />
           ))}
 
           <div className="sz-tbl__centre">
             <TableTrick
-              places={[2, 1, 3, HUMAN].map((seat) => ({ position: SEAT_POSITIONS[seat], seatName: SEAT_NAMES[seat], card: cardAt(seat) }))}
-              winner={trickWinnerSeat === null ? null : SEAT_POSITIONS[trickWinnerSeat]}
-              sweeping={sweeping}
+              places={[2, 1, 3, HUMAN].map((seat) => ({ position: SEAT_POSITIONS[seat], seatName: TABLE_NAMES[seat], card: cardAt(seat) }))}
+              winner={trick.winner === null ? null : SEAT_POSITIONS[trick.winner]}
+              sweeping={trick.sweeping}
               large={large}
               departure={departure}
             />
@@ -335,17 +267,13 @@ export default function Tarneeb() {
             data-focus-group="actions"
             dir="rtl"
           >
-            {paused ? (
-              !sweeping && (
-                <button type="button" onClick={sweep} className="sz-tbl__go sz-tbl__go--table">
-                  كمّل
-                </button>
-              )
+            {!trick.clear ? (
+              !trick.sweeping && <button type="button" onClick={trick.skip} aria-label="كمّل" className="sz-tbl__skip" />
             ) : round.phase === 'bidding' ? (
               <Bidding
                 high={round.auction.highBid}
                 options={humanTurn ? legalBids(round) : null}
-                waiting={`${round.auction.highBid === null ? 'يفتح' : 'دور'} ${SEAT_NAMES[round.turn ?? 0]}…`}
+                waiting={`دور ${TABLE_NAMES[round.turn ?? 0]}…`}
                 onBid={placeBid}
                 onPass={doPass}
               />
@@ -353,10 +281,34 @@ export default function Tarneeb() {
               round.declarer === HUMAN ? (
                 <TrumpPicker onPick={nameTrump} />
               ) : (
-                <p>{SEAT_NAMES[round.declarer ?? 0]} يختار الطرنيب…</p>
+                <p>الطرنيب عند {TABLE_NAMES[round.declarer ?? 0]}…</p>
               )
             ) : round.phase === 'playing' ? (
-              <p>{humanTurn ? 'دورك — نزّل ورقة' : `دور ${SEAT_NAMES[round.turn ?? 0]}…`}</p>
+              <p>{humanTurn ? 'دورك — نزّل ورقة' : `دور ${TABLE_NAMES[round.turn ?? 0]}…`}</p>
+            ) : matchWon !== null ? (
+              <MatchEnd
+                title={matchWon ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}
+                record={record}
+                mark={<SuitMark suit={round.trump ?? 'S'} />}
+                onAgain={newGame}
+                result={{
+                  slug: 'tarneeb',
+                  won: matchWon,
+                  headline: matchWon ? `غلبنا ${RIVALS}!` : `غلبونا ${RIVALS}`,
+                  sides: [
+                    { name: `أنا و${TABLE_NAMES[2]}`, total: String(match.scores[you]), faces: [2], mine: true },
+                    { name: RIVALS, total: String(match.scores[them]), faces: [1, 3] },
+                  ],
+                  question: matchWon ? 'مين بيغلبهن؟' : 'مين بياخد بتارنا؟',
+                }}
+              >
+                <DealScores
+                  rows={[
+                    { name: 'لنا', brought: null, total: match.scores[you] },
+                    { name: 'لهم', brought: null, total: match.scores[them] },
+                  ]}
+                />
+              </MatchEnd>
             ) : (
               <div className="sz-tbl__result">
                 <p className="sz-tbl__result-title">
@@ -367,29 +319,22 @@ export default function Tarneeb() {
                     'إعادة التوزيع'
                   ) : (
                     <>
-                      {SEAT_NAMES[round.declarer ?? 0]} {bidVerb} {round.auction.highBid} {tookVerb} {declTricks}
+                      {round.declarer === HUMAN ? 'طلبك' : `طلب ${TABLE_NAMES[round.declarer ?? 0]}`} {round.auction.highBid}، والأكلات {declTricks}
                       {swept && ' · كبوت!'}
-                      {roundPoints && (
-                        <>
-                          <br />
-                          لنا <bdi>{roundPoints[you]}</bdi> ولهم <bdi>{roundPoints[them]}</bdi>
-                        </>
-                      )}
                     </>
                   )}
                 </p>
-                {isMatchOver(match) ? (
-                  <>
-                    <p className="text-xl text-primary">{match.winner === you ? 'فزتم بالمباراة!' : 'خسرتم المباراة'}</p>
-                    <button type="button" onClick={newGame} className="sz-tbl__go">
-                      لعبة جديدة
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" onClick={nextRound} className="sz-tbl__go">
-                    الدست الجاي
-                  </button>
+                {roundPoints && (
+                  <DealScores
+                    rows={[
+                      { name: 'لنا', brought: roundPoints[you], total: match.scores[you] },
+                      { name: 'لهم', brought: roundPoints[them], total: match.scores[them] },
+                    ]}
+                  />
                 )}
+                <button type="button" onClick={nextRound} className="sz-tbl__go">
+                  الدست الجاي
+                </button>
               </div>
             )}
           </div>
@@ -415,6 +360,16 @@ export default function Tarneeb() {
 export function TarneebRules() {
   return (
     <>
+      <h3 className="text-base font-bold">سوري 41</h3>
+      <ul className="list-disc space-y-1 ps-5">
+        <li>أربعة لاعبين، وشريكك قبالك. يمشي الدور إلى اليمين، ولكل لاعب 13 ورقة.</li>
+        <li>الكبة هي الطرنيب دائمًا.</li>
+        <li>كل لاعب يقول مرة واحدة عدد الأكلات التي سيأخذها وحده، من 3 إلى 13، ولا يوجد باس.</li>
+        <li>أول من طلب يبدأ اللعب، ويجب اتباع اللون؛ وإن لم يكن معك فيجوز أن تلعب أي ورقة.</li>
+        <li>من يأخذ طلبه أو أكثر يربح قيمته، ومن يقصّر يخسرها. والطلب من 5 وما فوق يُحسب مرتين.</li>
+        <li>لكل لاعب نقاطه، ويفوز الفريق حين يصل أحد الشريكين إلى 41 والآخر فوق الصفر.</li>
+      </ul>
+      <h3 className="text-base font-bold">طرنيب المزايدة، والطاولات الأونلاين</h3>
       <ul className="list-disc space-y-1 ps-5">
         <li>أربعة لاعبين في فريقين، وشريكك قبالك. يمشي الدور إلى اليمين.</li>
         <li>تُوزَّع الأوراق كلها، 13 ورقة لكل لاعب.</li>

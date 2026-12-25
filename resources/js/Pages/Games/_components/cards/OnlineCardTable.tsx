@@ -19,12 +19,12 @@ import { useSoundOn } from '../../_lib/useSoundOn';
 import ContractBar from '../table/ContractBar';
 import ContractMark from '../table/ContractMark';
 import Lanes from '../table/Lanes';
+import Face, { type Mood } from '../table/Face';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from '../table/TableParts';
 import TableTrick from '../table/TableTrick';
 import TrickBar from '../table/TrickBar';
 import WinBurst from '../table/WinBurst';
 import { AuctionPanel, DealResult, KingPanel, MatchResult, RoundResult, TurnClock, viewerWon } from './OnlineActions';
-import '../table.css';
 import '../table/trix.css';
 
 const SUITS: Suit[] = ['S', 'H', 'C', 'D'];
@@ -110,6 +110,20 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
     return brought ? <bdi dir="ltr">{signedPoints(brought)}</bdi> : undefined;
   };
 
+  /** How a computer player takes what just happened, the same for everyone at the table. */
+  const moodOf = (seat: number): Mood => {
+    const earned = roundOver && deal?.points ? unitsOf(table).map((seats) => seats.reduce((sum, s) => sum + (deal.points?.[s] ?? 0), 0)) : null;
+    if (table.result) return table.result.winner === unitOf(table, seat) ? 'happy' : 'sad';
+    if (earned) return earned[unitOf(table, seat)] === Math.max(...earned) ? 'happy' : 'sad';
+    if (roundOver && round?.high_bid && round.declarer !== null) {
+      const made = round.tricks[teamOf(round.declarer)] >= round.high_bid;
+      return made === (teamOf(seat) === teamOf(round.declarer)) ? 'happy' : 'sad';
+    }
+    if (trick.winner !== seat) return 'calm';
+    if (deal) return deal.contract === 'tricks' ? 'sad' : 'calm';
+    return 'happy';
+  };
+
   const seatPlate = (position: number) => {
     const seat = seatAt(position, me);
     const entry = table.seats[seat];
@@ -121,8 +135,9 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
         position={SEAT_POSITIONS[position]}
         name={
           <>
-            {entry.bot && <Bot className="me-1 inline size-3.5 align-[-0.15em]" aria-hidden />}
+            {entry.bot && <Bot className="sz-tbl__bot me-1 inline size-3.5 align-[-0.15em]" aria-hidden />}
             {seatName(table, seat)}
+            {entry.bot && <span className="sr-only">، حاسوب</span>}
             {active && trix?.king === seat && (
               <>
                 <CourtMark rank={13} className="ms-1 inline size-3.5 align-[-0.15em]" />
@@ -132,6 +147,9 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             {me !== null && position === 2 && table.teams && <span className="sr-only">، شريكك</span>}
           </>
         }
+        avatar={entry.bot ? <Face seat={seat} mood={moodOf(seat)} /> : <span aria-hidden="true">{seatName(table, seat).charAt(0).toUpperCase()}</span>}
+        ours={myUnit !== null && unitOf(table, seat) === myUnit}
+        total={trix && active && !table.teams ? pointsText(trix.scores[seat] + (deal?.points?.[seat] ?? 0)) : undefined}
         count={(round?.hand_sizes ?? trix?.hand_sizes)?.[seat] ?? 0}
         note={note ?? undefined}
         noteKey={`${entry.away}${auction?.actions.length}${deal?.points?.[seat]}${lanes?.out.includes(seat)}`}
@@ -194,7 +212,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
       )}
 
       <div className="sz-tbl" dir="ltr">
-        <div className={cn('sz-tbl__stage', (lanes || kingPicks || (round?.phase === 'trump' && legal?.trump)) && 'sz-tbl__stage--open',
+        <div className={cn('sz-tbl__stage', (lanes || kingPicks || roundOver || !active || (round?.phase === 'trump' && legal?.trump)) && 'sz-tbl__stage--open',
             hand.length === 0 && 'sz-tbl__stage--bare', me === null && 'sz-tbl__stage--watch')}>
           {active && round?.trump && !roundOver && (
             <div key={round.trump} className="sz-tbl__emblem">
@@ -233,8 +251,8 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
           <div className={cn('sz-tbl__actions', centred && 'sz-tbl__actions--centre')} data-focus-group="actions" dir="rtl">
             {!active ? (
               <MatchResult table={table} />
-            ) : roundOver && round ? (
-              <RoundResult table={table} round={round} sides={sides} />
+            ) : roundOver && tarneeb && round ? (
+              <RoundResult table={table} round={round} scores={tarneeb.match.scores} sides={sides} />
             ) : roundOver && deal ? (
               <DealResult deal={deal} rows={units} />
             ) : me !== null && table.seats[me].away ? (

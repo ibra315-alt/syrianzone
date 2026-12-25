@@ -33,7 +33,7 @@ export default function TableTrick({ places, winner, sweeping, large, departure 
           card={card}
           win={winner === position}
           large={large}
-          departure={departure}
+          departure={position === 's' ? departure : undefined}
         />
       ))}
     </div>

@@ -1,0 +1,152 @@
+/* طرنيب 41: the reader's bid, and everybody's around their faces. */
+.sz-keys {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    animation: sz-tbl-pop 380ms var(--world-spring) both;
+}
+
+.sz-keys__title {
+    font-family: var(--font-display);
+    font-size: min(7.5cqw, 5.5cqh, 2.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.sz-keys__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+/* The bids that count twice sit together, five in a row, under their sign. */
+.sz-keys__row--double {
+    position: relative;
+    max-width: 18.25rem;
+    margin-top: 0.7rem;
+    padding: 0.95rem 0.6rem 0.6rem;
+    border-radius: 1.9rem;
+    background: hsl(var(--world-deep) / 0.6);
+}
+
+.sz-keys__double {
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    padding: 0.05rem 0.75rem;
+    border-radius: 999px;
+    background: hsl(var(--world-lamp));
+    color: hsl(var(--world-lamp-ink));
+    font-size: 1rem;
+    line-height: 1.4;
+    transform: translateX(-50%);
+    direction: ltr;
+}
+
+/* A very short phone: the numbers alone, and smaller. */
+@container (max-height: 29rem) {
+    .sz-keys {
+        gap: 0.35rem;
+    }
+
+    .sz-keys__title {
+        position: absolute;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .sz-keys__row {
+        gap: 0.25rem;
+    }
+
+    .sz-keys__row--double {
+        max-width: 15.5rem;
+        margin-top: 0.5rem;
+        padding: 0.7rem 0.35rem 0.35rem;
+    }
+
+    .sz-keys__double {
+        top: -0.6rem;
+        padding-inline: 0.6rem;
+        font-size: 0.8125rem;
+    }
+
+    .sz-keys .sz-tbl__bid {
+        min-width: 2.75rem;
+        height: 2.75rem;
+        padding-inline: 0.5rem;
+    }
+}
+
+/* A phone on its side: one line. */
+@container (max-height: 22rem) and (min-aspect-ratio: 3/2) {
+    .sz-keys {
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+
+    .sz-keys__row--double {
+        flex-wrap: nowrap;
+        max-width: none;
+        margin-top: 0;
+    }
+}
+
+/* The bid as a ring of steps, one for each trick. */
+.sz-ring {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(0.15rem - 0.25rem);
+    width: calc(var(--face) + 0.5rem);
+    height: calc(var(--face) + 0.5rem);
+    transform: translateY(-50%);
+    overflow: visible;
+    pointer-events: none;
+    color: hsl(var(--world-lamp));
+}
+
+.sz-ring circle {
+    transform: rotate(-90deg);
+    transform-origin: center;
+}
+
+.sz-ring__bid {
+    color: hsl(var(--world-soft));
+}
+
+.sz-ring__taken {
+    animation: sz-ring-lit 420ms var(--world-spring);
+}
+
+@keyframes sz-ring-lit {
+    from {
+        stroke-width: 7;
+    }
+}
+
+/* Home: the ring closes and shines. */
+.sz-ring--made {
+    filter: drop-shadow(0 0 0.35rem hsl(var(--world-lamp) / 0.9));
+}
+
+.sz-tbl__seat--turn .sz-ring {
+    color: hsl(var(--world-lamp-ink));
+}
+
+.sz-tbl__plate:has(> .sz-ring) .sz-tbl__avatar {
+    margin-inline-end: 0.25rem;
+}
+
+/* The ring takes the place of the partner's own. */
+.sz-tbl__plate:has(> .sz-ring) .sz-tbl__avatar--ours {
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sz-keys,
+    .sz-ring__taken {
+        animation: none;
+    }
+}
