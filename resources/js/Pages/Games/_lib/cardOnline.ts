@@ -21,7 +21,8 @@ export function cardOf(id: string): Card {
   return { id, suit: id[0] as Suit, rank: Number(id.slice(1)), faceUp: true };
 }
 
-const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, D: 2, C: 3 };
+/** Black and red take turns, so two suits never run into each other in the hand. */
+const SUIT_ORDER: Record<Suit, number> = { S: 0, H: 1, C: 2, D: 3 };
 
 /** The hand as the offline tables sort it: by suit, high first in tarneeb and low first in trix. */
 export function sortHand(game: CardGameSlug, ids: string[]): Card[] {
@@ -143,9 +144,9 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     const actions = after.actions.slice(sameRound ? before.actions.length : 0);
     for (const action of actions) {
       if (action.seat === me) continue;
-      parts.push('pass' in action ? `${seatName(next, action.seat)} مرّر` : `${seatName(next, action.seat)} طلب ${action.value}`);
+      parts.push('pass' in action ? `${seatName(next, action.seat)} باس` : `${seatName(next, action.seat)} طلب ${action.value}`);
     }
-    if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الحكم ${SUIT_NAME_AR[after.trump]}`);
+    if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الطرنيب ${SUIT_NAME_AR[after.trump]}`);
   }
   if (isTrix(next) && next.state?.deal) {
     const before = (prev.state as TrixView | null)?.deal;

@@ -1,0 +1,149 @@
+import React, { type CSSProperties, type RefObject } from 'react';
+import { cardName, type Card } from '@/Domain/games/cards';
+import PlayingCard from '@/Domain/games/PlayingCard';
+import { cn } from '@/Lib/utils';
+import { useLanding, type useCardFlight } from '../../_lib/cardFlight';
+import { useSoundOn } from '../../_lib/useSoundOn';
+
+/** A whole hand, just dealt. */
+const FULL_HAND = 13;
+
+/** Around the table as it is drawn: top, left, right, and the player at the bottom. */
+export type SeatPosition = 'n' | 'w' | 'e' | 's';
+
+/**
+ * Where the seats sit, counted from the player: the next seat is on the right
+ * and the turn goes on that way round, as at a Syrian table.
+ */
+export const SEAT_POSITIONS: readonly SeatPosition[] = ['s', 'e', 'n', 'w'];
+
+type Departure = ReturnType<typeof useCardFlight>['departure'];
+
+/** A card's place in a fan of `count`: `--o` counts from the middle, `--i` from the left. */
+const fanned = (index: number, count: number): CSSProperties =>
+  ({ '--o': index - (count - 1) / 2, '--i': index }) as CSSProperties;
+
+interface TableSeatProps {
+  position: SeatPosition;
+  name: React.ReactNode;
+  count: number;
+  /** What the seat last said or holds: a bid, "باس", the contract it took. */
+  note?: React.ReactNode;
+  /** Remounts the note, so a new one pops in. */
+  noteKey?: string | number;
+  turn?: boolean;
+  /** Online: how much of the turn is left, 1 to 0, drawn as a line running out under the name. */
+  fuse?: number;
+}
+
+/** Another player: their cards reaching in from the edge, and a plate with the name and the last word. */
+export function TableSeat({ position, name, count, note, noteKey, turn, fuse }: TableSeatProps): React.ReactElement {
+  return (
+    <div className={cn('sz-tbl__seat', `sz-tbl__seat--${position}`, turn && 'sz-tbl__seat--turn')}>
+      <div className="sz-tbl__fan" aria-hidden="true" style={{ '--n': count } as CSSProperties}>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="sz-card sz-card--back" style={fanned(i, count)} />
+        ))}
+      </div>
+      <div className="sz-tbl__plate" dir="rtl">
+        <span className="sz-tbl__plate-name" dir="auto">
+          {name}
+        </span>
+        {note !== undefined && note !== '' && (
+          <span key={noteKey} className="sz-tbl__plate-note">
+            {note}
+          </span>
+        )}
+        {fuse !== undefined && (
+          <span className="sz-tbl__fuse" aria-hidden="true" style={{ transform: `scaleX(${Math.min(1, fuse)})` }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface TrickSlotProps {
+  position: SeatPosition;
+  seatName: string;
+  card?: Card;
+  win: boolean;
+  large: boolean;
+  departure?: Departure;
+}
+
+/** One played card, in front of the seat that played it. */
+export function TrickSlot({ position, seatName, card, win, large, departure }: TrickSlotProps): React.ReactElement {
+  const landing = useLanding(card?.id, departure);
+  useSoundOn(card?.id, 'card');
+  return (
+    <div className={cn('sz-tbl__slot', `sz-tbl__slot--${position}`, win && 'sz-tbl__slot--win')}>
+      {card && (
+        <div ref={landing} key={card.id} className="sz-tbl__played">
+          <PlayingCard card={card} decorative large={large} />
+        </div>
+      )}
+      {/* The drawn card is decorative; this is what a screen reader hears. */}
+      {card && <span className="sr-only">{`${seatName}: ${cardName(card)}${win ? '، الأعلى' : ''}`}</span>}
+    </div>
+  );
+}
+
+interface TableHandProps {
+  cards: Card[];
+  large: boolean;
+  /** The cards the rules allow now; when that is only some of them, the others step back. */
+  legalIds: ReadonlySet<string>;
+  selected: string | null;
+  onPress: (event: React.PointerEvent, card: Card) => void;
+  onTap: (card: Card) => void;
+}
+
+/** The player's hand: one arc along the bottom, closing up as cards leave it. */
+export function TableHand({ cards, large, legalIds, selected, onPress, onTap }: TableHandProps): React.ReactElement {
+  useSoundOn(cards.length === FULL_HAND && cards[0].id + cards[FULL_HAND - 1].id, 'deal');
+  return (
+    <div
+      className={cn('sz-tbl__hand', legalIds.size > 0 && legalIds.size < cards.length && 'sz-tbl__hand--choosing')}
+      data-focus-group="hand"
+      style={{ '--n': Math.max(cards.length, 1) } as CSSProperties}
+    >
+      {cards.map((card, i) => {
+        const legal = legalIds.has(card.id);
+        return (
+          <div key={card.id} className="sz-tbl__held" style={fanned(i, cards.length)}>
+            <PlayingCard
+              card={card}
+              large={large}
+              interactive={legal}
+              picked={selected === card.id}
+              className={legal ? 'sz-tbl__playable' : ''}
+              onPointerDown={(event) => {
+                if (legal) onPress(event, card);
+              }}
+              onClick={() => onTap(card)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+interface CardGhostProps {
+  drag: { payload: Card; x: number; y: number; w: number };
+  ghostRef: RefObject<HTMLDivElement | null>;
+  large: boolean;
+}
+
+/** The card following the finger while it is dragged out to play. */
+export function CardGhost({ drag, ghostRef, large }: CardGhostProps): React.ReactElement {
+  return (
+    <div
+      ref={ghostRef}
+      className="sz-tbl__ghost"
+      style={{ left: drag.x, top: drag.y, width: drag.w, '--sz-card-w': `${drag.w}px` } as CSSProperties}
+    >
+      <PlayingCard card={drag.payload} decorative large={large} />
+    </div>
+  );
+}

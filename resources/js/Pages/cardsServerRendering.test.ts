@@ -105,7 +105,7 @@ describe('online card pages on the server', { timeout: 30_000 }, () => {
   it('renders an active table for a spectator: the played card, the trump, and no hand', async () => {
     const html = await renderOnServer('Games/Cards/Online', { table: tarneebTable('active') }, '/games/tarneeb/play/abcd1234');
     expect(html).toContain('rana: Q كبة (♥)');
-    expect(html).toContain('الحكم كبة');
+    expect(html).toContain('الطرنيب كبة');
     expect(html).toContain('الطلب 8 من rana');
     expect(html).toContain('تشاهد الطاولة');
     expect(html).not.toContain('sz-tbl__hand');
