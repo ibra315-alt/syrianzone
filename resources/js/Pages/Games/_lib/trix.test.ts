@@ -89,6 +89,39 @@ describe('the deal', () => {
   });
 });
 
+describe('when nothing is left to lose', () => {
+  /** Seat 0 leads, and every hand keeps one harmless club for a trick that need not be played. */
+  const lastTrick = (contract: Contract, cards: Card[], spare = 'C' as Suit): TrixDeal => {
+    const start = avoid(createDeal(contract, 0));
+    const hands = cards.map((held, seat) => [held, card(seat + 2, spare)]);
+    return { ...start, round: { ...start.round, hands } };
+  };
+  const playAll = (deal: TrixDeal, cards: Card[]) => cards.reduce((d, held, seat) => playCard(d, seat, held), deal);
+
+  it.each<[Contract, Card[], number]>([
+    ['kingOfHearts', [card(3, 'S'), card(9, 'S'), card(13, 'H'), card(4, 'S')], -75],
+    ['queens', [card(3, 'S'), card(12, 'S'), card(8, 'S'), card(4, 'S')], -25],
+    ['diamonds', [card(3, 'S'), card(9, 'S'), card(5, 'D'), card(4, 'S')], -10],
+  ])('%s ends with the trick that takes the last card that counts', (contract, cards, cost) => {
+    const before = playAll(lastTrick(contract, cards), cards.slice(0, 3));
+    expect(before.phase).toBe('playing');
+
+    const after = playCard(before, 3, cards[3]);
+    expect(after.phase).toBe('complete');
+    expect(scoreDeal(after)).toEqual([0, cost, 0, 0]);
+  });
+
+  it('goes on while a card that counts is still held', () => {
+    const cards = [card(3, 'S'), card(9, 'S'), card(5, 'D'), card(4, 'S')];
+    expect(playAll(lastTrick('diamonds', cards, 'D'), cards).phase).toBe('playing');
+  });
+
+  it('plays every trick of اللطوش', () => {
+    const cards = [card(3, 'S'), card(9, 'S'), card(5, 'S'), card(4, 'S')];
+    expect(playAll(lastTrick('tricks', cards), cards).phase).toBe('playing');
+  });
+});
+
 describe('scoring', () => {
   it('queens: minus twenty-five each', () => {
     const deal = finishedDeal('queens', [

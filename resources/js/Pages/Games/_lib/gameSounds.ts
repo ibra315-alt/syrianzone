@@ -119,6 +119,9 @@ const SOUNDS = {
   /** The trump or the contract is named. */
   named: (scene) => [hit('dum', 0.36), hit('tak', 0.13, 0.2), ...phrase(scene, [0, 2, 4], 0.1, 0.17)],
 
+  /** تركس: the crown comes down on whoever has the kingdom now. */
+  crowned: (scene) => [hit('dum', 0.3), hit('tak', 0.12, 0.17), hit('dum', 0.34, 0.34), ...phrase(scene, [0, 2, 4, 7], 0.1, 0.12, 0.6)],
+
   /** Online: the turn has come. */
   turn: (scene) => phrase(scene, [4, 7], 0.12, 0.13),
   /** Online: the last seconds, `value` left, each a little higher. */

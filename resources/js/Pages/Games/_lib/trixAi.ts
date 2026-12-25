@@ -3,26 +3,18 @@
 // policy — duck the trick, shed the contract's penalty card onto someone else —
 // and the التركس contract has its own, aiming to empty the hand fast.
 //
-// `teams` (the فريقين mode) is what the partner-awareness is for: a partner who
+// `teams` (the شراكة mode) is what the partner-awareness is for: a partner who
 // is already winning the trick is spared rather than fed a penalty card.
 
-import { SUITS, type Card } from '@/Domain/games/cards';
+import type { Card } from '@/Domain/games/cards';
 import { groupBySuit, highest, lowest, power } from './cardGames/hand';
 import { hasSuit, trickWinner, type Seat } from './cardGames/trick';
-import { legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
+import { isPenalty, legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
 
 type AvoidDeal = Exclude<TrixDeal, { contract: 'trix' }>;
 type ShedDeal = Extract<TrixDeal, { contract: 'trix' }>;
-type ContractId = TrixDeal['contract'];
 
 const partnerOf = (seat: Seat): Seat => (seat + 2) % TRIX_PLAYERS;
-
-function isPenalty(card: Card, contract: ContractId): boolean {
-  if (contract === 'queens') return card.rank === 12;
-  if (contract === 'diamonds') return card.suit === 'D';
-  if (contract === 'kingOfHearts') return card.id === 'H13';
-  return false;
-}
 
 /** The card to play, or null when there is nothing to do but pass (التركس only). */
 export function choosePlay(deal: TrixDeal, seat: Seat, options: TrixOptions): Card | null {
@@ -34,7 +26,7 @@ export function choosePlay(deal: TrixDeal, seat: Seat, options: TrixOptions): Ca
   return followAvoid(deal, seat, legal, options.teams);
 }
 
-function leadAvoid(legal: Card[], contract: ContractId): Card {
+function leadAvoid(legal: Card[], contract: Contract): Card {
   const safe = legal.filter((card) => !isPenalty(card, contract));
   return lowest(safe.length > 0 ? safe : legal);
 }
@@ -65,35 +57,30 @@ export function chooseContractFor(hands: Card[][], seat: Seat, remaining: Contra
   return remaining.toSorted((a, b) => fit(hands[seat], b) - fit(hands[seat], a))[0];
 }
 
-/** How well a hand suits a contract — also used to hint a human king. */
+/** What the thirteen cards of an ordinary hand add up to. */
+const ORDINARY_HAND = 104;
+
+/**
+ * The points a hand is likely to bring its king over an ordinary hand under the
+ * same contract, so a contract that always costs and one that always pays can be
+ * compared. Measured over 24,000 deals played out by this file's own players: low
+ * cards duck, a queen in the hand is one more to lose, diamonds and شيخ الكبة in
+ * the hand can be thrown on somebody else, and the twos and threes go down last
+ * in التركس. app/Support/Cards/TrixAi.php has the same numbers.
+ */
 export function fit(hand: Card[], contract: Contract): number {
-  const bySuit = groupBySuit(hand);
-  const rankSum = hand.reduce((sum, card) => sum + power(card), 0);
+  const above = hand.reduce((sum, card) => sum + power(card), 0) - ORDINARY_HAND;
 
   switch (contract) {
     case 'queens':
-      return -25 * hand.filter((card) => card.rank === 12).length - rankSum / 20;
+      return -0.85 * above - 5 * (hand.filter((card) => card.rank === 12).length - 1);
     case 'diamonds':
-      return -10 * hand.filter((card) => card.suit === 'D').length - rankSum / 20;
-    case 'kingOfHearts':
-      return (hand.some((card) => card.id === 'H13') ? -75 : 0) - bySuit.H.length * 2;
+      return -1.35 * above + 5 * (hand.filter((card) => card.suit === 'D').length - 3.25);
     case 'tricks':
-      return -rankSum / 4;
+      return -2 * above;
+    case 'kingOfHearts':
+      return -0.7 * above + (hand.some((card) => card.id === 'H13') ? 13.5 : -4.5);
     default:
-      return 10 * SUITS.reduce((sum, suit) => sum + longestRun(bySuit[suit]), 0) - rankSum / 40;
+      return 32 * (2 - hand.filter((card) => power(card) <= 3).length);
   }
-}
-
-/** The longest set of consecutive ranks in one suit — a rough shed potential. */
-function longestRun(cards: Card[]): number {
-  const powers = [...new Set(cards.map(power))].sort((a, b) => a - b);
-  let best = 0;
-  let run = 0;
-  let previous = -2;
-  for (const p of powers) {
-    run = p === previous + 1 ? run + 1 : 1;
-    previous = p;
-    best = Math.max(best, run);
-  }
-  return best;
 }

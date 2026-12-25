@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Suit } from '@/Domain/games/cards';
 import {
+  CONTRACTS,
   DEFAULT_TRIX,
   beginDeal,
   chooseContract,
@@ -43,6 +44,18 @@ function seeded(seed: number): () => number {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
   };
+}
+
+/** Every seat plays like the computer, to the end of the deal. */
+function playOut(deal: TrixDeal): TrixDeal {
+  let d = deal;
+  let guard = 0;
+  while (d.phase !== 'complete' && guard++ < 500) {
+    const seat = d.contract === 'trix' ? d.turn : d.round.turn;
+    const play = choosePlay(d, seat, DEFAULT_TRIX);
+    d = play ? playCard(d, seat, play) : pass(d, seat);
+  }
+  return d;
 }
 
 describe('avoidance play', () => {
@@ -120,20 +133,45 @@ describe('choosing a contract', () => {
     const chosen = chooseContractFor([clean, dirty, clean, dirty], 0, ['queens', 'diamonds', 'tricks', 'kingOfHearts', 'trix']);
     expect(['queens', 'diamonds', 'tricks', 'kingOfHearts', 'trix']).toContain(chosen);
   });
+
+  it('does not open every kingdom with the same contract', () => {
+    const random = seeded(41);
+    const opened = Array.from({ length: 400 }, () => {
+      const game = beginDeal(createGame(DEFAULT_TRIX, random), random);
+      return chooseContractFor(game.hands!, kingOf(game), game.remaining);
+    });
+    for (const contract of CONTRACTS) {
+      const share = opened.filter((name) => name === contract).length / opened.length;
+      expect(share, contract).toBeGreaterThan(0.01);
+      expect(share, contract).toBeLessThan(0.6);
+    }
+  });
+
+  it('keeps التركس for a hand without small cards, and names اللطوش on a hand full of them', () => {
+    const middle = [9, 10, 11, 12, 13].flatMap((rank) => [card(rank, 'S'), card(rank, 'D')]).concat([card(8, 'C'), card(9, 'C'), card(10, 'C')]);
+    const small = [2, 3, 4, 5].flatMap((rank) => [card(rank, 'S'), card(rank, 'H'), card(rank, 'C')]).concat(card(6, 'D'));
+    expect(chooseContractFor([middle], 0, CONTRACTS)).toBe('trix');
+    expect(chooseContractFor([small], 0, CONTRACTS)).toBe('tricks');
+  });
+
+  it('is worth something to be the king', () => {
+    const random = seeded(7);
+    let earned = 0;
+    for (let i = 0; i < 120; i++) {
+      let game = createGame(DEFAULT_TRIX, random);
+      const king = kingOf(game);
+      while (game.kingdom === 0) {
+        game = beginDeal(game, random);
+        game = chooseContract(game, chooseContractFor(game.hands!, king, game.remaining));
+        game = finishDeal({ ...game, deal: playOut(game.deal!) });
+      }
+      earned += game.scores[king];
+    }
+    expect(earned / 120).toBeGreaterThan(20);
+  });
 });
 
 describe('a whole session', () => {
-  function playDeal(deal: TrixDeal): TrixDeal {
-    let d = deal;
-    let guard = 0;
-    while (d.phase !== 'complete' && guard++ < 500) {
-      const seat = d.contract === 'trix' ? d.turn : d.round.turn;
-      const play = choosePlay(d, seat, DEFAULT_TRIX);
-      d = play ? playCard(d, seat, play) : pass(d, seat);
-    }
-    return d;
-  }
-
   function session(seed: number, options: TrixOptions = DEFAULT_TRIX): TrixGame {
     let game = createGame(options, seeded(seed));
     let guard = 0;
@@ -141,7 +179,7 @@ describe('a whole session', () => {
       game = beginDeal(game, seeded(seed * 7919 + guard));
       const contract = chooseContractFor(game.hands!, kingOf(game), game.remaining);
       game = chooseContract(game, contract);
-      game = finishDeal({ ...game, deal: playDeal(game.deal!) });
+      game = finishDeal({ ...game, deal: playOut(game.deal!) });
     }
     return game;
   }
