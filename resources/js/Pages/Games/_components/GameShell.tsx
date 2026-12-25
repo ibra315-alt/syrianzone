@@ -49,6 +49,10 @@ interface Props {
   children: React.ReactNode;
 }
 
+// On phones a game with four buttons sets them tighter, so they stay on one row.
+const FOUR_ON_ONE_ROW =
+  'max-sm:has-[>:nth-child(4)]:gap-1 max-sm:[&:has(>:nth-child(4))>button]:gap-1 max-sm:[&:has(>:nth-child(4))>button]:px-2 max-sm:[&:has(>:nth-child(4))>button]:text-[11.5px] max-sm:[&:has(>:nth-child(4))>button>svg]:size-3.5';
+
 // Chrome shared by every /games/<slug> page: a back link to the hub, the game
 // title, a rules button, the focus toggle, whatever buttons the game portals in,
 // and the game itself. Keeping this out of each game means a new subgame gets
@@ -96,38 +100,39 @@ export default function GameShell({
             />
           )}
 
-          <div className={`game-heading ${fit ? 'mb-2' : 'mb-5'} flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2`}>
+          <div className={`game-heading ${fit ? 'mb-2' : 'mb-5'} flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 max-sm:gap-x-2`}>
             {!focus && (
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-border/60 bg-card/60">
                 <Icon className="h-7 w-7" />
               </span>
             )}
             {subtitle && !focus ? (
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-sm:flex-auto">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight">{title}</h1>
                 <p className="mt-0.5 text-sm font-medium text-muted-foreground">{subtitle}</p>
               </div>
             ) : (
-              <h1 className={focus ? "sr-only" : "min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight"}>{title}</h1>
+              <h1 className={focus ? "sr-only" : "min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight max-sm:flex-auto"}>{title}</h1>
             )}
 
-            {/* Let the rules sit beside the title when they are the only action. */}
+            {/* On phones the rules and the focus toggle stay beside the title and the
+                game's own buttons take the row below; chess keeps one scrollable strip. */}
             <div
               className={`flex items-center gap-2 ${
                 focus
-                  ? 'ms-auto'
+                  ? 'ms-auto max-sm:[&>button:first-of-type]:ms-auto'
                   : scrollActionsOnMobile
                     ? 'ms-auto justify-end max-sm:has-[>div:not(:empty)]:w-full max-sm:has-[>div:not(:empty)]:justify-start'
-                    : 'w-full justify-end sm:w-auto'
+                    : ''
               } ${
                 scrollActionsOnMobile
                   ? 'min-w-0 max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:py-0.5 max-sm:no-scrollbar max-sm:[&_button]:whitespace-nowrap max-sm:[&_button]:px-2.5 max-sm:[&_button]:py-1.5 max-sm:[&_button]:text-[11.5px] max-sm:[&_button>svg]:size-3.5 max-sm:[&_button>svg]:shrink-0'
-                  : ''
+                  : 'max-sm:contents'
               }`}
             >
               <div
                 ref={setActions}
-                className={`flex flex-wrap items-center gap-2 ${scrollActionsOnMobile ? 'max-sm:contents' : ''}`}
+                className={`flex flex-wrap items-center gap-2 ${scrollActionsOnMobile ? 'max-sm:contents' : `max-sm:order-last max-sm:empty:hidden ${FOUR_ON_ONE_ROW}`}`}
               />
               {rules && (
                 <Dialog>

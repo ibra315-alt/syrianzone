@@ -594,6 +594,10 @@ uses). A game that owns its state portals its buttons in with
 `_components/HeaderPortal.tsx`; Solitaire puts its four actions there while
 keeping the clock/moves readouts on the page.
 
+On phones the rules and the focus toggle sit beside the title and the game's own
+buttons take the row below, set tighter when there are four; chess keeps its one
+scrollable strip (`scrollActionsOnMobile`).
+
 The strip also carries a **focus mode** toggle. Focus mode has to hide the
 navbar, which is a sibling of the page, so the state lives in
 `ConditionalLayout` and is provided through `Contexts/FocusModeContext`; `GameShell`
