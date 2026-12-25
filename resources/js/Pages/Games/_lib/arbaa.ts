@@ -11,6 +11,9 @@ export const ROWS = 6;
 export const CELLS = COLS * ROWS;
 
 export type Player = 1 | 2;
+
+/** What each side plays with, and what it is called when two friends share the device. */
+export const SWEET_NAME: Record<Player, string> = { 1: 'البرازق', 2: 'الغريبة' };
 export type Cell = 0 | Player;
 
 export interface ArbaaState {
