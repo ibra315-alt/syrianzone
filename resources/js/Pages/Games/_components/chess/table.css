@@ -3,7 +3,7 @@
    `--unit` is one square. The box is 8.84 squares wide: the board and a frame
    of 0.42 on every side (`MosaicFrame`). */
 .sz-duel__stage.sz-chess-table {
-    --row: clamp(3.25rem, 9cqh, 4.5rem);
+    --row: clamp(3.25rem, 10cqh, 4.75rem);
     --strip: 2.75rem;
     --unit: min(6rem, (100cqw - 1rem) / 8.84, (100cqh - 2 * var(--row) - var(--strip) - 1.2rem) / 8.84);
     --board: calc(var(--unit) * 8.84);
@@ -13,6 +13,13 @@
         'near near-taken' var(--row)
         'foot foot' var(--strip) / auto minmax(0, 1fr);
     padding: 0.35rem 0.5rem;
+}
+
+/* A plate and the light around it stay inside their row, clear of the moves. */
+@container duel (max-aspect-ratio: 0.999) {
+    .sz-duel__stage.sz-chess-table {
+        --face: calc(var(--row) - 1.1rem);
+    }
 }
 
 /* A king stands on a square of the board. */
