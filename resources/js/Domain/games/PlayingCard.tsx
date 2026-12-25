@@ -71,7 +71,7 @@ export default function PlayingCard({
 
   if (decorative) {
     return (
-      <div className={className} aria-hidden="true">
+      <div className={className} data-card={card.id} aria-hidden="true">
         {body}
       </div>
     );

@@ -27,6 +27,8 @@ export interface GameResult {
   streak: string | null;
   /** What the picture asks whoever gets it. */
   question: string;
+  /** What the link needs to open the same game: `?today`. */
+  query?: string;
 }
 
 interface ResultCardProps {
@@ -34,13 +36,15 @@ interface ResultCardProps {
   colours: WorldColours;
   /** The game's own drawing, large behind the result. */
   mark: React.ReactNode;
+  /** What was made, over the numbers, in a game nobody else sat at. */
+  scene?: React.ReactNode;
   format: ShareFrameFormat;
   cardRef: React.Ref<HTMLDivElement>;
 }
 
 /** A finished match as a picture to send: the table's colours, everyone who sat at it, and a dare. */
-export default function ResultCard({ result, colours, mark, format, cardRef }: ResultCardProps): React.ReactElement {
-  const { slug, won, headline, sides, streak, question } = result;
+export default function ResultCard({ result, colours, mark, scene, format, cardRef }: ResultCardProps): React.ReactElement {
+  const { slug, won, headline, sides, streak, question, query = '' } = result;
   const game = gameBySlug(slug);
   const story = format === 'story';
   const pair = sides.length === 2;
@@ -57,7 +61,7 @@ export default function ResultCard({ result, colours, mark, format, cardRef }: R
       ref={cardRef}
       themeId="nili-night"
       moduleLabel={game.title}
-      shareUrl={`syrian.zone${gameEntryHref(game)}`}
+      shareUrl={`syrian.zone${gameEntryHref(game)}${query}`}
       question={question}
       format={format}
       fixedSquare
@@ -78,6 +82,7 @@ export default function ResultCard({ result, colours, mark, format, cardRef }: R
         {mark}
       </div>
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: story ? 40 : 16, textAlign: 'center' }}>
+        {scene}
         <div style={{ ...display, fontSize: 56, lineHeight: '60px', color: won ? colours.lamp : colours.ink }}>{headline}</div>
         {streak && (
           <div style={{ padding: '4px 16px 6px', borderRadius: 999, backgroundColor: colours.lamp, color: colours.lampInk, fontSize: 18, fontWeight: 700 }}>{streak}</div>
@@ -86,7 +91,7 @@ export default function ResultCard({ result, colours, mark, format, cardRef }: R
           {sides.map((side) => (
             <div key={side.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <div style={{ display: 'flex' }}>
-                {side.mine && (
+                {side.mine && !scene && (
                   <div
                     style={{
                       ...display,
