@@ -1,0 +1,119 @@
+/* ---------------------------------------------------------------------------
+   Game worlds.
+
+   Each game plays in one colour that fills its whole page, the way a board has
+   its own box. A world is a fixed stage, independent of the reader's theme and
+   scheme (like `.sz-nights-stage` in app.css), so a table looks the same to
+   everyone sitting at it. It redefines the shared tokens inside `.sz-world`, so
+   every button, dialog and panel in it takes the world's colours by itself.
+
+   A world names seven colours, as HSL triplets:
+     ground / glow   the stage, dark at the edges and lit in the middle
+     deep            the band at the top that carries the title and the score
+     raised          a panel or a key standing on the ground
+     ink / soft      text, and text that matters less
+     lamp / lamp-ink the one bright colour: your side, whose turn, the next step
+
+   `world.test.ts` checks the contrast of every pair. */
+
+.sz-world--tarneeb {
+    --world-ground: 184 74% 15%;
+    --world-glow: 180 68% 27%;
+    --world-deep: 186 78% 9%;
+    --world-raised: 183 62% 19%;
+    --world-ink: 168 45% 96%;
+    --world-soft: 174 28% 77%;
+    --world-lamp: 43 96% 61%;
+    --world-lamp-ink: 186 80% 9%;
+}
+
+.sz-world--trix {
+    --world-ground: 292 38% 17%;
+    --world-glow: 300 34% 32%;
+    --world-deep: 290 44% 10%;
+    --world-raised: 295 32% 23%;
+    --world-ink: 310 45% 97%;
+    --world-soft: 304 24% 80%;
+    --world-lamp: 164 72% 68%;
+    --world-lamp-ink: 290 50% 10%;
+}
+
+.sz-world {
+    --background: var(--world-ground);
+    --foreground: var(--world-ink);
+    --card: var(--world-raised);
+    --card-foreground: var(--world-ink);
+    --popover: var(--world-raised);
+    --popover-foreground: var(--world-ink);
+    --primary: var(--world-lamp);
+    --primary-foreground: var(--world-lamp-ink);
+    --secondary: var(--world-raised);
+    --secondary-foreground: var(--world-ink);
+    --muted: var(--world-raised);
+    --muted-foreground: var(--world-soft);
+    --accent: var(--world-glow);
+    --accent-foreground: var(--world-ink);
+    --border: var(--world-soft) / 24%;
+    --input: var(--world-soft) / 34%;
+    --ring: var(--world-lamp);
+    /* The game's own icon is drawn with the brand's three. */
+    --sz-orbit: var(--world-ink);
+    --sz-bowl: var(--world-soft);
+    --sz-node: var(--world-lamp);
+
+    /* `@theme` resolves these on :root, so a scope has to restate them. */
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+    --color-popover: hsl(var(--popover));
+    --color-popover-foreground: hsl(var(--popover-foreground));
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+    --color-secondary: hsl(var(--secondary));
+    --color-secondary-foreground: hsl(var(--secondary-foreground));
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--accent-foreground));
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
+    --color-sz-orbit: hsl(var(--sz-orbit));
+    --color-sz-bowl: hsl(var(--sz-bowl));
+    --color-sz-node: hsl(var(--sz-node));
+
+    /* Something lands: quick out, a small overshoot, then still. */
+    --world-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+    --world-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page itself: lit from the middle of the table. */
+.sz-world--page {
+    background: radial-gradient(120% 75% at 50% 58%, hsl(var(--world-glow)) 0%, hsl(var(--world-ground)) 78%) hsl(var(--world-ground));
+}
+
+/* Nothing scrolls here, so no empty strip is kept for a scrollbar beside the colour. */
+html:has(.sz-world--fit) {
+    scrollbar-gutter: auto;
+}
+
+/* The band behind the title and the score. The table's cards slide out from under it. */
+.sz-world__band {
+    position: relative;
+    z-index: 2;
+    background: hsl(var(--world-deep));
+    border-end-start-radius: 1.5rem;
+    border-end-end-radius: 1.5rem;
+}
+
+/* A card's back in a world: its own colour, with the site's mark in the lamp's. */
+.sz-world .sz-card--back {
+    background: linear-gradient(150deg, hsl(var(--world-lamp)), color-mix(in srgb, hsl(var(--world-lamp)) 78%, hsl(var(--world-deep))));
+    border-color: hsl(var(--world-deep) / 0.55);
+    box-shadow: none;
+}
+
+.sz-world .sz-card--back::after {
+    background-color: hsl(var(--world-lamp-ink));
+}
