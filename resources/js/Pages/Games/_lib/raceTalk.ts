@@ -1,5 +1,5 @@
 import { KITCHEN, throwsAgain, unitOf } from './barsis';
-import { HOME, PIECES } from './ludo';
+import { HOME, PIECES, lostToSixes } from './ludo';
 import { thrown } from './raceMotion';
 import { isBarsis, type RaceState } from './raceText';
 import type { Talk } from './voices';
@@ -16,7 +16,7 @@ export function raceTalk(state: RaceState): Talk[] {
   if (throws) {
     if (seat === HUMAN) return [];
     if (isBarsis(state)) return throws.some(throwsAgain) ? [{ seat, moment: 'bigThrow', chance: 0.5 }] : [];
-    return throws[0] === 6 ? [{ seat, moment: 'six', chance: 0.25 }] : [];
+    return throws[0] === 6 && !lostToSixes(state) ? [{ seat, moment: 'six', chance: 0.25 }] : [];
   }
   const victims = [...new Set((last.captured ?? []).map((piece) => Math.floor(piece / PIECES)))].filter((victim) => victim !== HUMAN);
   if (last.captured?.length) {

@@ -76,8 +76,9 @@ final class LudoGame implements CardGame
     public function legal(array $state, int $seat): array
     {
         $mine = ! $this->isOver($state) && $state['turn'] === $seat;
+        $moves = $mine ? Ludo::legalMoves($state) : [];
 
-        return ['roll' => $mine && $state['phase'] === 'roll', 'moves' => $mine ? Ludo::legalMoves($state) : []];
+        return ['roll' => $mine && $moves === [], 'moves' => $moves];
     }
 
     public function view(array $state): array

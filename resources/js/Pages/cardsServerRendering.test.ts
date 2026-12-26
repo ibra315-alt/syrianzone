@@ -129,7 +129,7 @@ function raceTable(game: 'ludo' | 'barsis', status: CardTable['status']): CardTa
   const pieces = [0, 1, 2, 3].map(() => [-1, -1, -1, -1]);
   const state: LudoView | BarsisView =
     game === 'ludo'
-      ? { players: 4, pieces, turn: 1, phase: 'roll', roll: null, winner: null, last: { seat: 0, roll: 6, piece: 0, from: -1, to: 0, captured: [] } }
+      ? { players: 4, pieces, turn: 1, phase: 'roll', roll: null, sixes: 0, winner: null, last: { seat: 0, roll: 6, piece: 0, from: -1, to: 0, captured: [] } }
       : { players: 4, pieces, turn: 0, phase: 'move', throws: [1, 3], pool: [10, 1, 3], winner: null, last: { seat: 0, ups: [1, 3] } };
   return {
     ...tarneebTable(status),
