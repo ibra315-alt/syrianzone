@@ -30,6 +30,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/trix` | `Games/Trix/Index` | Playable (Trix vs three AI; single or coop; `?mode=online` opens the online lobby) |
 | GET | `/games/ludo` | `Games/Ludo/Index` | Playable (لودو: 2 to 4 players against the computer; `?mode=online` opens the online lobby) |
 | GET | `/games/barsis` | `Games/Barsis/Index` | Playable (برسيس: the cowrie-shell cross game, one against one or two teams of two, against the computer; `?mode=online` opens the online lobby) |
+| GET | `/games/microbus` | `Games/Microbus/Index` | Playable (ورا الشوفير: hands out the change on a Syrian microbus; one player, no online mode) |
 | GET | `/games/{tarneeb,trix}/play/{code}` | `Games/Cards/Online` | One online table, props `{table}` with the viewer's own hand only (`CardPageController@play`; 404 for an unknown code; noindex) |
 | GET | `/games/{ludo,barsis}/play/{code}` | `Games/Race/Online` | One online race table, props `{table}` (`CardPageController@play`; noindex) |
 | GET | `/games/{tarneeb,trix,ludo,barsis}/leaderboard` | `Games/Cards/Leaderboard` | The top 100 rated players of that game, props `{game, players}` (indexed) |
@@ -38,7 +39,7 @@ renders on the server like any other Inertia page.
 | GET | `/games/jisr` | `Games/Jisr/Index` | Playable (Jisr geographic bridge game from Syria to the world; MapLibre 2D/3D + precomputed graph) |
 | GET | `/aman/fakenews` | `FakeNewsTest/Index` | Moved under [Aman](aman.md) (`/games/fakenews` 301-redirects here); media-literacy & fake-news verification quiz (`FakeNewsTestController`, backed by `resources/data/fake-news-claims.json` and `/api/v1/fakenews/{stats,answer,result}`) |
 
-The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
+The classic arcade routes (`arbaa`, `2048`, `solitare`, `tarneeb`, `trix`, `ludo`, `barsis`, `microbus`) are public closures in `routes/web.php` with no middleware, no throttle and no auth gate — they are static shells, exactly like `/muslim`. `/aman/fakenews` (with `/games/fakenews` permanently redirecting) is served by `FakeNewsTestController@index` and records anonymous aggregate claim statistics via `/api/v1/fakenews/*`.
 
 The registry also carries `president`, which is `external` (hosted on another
 domain), so the hub opens it in a new tab and this app has no route for it.
@@ -433,6 +434,7 @@ resources/js/Pages/Games/
 ├── Solitare/Index.tsx           # page shell
 ├── Tarneeb/Index.tsx            # page shell
 ├── Trix/Index.tsx               # page shell
+├── Microbus/Index.tsx           # page shell
 ├── _components/
 │   ├── GameShell.tsx            # shared sub-page chrome: back link + title
 │   ├── hub/                     # the windows of the games page, and «دست اليوم» (hub.css)
@@ -459,6 +461,8 @@ resources/js/Pages/Games/
 │   ├── match/                   # the end of a match: score, place, new match, picture
 │   ├── cards/                   # the online lobby, waiting table and running table
 │   ├── race/                    # the boards of ludo and barsis, offline and online
+│   ├── Microbus.tsx             # the bus: which of its screens is open
+│   ├── microbus/                # its seats, shelf, cars, album and ending (§5a)
 │   └── table.css                # the shared .sz-tbl stage
 └── _lib/
     ├── cardDisplay.ts           # the large-card display preference
@@ -506,6 +510,7 @@ resources/js/Pages/Games/
     ├── tarneebAi.ts             # tarneeb bidding and play heuristics (no React)
     ├── trix.ts                  # trix contracts, kingdom and scoring (no React)
     ├── trixAi.ts                # trix contract choice and play (no React)
+    ├── microbus/                # the bus: rules, words, street, horns and engine (§5a)
     └── scores.ts                # localStorage records
 ```
 
@@ -840,6 +845,7 @@ license. Four files, from the ground up:
   | Chess | hijaz | a low oud | a study |
   | Solitaire | kurd | oud | a courtyard |
   | 2048 | rast | a music box | a stone khan |
+  | The microbus | bayati | a bell | a small room |
 
   A game that is not in the list is heard at the card table. A loss is always
   told in saba, the scale of sad songs.
@@ -859,6 +865,9 @@ their animations, so change both together.
 The computer players are heard too: `playWords` mumbles as long as the line in
 the bubble, in that player's own voice, rising for a question. No words are
 spoken.
+
+The microbus has more to say than a table: its horns, engine, cassette and hen are
+made in `_lib/microbus/`, and leave through the same desk and the same mute.
 
 Nothing sounds before the player's first tap or key, as browsers require. One
 button in the header mutes every game, and the choice is kept on the device
@@ -1026,6 +1035,42 @@ orange on it, so the state of the game can be read from across the room.
 - **The cards are `dir="ltr"`** even though the page is RTL: a deal is read left
   to right.
 
+## 5a. The microbus (ورا الشوفير)
+
+The seat behind the driver of a Syrian microbus. Passengers hand their fare
+forward, and the player hands the change back.
+
+- **The rules** (`_lib/microbus/ride.ts`) know nothing of a screen. `Ride` is
+  ticked with the seconds that have passed and is told what the player touched;
+  what happened is in its events, which `take()` empties. `money.ts` decides
+  which payments a fare allows: never a change of 5 or 15, because no notes of
+  the new lira make them. `chance.ts` is where a test puts its own numbers.
+- **One more thing a line.** A line is one governorate, and `paceOf(line, level)`
+  in `levels.ts` says how it goes. After the first line of «عالرايق», which is
+  practice, each brings something new: stops, a hen on the loose, sleepers,
+  bumps. The other two levels start further on. Nothing new comes while the
+  player is busy (`busy`), as long as the line brings one thing at a time.
+- **Three mistakes** and the driver puts the player off: a passenger who waited
+  too long, or change that was too much. Too little costs only time. A line that
+  is finished, or ten right in a row, gives one back.
+- **`scene.ts` stands between the ride and the page**: what people say, what is
+  heard, what flies and what is being taught, on one clock. `useRide` runs it and
+  stops it behind a dialog or when the page is hidden. A line of talk is never
+  something the player must understand; that is said plainly.
+- **The words** are in `writings.ts` (what is painted on cars; honk at one to
+  keep it in the album) and `talk.ts` (what is said in the bus). Both leave out
+  politics and insults. A writing carries its own width in pixels, so
+  a new one is measured first.
+- **The street is one canvas** behind everything (`painter.ts`, `street.ts`,
+  `landmarks.ts`, `light.ts`), with something everybody knows of each governorate
+  at its end and its own hour of the day. People, seats, notes and every button
+  are elements over it, so the keyboard and a screen reader reach them.
+- **Keys**: 1 to 6 for the notes, Escape for the open hand, H or space for the
+  horn.
+- **Three sheets of style**: `microbus.css` (the bus), `shelf.css` (the shelf
+  with the notes) and `sheets.css` (the start, the album, the end). The page is a
+  size container named `bus`; a low, wide one puts the shelf beside the seats.
+
 ## 6. Storage
 
 Device-local only, under the `sz-games-record-<slug>` localStorage keys
@@ -1034,7 +1079,10 @@ users share one store, and clearing site data clears the records. The keys are
 namespaced away from `sz-muslim-*`, which is the only family the login
 settings-sync engine walks. `recordResult(slug, value, compare)` takes
 `higher` (2048's best score) or `lower` (solitaire's best time) and reports
-whether the run set a record, so the UI can say so.
+whether the run set a record, so the UI can say so. The microbus has a record for
+each of its levels, and keeps the city, the level, the album and what the player
+has learned under `sz-games-save-microbus`; `readKept` takes a value it does not
+know for a new one.
 
 ## 7. The games page
 
@@ -1044,14 +1092,17 @@ it changes when the game does.
 
 - **The scenes** (`_components/hub/scenes.tsx`) are drawn with the same
   components as the tables: `PlayingCard`, `Face`, `BarsisCloth`, `LudoGlass`,
-  `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. They are `aria-hidden`; the
+  `ChessPiece`, `Disc`, `OrangeTree`, `SoapPicture`. The microbus's street is made
+  of pictures (`public/assets/games/microbus`), since its drawings are too heavy
+  to load for a tile. They are `aria-hidden`; the
   link is named by the title and what the device knows.
 - **Every length in a scene is in `cqw` or `cqh`** of its window, so it is the
   same picture at any size. The name stands on a solid sill under the window:
   nothing is written over a picture.
 - **The layout** (`hub.css`) is two columns on a phone and four from 48rem, in
-  rows of one unit. A short tile is two units and a tall one four. The order in
-  `WORLDS` is the one in which they close without a gap.
+  rows of one unit. A short tile is two units and a tall one four, and the
+  microbus crosses the page on a street of its own. The order in `WORLDS` is the
+  one in which they close without a gap.
 - **What the device remembers** (`_lib/hubFacts.ts`) is one fact a game: a saved
   run to go on with, or else the wins, the best score or the best time. A game
   nothing is known about says nothing. It is read after the page has mounted, so
