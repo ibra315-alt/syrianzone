@@ -9,7 +9,7 @@
 import { SUITS, type Card } from '@/Domain/games/cards';
 import { groupBySuit, highest, lowest, power } from './cardGames/hand';
 import { hasSuit, trickWinner, type Seat } from './cardGames/trick';
-import { canDouble, doublable, doubleCards, isPenalty, legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
+import { CONTRACTS, canDouble, doublable, doubleCards, isPenalty, legalPlays, TRIX_PLAYERS, type Contract, type TrixDeal, type TrixOptions } from './trix';
 
 type AvoidDeal = Exclude<TrixDeal, { contract: 'trix' }>;
 type ShedDeal = Extract<TrixDeal, { contract: 'trix' }>;
@@ -83,9 +83,19 @@ export function doubleForComputers(deal: TrixDeal, reader?: Seat): TrixDeal {
     .reduce<TrixDeal>((next, seat) => doubleCards(next, seat, chooseDoubles(next, seat)), deal);
 }
 
-/** The contract the kingdom holder should name for this hand. */
+/** The twos and threes, the last cards to go down in التركس. */
+const smallCards = (hand: Card[]): number => hand.filter((card) => power(card) <= 3).length;
+
+/**
+ * The contract the kingdom holder should name for this hand. With all five still to
+ * name, التركس waits unless the hand has no small card at all: on points alone it
+ * would open one kingdom in three.
+ */
 export function chooseContractFor(hands: Card[][], seat: Seat, remaining: Contract[]): Contract {
-  return remaining.toSorted((a, b) => fit(hands[seat], b) - fit(hands[seat], a))[0];
+  const hand = hands[seat];
+  const waits = remaining.length === CONTRACTS.length && smallCards(hand) > 0;
+  const open = waits ? remaining.filter((contract) => contract !== 'trix') : remaining;
+  return open.toSorted((a, b) => fit(hand, b) - fit(hand, a))[0];
 }
 
 /** What the thirteen cards of an ordinary hand add up to. */
@@ -114,6 +124,6 @@ export function fit(hand: Card[], contract: Contract): number {
     case 'kingOfHearts':
       return -1.1 * above + (hand.some((card) => card.id === 'H13') ? 8 + 88 * doubled : -19);
     default:
-      return 32 * (2 - hand.filter((card) => power(card) <= 3).length);
+      return 32 * (2 - smallCards(hand));
   }
 }

@@ -7,6 +7,7 @@ import { SUIT_NAME_AR, cardName, type Card, type Suit } from '@/Domain/games/car
 import type { CardGameSlug, CardTable, CardTableSummary, TarneebView, TrixContractId, TrixView } from '@/Domain/cards/types';
 import { power } from './cardGames/hand';
 import { bothNames, castName, toName } from './cast';
+import { tarneebScore, teamOf } from './tarneeb';
 import { CONTRACT_INFO } from './trix';
 
 export { formatCountdown, isLive, isNewer, RESULT_LABEL } from './arbaaOnline';
@@ -130,6 +131,13 @@ export function msUntil(iso: string | null, now: number, skew: number): number |
 
 export function isTarneeb(table: CardTable): table is CardTable & { game: 'tarneeb'; state: TarneebView | null } {
   return table.game === 'tarneeb';
+}
+
+/** The two totals as the table shows them: the server adds a finished round only when it deals the next. */
+export function tarneebTotals({ match, round }: TarneebView, over: boolean): number[] {
+  if (!over || round.declarer === null || round.high_bid === null) return match.scores;
+  const brought = tarneebScore(round.high_bid, teamOf(round.declarer), round.tricks);
+  return match.scores.map((score, team) => score + brought[team]);
 }
 
 export function isTrix(table: CardTable): table is CardTable & { game: 'trix'; state: TrixView | null } {

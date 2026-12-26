@@ -38,6 +38,7 @@ import { TABLE_NAMES, bothNames } from '../_lib/cast';
 import { describeTarneeb } from '../_lib/describeTarneeb';
 import { useShownTrick } from '../_lib/useShownTrick';
 import { useSoundOn } from '../_lib/useSoundOn';
+import { points } from '../_lib/points';
 import { useBanter, useImpatience } from '../_lib/useBanter';
 import { useFocusRescue } from '../_lib/useFocusRescue';
 import { useHandPlay } from '../_lib/useHandPlay';
@@ -202,8 +203,8 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
       <div role="status" className="sr-only">{announcement}</div>
       <TableMenu
         scores={[
-          { label: 'لنا', value: match.scores[you], ours: true },
-          { label: 'لهم', value: match.scores[them] },
+          { label: 'لنا', value: points(match.scores[you]), ours: true },
+          { label: 'لهم', value: points(match.scores[them]) },
           { label: 'الهدف', value: match.options.target },
           { label: 'الدست', value: over ? match.round : match.round + 1 },
         ]}
@@ -301,8 +302,8 @@ export default function Tarneeb({ menu }: { menu?: React.ReactNode }) {
                   won: matchWon,
                   headline: matchWon ? `غلبنا ${RIVALS}!` : `غلبونا ${RIVALS}`,
                   sides: [
-                    { name: `أنا و${TABLE_NAMES[2]}`, total: String(match.scores[you]), faces: [2], mine: true },
-                    { name: RIVALS, total: String(match.scores[them]), faces: [1, 3] },
+                    { name: `أنا و${TABLE_NAMES[2]}`, total: points(match.scores[you]), faces: [2], mine: true },
+                    { name: RIVALS, total: points(match.scores[them]), faces: [1, 3] },
                   ],
                   question: matchWon ? 'مين بيغلبهن؟' : 'مين بياخد بتارنا؟',
                 }}
@@ -387,10 +388,10 @@ export function TarneebRules() {
         </li>
         <li>يبدأ الطالب باللعب، ويجب أن تتبع اللون إن كان معك؛ وإن لم يكن معك فيجوز أن تلعب أي ورقة.</li>
         <li>الطرنيب يأكل أي ورقة، وإن لم يُلعَب طرنيب تأكل أعلى ورقة من اللون المطلوب.</li>
-        <li>إن أكل فريق الطالب عدد الأكلات الذي طلبه سجّل عدد ما أكل، وإن قصّر سجّل الخصوم قيمة الطلب.</li>
+        <li>إن أكل فريق الطالب ما طلبه أو أكثر سجّل عدد ما أكل. وإن قصّر خسر قيمة طلبه، وسجّل الخصوم عدد ما أكلوا.</li>
         <li>
-          الكبوت: من يطلب 13 ويأخذها كلها سجّل 26، وإن فشل خسر 16 وسجّل الخصوم ضعف أكلاتهم. ومن يأخذ
-          الأكلات الثلاث عشرة على طلب أقل يُكافأ بثلاث نقاط زيادة.
+          الكبوت: من يطلب 13 ويأخذها كلها سجّل 26، وإن فشل خسر 16 وسجّل الخصوم ضعف أكلاتهم. وأي فريق
+          يأخذ الأكلات الثلاث عشرة على طلب أقل يسجّل 16.
         </li>
         <li>أول فريق يبلغ 41 نقطة يفوز بالمباراة.</li>
         <li>

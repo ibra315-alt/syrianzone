@@ -282,6 +282,34 @@
     text-align: center;
 }
 
+/* ---- In the result ------------------------------------------------------ */
+/* The queens stand two by two where four do not fit in a line. */
+.sz-dbl__settled {
+    --mark: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.1rem;
+    max-width: 22rem;
+}
+
+.sz-dbl__by {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 9rem;
+}
+
+.sz-dbl__by > .sz-dbl__mark {
+    flex: none;
+}
+
+.sz-dbl__by > bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* Where the words of the player at the top go over their cards, they come first. */
 @container (max-aspect-ratio: 1/1) {
     .sz-tbl__seat--n:has(> .sz-tbl__says) .sz-dbl__open {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CardTable } from '@/Domain/cards/types';
-import { cardOf, describeChange, doublesText, endText, screenPosition, seatAt, sortHand, statusText, unitName, unitOf } from './cardOnline';
+import type { CardTable, TarneebView } from '@/Domain/cards/types';
+import { cardOf, describeChange, doublesText, endText, screenPosition, seatAt, sortHand, statusText, tarneebTotals, unitName, unitOf } from './cardOnline';
 
 const base = (over: Partial<CardTable> = {}): CardTable => ({
   code: 'abcd1234',
@@ -92,5 +92,19 @@ describe('card online helpers', () => {
     const shown = base({ version: 3, state: { ...view, deal: { ...asked, phase: 'playing', doubled } }, turn: 0 });
     expect(describeChange(mine, shown)).toBe('دبلك: Q بستوني (♠)، دبل هادي: Q كبة (♥)، دورك');
     expect(doublesText([])).toBe('بلا دبل');
+  });
+});
+
+describe('the totals of a tarneeb table', () => {
+  const view = (over: Partial<TarneebView['round']>) =>
+    ({ match: { scores: [12, 5] }, round: { declarer: 0, high_bid: 9, tricks: [7, 6], ...over } }) as unknown as TarneebView;
+
+  it('count the round on show, which the server adds only when it deals the next', () => {
+    expect(tarneebTotals(view({}), true)).toEqual([3, 11]);
+    expect(tarneebTotals(view({}), false)).toEqual([12, 5]);
+  });
+
+  it('stay as they were when everybody passed', () => {
+    expect(tarneebTotals(view({ declarer: null, high_bid: null, tricks: [0, 0] }), true)).toEqual([12, 5]);
   });
 });

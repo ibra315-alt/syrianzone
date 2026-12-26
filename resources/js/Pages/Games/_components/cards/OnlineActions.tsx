@@ -9,6 +9,7 @@ import { useSoundOn } from '../../_lib/useSoundOn';
 import Bidding from '../table/Bidding';
 import ContractPicker from '../table/ContractPicker';
 import DealScores from '../table/DealScores';
+import { SettledDoubles } from '../table/Doubling';
 import TrumpPicker from '../table/TrumpPicker';
 
 /** The last seconds of a turn, when the clock lights up. */
@@ -81,13 +82,13 @@ export function KingPanel({ table, busy, timeLeft, send, king }: PanelProps & { 
 interface RoundResultProps {
   table: CardTable;
   round: TarneebView['round'];
-  scores: TarneebView['match']['scores'];
+  totals: readonly number[];
   /** The two sides in the band's order, with their names. */
   sides: { unit: number; label: string }[];
 }
 
 /** How a tarneeb round went, while the table waits to deal the next. */
-export function RoundResult({ table, round, scores, sides }: RoundResultProps): React.ReactElement {
+export function RoundResult({ table, round, totals, sides }: RoundResultProps): React.ReactElement {
   const { declarer, high_bid: high } = round;
   if (declarer === null || high === null) {
     return (
@@ -107,16 +108,23 @@ export function RoundResult({ table, round, scores, sides }: RoundResultProps): 
         {mine ? 'طلبك' : <>طلب <bdi>{seatName(table, declarer)}</bdi></>} {high}، والأكلات {took}
         {took === TARNEEB_HAND && ' · كبوت!'}
       </p>
-      <DealScores rows={sides.map(({ unit, label }) => ({ name: label, brought: points[unit], total: scores[unit] }))} />
+      <DealScores rows={sides.map(({ unit, label }) => ({ name: label, brought: points[unit], total: totals[unit] }))} />
     </div>
   );
 }
 
+interface DealResultProps {
+  deal: NonNullable<TrixView['deal']>;
+  doubles: React.ComponentProps<typeof SettledDoubles>['doubles'];
+  rows: React.ComponentProps<typeof DealScores>['rows'];
+}
+
 /** What a تركس deal brought, while the table waits to deal the next. */
-export function DealResult({ deal, rows }: { deal: NonNullable<TrixView['deal']>; rows: React.ComponentProps<typeof DealScores>['rows'] }): React.ReactElement {
+export function DealResult({ deal, doubles, rows }: DealResultProps): React.ReactElement {
   return (
     <div className="sz-tbl__result">
       <p className="sz-tbl__result-title">{CONTRACT_NAME[deal.contract]}</p>
+      <SettledDoubles doubles={doubles} />
       <DealScores rows={rows} />
     </div>
   );

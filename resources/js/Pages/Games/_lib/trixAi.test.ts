@@ -181,6 +181,19 @@ describe('choosing a contract', () => {
     }
   });
 
+  it('opens a kingdom with التركس only on a hand without a two or a three', () => {
+    const random = seeded(17);
+    for (let i = 0; i < 400; i++) {
+      const game = beginDeal(createGame(DEFAULT_TRIX, random), random);
+      const hand = game.hands![kingOf(game)];
+      if (hand.some((c) => c.rank === 2 || c.rank === 3)) expect(chooseContractFor(game.hands!, kingOf(game), CONTRACTS)).not.toBe('trix');
+    }
+    // One small card: it waits while everything is still to name, and is the best of what is left after.
+    const one = [9, 10, 11, 12, 13].flatMap((rank) => [card(rank, 'S'), card(rank, 'D')]).concat([card(3, 'C'), card(12, 'C'), card(12, 'H')]);
+    expect(chooseContractFor([one], 0, CONTRACTS)).not.toBe('trix');
+    expect(chooseContractFor([one], 0, CONTRACTS.filter((name) => name !== 'tricks'))).toBe('trix');
+  });
+
   it('keeps التركس for a hand without small cards, and names اللطوش on a hand full of them', () => {
     const middle = [9, 10, 11, 12, 13].flatMap((rank) => [card(rank, 'S'), card(rank, 'D')]).concat([card(8, 'C'), card(9, 'C'), card(10, 'C')]);
     const small = [2, 3, 4, 5].flatMap((rank) => [card(rank, 'S'), card(rank, 'H'), card(rank, 'C')]).concat(card(6, 'D'));
