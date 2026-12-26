@@ -14,7 +14,7 @@ export default function DailyTile({ day, daily }: { day: string | null; daily: D
   const done = daily?.today ?? null;
   const streak = daysText(daily?.days ?? 0);
   return (
-    <Link href="/games/solitaire?today" {...openWorld()} className="sz-hub__tile sz-hub__daily sz-world sz-world--solitare">
+    <Link href="/games/solitaire?today" {...openWorld('solitare')} className="sz-hub__tile sz-hub__daily sz-world sz-world--solitare">
       <span className="sz-hub__scene" aria-hidden="true">
         <span className="sz-hub__orchard">
           {SUITS.map((suit, i) => (

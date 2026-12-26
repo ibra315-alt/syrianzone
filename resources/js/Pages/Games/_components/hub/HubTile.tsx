@@ -23,7 +23,7 @@ export default function HubTile({ slug, tall, fact }: HubTileProps): React.React
   return (
     <Link
       href={gameEntryHref(game)}
-      {...openWorld()}
+      {...openWorld(slug)}
       className={cn('sz-hub__tile sz-world', `sz-world--${slug} sz-hub__tile--${slug}`, tall && 'sz-hub__tile--tall')}
     >
       <span className="sz-hub__scene" dir="ltr" aria-hidden="true">
