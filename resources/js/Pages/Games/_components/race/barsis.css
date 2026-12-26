@@ -163,14 +163,8 @@
 
 /* A short phone: under a smaller face the words still end above the pieces. */
 @container race (max-height: 27rem) and (max-aspect-ratio: 1/1) {
-    .sz-race--barsis .sz-place__face {
-        width: 2.1rem;
-        height: 2.1rem;
-    }
-
-    .sz-race--barsis .sz-place__fuse {
-        width: 2.4rem;
-        height: 2.4rem;
+    .sz-race--barsis .sz-place {
+        --face: 2.1rem;
     }
 
     .sz-race--barsis .sz-place .sz-place__says {

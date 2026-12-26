@@ -203,6 +203,7 @@
 
 /* ---- The players --------------------------------------------------------- */
 .sz-place {
+    --face: 2.6rem;
     position: absolute;
     display: flex;
     flex-direction: column;
@@ -257,8 +258,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
+    width: var(--face);
+    height: var(--face);
     border-radius: 50%;
     overflow: hidden;
     border: 0.18rem solid var(--own);
@@ -282,8 +283,8 @@
     position: absolute;
     right: 0.05rem;
     top: 0.05rem;
-    width: 2.9rem;
-    height: 2.9rem;
+    width: calc(var(--face) + 0.3rem);
+    height: calc(var(--face) + 0.3rem);
     transform: rotate(-90deg);
 }
 
@@ -394,7 +395,7 @@
 
 .sz-place--1 .sz-place__says,
 .sz-place--2 .sz-place__says {
-    top: 3.6rem;
+    top: calc(var(--face) + 1rem);
 }
 
 .sz-place--1 .sz-place__says::before,
@@ -564,5 +565,32 @@
     .sz-bar--race * {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+/* ---- A large table has room for larger players ---------------------------- */
+@container race (min-width: 64rem) and (min-height: 40rem) and (min-aspect-ratio: 6/5) {
+    .sz-race .sz-place {
+        --face: 3.75rem;
+    }
+
+    .sz-race .sz-place__plate {
+        gap: 0.65rem;
+        font-size: 1.125rem;
+    }
+
+    .sz-race .sz-place--0 .sz-place__plate,
+    .sz-race .sz-place--1 .sz-place__plate {
+        padding-left: 1.2rem;
+    }
+
+    .sz-race .sz-place--2 .sz-place__plate,
+    .sz-race .sz-place--3 .sz-place__plate {
+        padding-right: 1.2rem;
+    }
+
+    .sz-race .sz-place__home {
+        width: 0.8rem;
+        height: 0.8rem;
     }
 }

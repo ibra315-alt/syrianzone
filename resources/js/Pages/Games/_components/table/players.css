@@ -312,3 +312,25 @@
         transform: scale(0.94);
     }
 }
+
+/* A large table has room for larger players. */
+@container (min-width: 64rem) and (min-height: 40rem) {
+    .sz-tbl .sz-tbl__stage {
+        --face: 3.25rem;
+    }
+
+    .sz-tbl .sz-tbl__plate {
+        gap: 0.55rem;
+        padding-inline-end: 1rem;
+        font-size: 1.0625rem;
+    }
+
+    .sz-tbl .sz-tbl__crown {
+        top: -0.75rem;
+        width: 1.9rem;
+    }
+
+    .sz-tbl .sz-tbl__says {
+        font-size: 1.0625rem;
+    }
+}

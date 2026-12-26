@@ -351,14 +351,8 @@
         padding-right: 0.5rem;
     }
 
-    .sz-race--ludo .sz-place__face {
-        width: 2.1rem;
-        height: 2.1rem;
-    }
-
-    .sz-race--ludo .sz-place__fuse {
-        width: 2.4rem;
-        height: 2.4rem;
+    .sz-race--ludo .sz-place {
+        --face: 2.1rem;
     }
 
     .sz-race--ludo .sz-place__homes {
@@ -368,6 +362,23 @@
     .sz-race--ludo .sz-place__home {
         width: 0.5rem;
         height: 0.5rem;
+    }
+}
+
+/* On a phone set to enlarge pages the name takes the whole plate; the pieces that
+   are home still show in the middle of the board. */
+@container race (max-width: 17rem) {
+    .sz-race--ludo .sz-race__stage {
+        --die: 2.5rem;
+    }
+
+    .sz-race--ludo .sz-place {
+        --face: 1.8rem;
+        width: calc(50cqw - var(--die) - 0.6rem);
+    }
+
+    .sz-race .sz-place__homes {
+        display: none;
     }
 }
 
@@ -426,5 +437,11 @@
 
     .sz-place--3:has(> .sz-place__says) ~ .sz-die--3 {
         --down: calc(var(--by) + var(--bh) - var(--row) - var(--die) - 3.4rem);
+    }
+}
+
+@container race (min-width: 64rem) and (min-height: 40rem) and (min-aspect-ratio: 6/5) {
+    .sz-race--ludo .sz-race__stage {
+        --row: 4.75rem;
     }
 }
