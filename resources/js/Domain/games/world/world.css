@@ -224,6 +224,14 @@ html:has(.sz-world--fit) {
     scrollbar-gutter: auto;
 }
 
+/* A phone set to enlarge pages leaves a window this narrow. There the table keeps
+   a height it can be played at, and the page scrolls after all. */
+@media (width < 17rem) and (orientation: portrait) {
+    .sz-world--fit {
+        min-height: 34rem;
+    }
+}
+
 /* As in an app: a pull at the edge does not reload the page in the middle of a match. */
 html:has(.sz-world--fit) {
     overscroll-behavior: none;

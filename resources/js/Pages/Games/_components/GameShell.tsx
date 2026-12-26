@@ -38,6 +38,8 @@ interface Props {
    * card tables and map games use `default` (76rem).
    */
   width?: Extract<ShellWidth, 'narrow' | 'default'>;
+  /** The game shows its score (`ScorePortal`) from the first screen, so the header keeps the place for it before the game has started. */
+  scored?: boolean;
   /** The game's rules, shown behind a "القوانين" button when supplied. */
   rules?: React.ReactNode;
   /**
@@ -65,7 +67,7 @@ const FOUR_ON_ONE_ROW =
 // In a world the header is one row on a phone: every action is a round icon that
 // keeps its name for screen readers and as a tooltip.
 const ICONS_ON_PHONES =
-  'ms-auto phone:gap-0.5 phone:[&_button]:size-10 phone:[&_button]:justify-center phone:[&_button]:rounded-full phone:[&_button]:border-0 phone:[&_button]:bg-transparent phone:[&_button]:p-0 phone:[&_button]:text-foreground phone:[&_button>svg]:size-5 phone:[&_button>span]:sr-only phone:[&_a]:size-10 phone:[&_a]:justify-center phone:[&_a]:rounded-full phone:[&_a]:border-0 phone:[&_a]:bg-transparent phone:[&_a]:p-0 phone:[&_a]:text-foreground phone:[&_a>svg]:size-5 phone:[&_a>span]:sr-only phone:-me-2.5 max-[23.4rem]:gap-0 max-[23.4rem]:[&_button]:size-9 max-[23.4rem]:[&_a]:size-9';
+  'ms-auto phone:gap-0.5 phone:[&_button]:size-10 phone:[&_button]:justify-center phone:[&_button]:rounded-full phone:[&_button]:border-0 phone:[&_button]:bg-transparent phone:[&_button]:p-0 phone:[&_button]:text-foreground phone:[&_button>svg]:size-5 phone:[&_button>span]:sr-only phone:[&_a]:size-10 phone:[&_a]:justify-center phone:[&_a]:rounded-full phone:[&_a]:border-0 phone:[&_a]:bg-transparent phone:[&_a]:p-0 phone:[&_a]:text-foreground phone:[&_a>svg]:size-5 phone:[&_a>span]:sr-only phone:-me-2.5 max-[21rem]:[&_button]:size-9! max-[21rem]:[&_a]:size-9!';
 
 // Chrome shared by every /games/<slug> page: a back link to the hub, the game
 // title, a rules button, the focus toggle, whatever buttons the game portals in,
@@ -76,6 +78,7 @@ export default function GameShell({
   palette = '',
   world = false,
   width = 'narrow',
+  scored = false,
   rules,
   fit,
   hideFocusToggle = false,
@@ -140,7 +143,7 @@ export default function GameShell({
             <p className="mt-0.5 text-sm font-medium text-muted-foreground">{subtitle}</p>
           </div>
         ) : (
-          <h1 className={focus ? "sr-only" : cn('min-w-0 flex-1 font-display text-2xl font-extrabold tracking-tight', title.length > 8 && 'max-[24rem]:text-base max-[24rem]:leading-tight', world ? 'lg:flex-none sideways:flex-none' : 'max-sm:flex-auto')}>{title}</h1>
+          <h1 className={focus ? "sr-only" : cn('flex-1 font-display text-2xl font-extrabold tracking-tight', title.length > 8 && 'max-[24rem]:text-base max-[24rem]:leading-tight', world ? 'min-w-min lg:flex-none sideways:flex-none' : 'min-w-0 max-sm:flex-auto')}>{title}</h1>
         )}
 
         {/* On phones the rules and the focus toggle stay beside the title and the
@@ -183,7 +186,7 @@ export default function GameShell({
             </HeaderButton>
           )}
         </div>
-        {world && <div ref={setScore} className="w-full min-w-0 empty:hidden lg:w-auto lg:flex-1 sideways:w-auto sideways:flex-1" />}
+        {world && <div ref={setScore} className={cn('w-full min-w-0 lg:w-auto lg:flex-1 sideways:w-auto sideways:flex-1', scored ? 'min-h-12' : 'empty:hidden')} />}
       </div>
     </>
   );

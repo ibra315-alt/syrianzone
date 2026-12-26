@@ -118,7 +118,7 @@ export default function OnlineRoom({ online, signedIn, rules, startText, childre
   const started = status !== 'waiting' && status !== 'cancelled' && table.state !== null;
   return (
     <MainLayout>
-      <GameShell slug={game} width="default" rules={rules} fit={started} world trail={[{ label: 'طاولة أونلاين' }]}>
+      <GameShell slug={game} width="default" rules={rules} fit={started} scored={started} world trail={[{ label: 'طاولة أونلاين' }]}>
         <HeaderPortal>
           <HeaderButton icon={Share2} onClick={() => void share(table)} title={status === 'waiting' ? 'نسخ رابط الدعوة أو مشاركته' : 'مشاركة رابط الطاولة'}>
             {status === 'waiting' ? 'رابط الدعوة' : 'مشاركة'}

@@ -7,7 +7,7 @@ import Solitaire, { SolitaireRules } from '../_components/Solitaire';
 export default function Index(): React.ReactElement {
   return (
     <MainLayout>
-      <GameShell slug="solitare" world fit width="default" rules={<SolitaireRules />}>
+      <GameShell slug="solitare" world fit scored width="default" rules={<SolitaireRules />}>
         <Solitaire />
       </GameShell>
     </MainLayout>
