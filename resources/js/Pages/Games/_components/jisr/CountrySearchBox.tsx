@@ -175,7 +175,8 @@ export default function CountrySearchBox({
                   id={`${listId}-opt-${entity.id}`}
                   role="option"
                   aria-selected={isActive}
-                  onMouseEnter={() => {
+                  // Moving, not entering: the list opens under a resting mouse, and that is not a choice.
+                  onMouseMove={() => {
                     keyboardNavRef.current = false;
                     setActiveIndex(index);
                   }}
