@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { LudoView, RaceGameSlug, RaceMove } from '@/Domain/cards/types';
 import { cn } from '@/Lib/utils';
 import { playSound } from '../../_lib/gameSounds';
-import { PIECES } from '../../_lib/ludo';
+import { PIECES, lostToSixes } from '../../_lib/ludo';
 import { thrown } from '../../_lib/raceMotion';
 import { homeCounts, isBarsis, poolGroups, type RaceState } from '../../_lib/raceText';
 import { raceView } from '../../_lib/raceView';
@@ -107,6 +107,7 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
   const pool = isBarsis(state) && !ups ? state.pool : [];
   const roll = isBarsis(state) ? null : ((state as LudoView).last?.roll ?? 6);
   const mayRoll = free && canRoll;
+  const sixes = !isBarsis(state) && !settled && lostToSixes(state);
   useSoundOn(roll === null ? 0 : throws, 'dice', { value: roll ?? 0 });
   useEffect(() => playSound('open'), [match]);
   const moodOf = (seat: number): Mood => (line?.seat === seat ? (line.sour ? 'sad' : 'happy') : (moods?.[seat] ?? 'calm'));
@@ -182,6 +183,12 @@ export default function RaceTable({ game, motion, seats, mySeat, turn, canRoll, 
             </div>
           )}
 
+          {/* The live region says it in full. */}
+          {sixes && !note && (
+            <p className="sz-race__note sz-race__note--sixes" dir="rtl" aria-hidden="true">
+              ثالث ستة، راح الدور
+            </p>
+          )}
           {note && (
             <div className="sz-race__note" dir="rtl">
               {note}

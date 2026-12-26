@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as barsis from './barsis';
 import * as ludo from './ludo';
-import { DIE_MS, FLIGHT_MS, THROW_MS, caughtUp, raceKey, settle, settleMs, showState, still, thrown, walkMs, walksBetween } from './raceMotion';
+import { DIE_MS, FLIGHT_MS, THROW_MS, caughtUp, raceKey, settle, settleMs, showState, still, throwBetween, thrown, walkMs, walksBetween } from './raceMotion';
 
 const board = (pieces: number[][]): ludo.LudoState => ({ ...ludo.createGame(2), pieces });
 
@@ -61,6 +61,14 @@ describe('what moves on a race board', () => {
     const twice = ludo.roll(once, 6);
     expect(raceKey(twice)).toBe(raceKey(once));
     expect(settleMs(once, twice)).toBe(settleMs(stuck, once));
+  });
+
+  it('throws a third six that opens no move too, and leaves time to read why the turn went', () => {
+    const twice = ludo.roll(ludo.roll(board([[53, 56, 56, 56], [-1, -1, -1, -1]]), 6), 6);
+    const lost = ludo.roll(twice, 6);
+    expect(lost.turn).toBe(1);
+    expect(throwBetween(twice, lost)).toEqual([6]);
+    expect(settleMs(twice, lost)).toBeGreaterThan(settleMs(ludo.createGame(2), ludo.roll(ludo.createGame(2), 3)));
   });
 
   it('never makes a long walk last', () => {

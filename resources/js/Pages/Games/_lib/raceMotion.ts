@@ -4,13 +4,15 @@
 
 import type { RaceState } from './raceText';
 import { isBarsis } from './raceText';
-import { PIECES } from './ludo';
+import { PIECES, lostToSixes } from './ludo';
 
 /** One throw of the shells: they tumble, then their name stands for a moment. */
 export const THROW_MS = 1_450;
 /** The die rolls, then its number stands for a moment; longer when it opens no move. */
 export const DIE_MS = 850;
 const NO_MOVE_MS = 450;
+/** A third six passes the turn: long enough to read why. */
+const SIXES_MS = 1_650;
 /** A captured piece on its way back to where it started. */
 export const FLIGHT_MS = 480;
 /** The board is still for this long before anyone plays on. */
@@ -36,7 +38,8 @@ export function thrown(state: RaceState): number[] | null {
 
 /** The throw that led from one state to the next, if one did. A second six that opens no move leaves the same state again. */
 export function throwBetween(prev: RaceState, next: RaceState): number[] | null {
-  const around = JSON.stringify(prev.last) === JSON.stringify(next.last) && raceKey(prev) !== raceKey(next);
+  const third = !isBarsis(next) && lostToSixes(next);
+  const around = !third && JSON.stringify(prev.last) === JSON.stringify(next.last) && raceKey(prev) !== raceKey(next);
   return around ? null : thrown(next);
 }
 
@@ -70,6 +73,7 @@ export function settleMs(prev: RaceState, next: RaceState): number {
   const throws = throwBetween(prev, next);
   if (throws) {
     if (isBarsis(next)) return throws.length * THROW_MS;
+    if (lostToSixes(next)) return DIE_MS + SIXES_MS;
     return DIE_MS + (next.phase === 'move' ? 0 : NO_MOVE_MS);
   }
   const ends = walksBetween(prev, next).map(({ delay, ms }) => delay + ms);

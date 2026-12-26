@@ -439,6 +439,19 @@
     translate: -50% -50%;
 }
 
+/* Once the die has stopped on the third six: why the turn goes. */
+.sz-race__note--sixes {
+    pointer-events: none;
+    animation: sz-note-sixes 260ms var(--world-ease) 760ms backwards;
+}
+
+@keyframes sz-note-sixes {
+    from {
+        scale: 0.8;
+        opacity: 0;
+    }
+}
+
 /* ---- The end ------------------------------------------------------------- */
 /* Everyone's four pieces, whoever won first in the lamp's colour. */
 .sz-stand {

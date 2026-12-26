@@ -3,7 +3,7 @@
 
 import type { BarsisEvent, CardTable, LudoEvent } from '@/Domain/cards/types';
 import { formatArabicCount, type ArabicCountForms } from '@/Lib/arabicCount';
-import { HOME, type LudoState } from './ludo';
+import { HOME, lostToSixes, type LudoState } from './ludo';
 import { KHAL, KITCHEN, THROW_NAMES, THROW_STEPS, hasKhal, type BarsisState } from './barsis';
 import { awayText, endText, seatName } from './cardOnline';
 
@@ -48,8 +48,8 @@ function barsisText(event: BarsisEvent, who: Who): string {
   return `${who === null ? 'حجرك' : `حجر ${who}`} ${where}${captured.length > 0 ? `، وأكل ${formatArabicCount(captured.length, STONES)}` : ''}`;
 }
 
-function ludoText({ piece, roll, from, to, captured }: LudoEvent, who: Who, stuck: boolean): string {
-  if (piece === null) return `${who === null ? 'رميتك' : `رمية ${who}`}: ${roll}${stuck ? '، ولا حركة' : ''}`;
+function ludoText({ piece, roll, from, to, captured }: LudoEvent, who: Who, after: string): string {
+  if (piece === null) return `${who === null ? 'رميتك' : `رمية ${who}`}: ${roll}${after}`;
   const where = to === HOME ? 'وصلت إلى النهاية' : from === -1 ? 'خرجت من البيت' : `مشت ${formatArabicCount(roll, SQUARES)}`;
   return `${who === null ? 'قطعتك' : `قطعة ${who}`} ${where}${captured.length > 0 ? `، وأعادت ${formatArabicCount(captured.length, PIECES)} إلى البيت` : ''}`;
 }
@@ -60,7 +60,8 @@ export function eventText(state: RaceState, names: string[], me: number | null =
   if (!last) return '';
   const who = last.seat === me ? null : (names[last.seat] ?? '');
   if (isBarsis(state)) return barsisText(last as BarsisEvent, who);
-  return ludoText(last as LudoEvent, who, state.phase !== 'move');
+  const stuck = lostToSixes(state) ? ' للمرة الثالثة على التوالي، فانتقل الدور' : '، ولا حركة';
+  return ludoText(last as LudoEvent, who, state.phase === 'move' ? '' : stuck);
 }
 
 /** The last action of a state that came after another; the same throw twice is told as such, or a screen reader stays silent. */

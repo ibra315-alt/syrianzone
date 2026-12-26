@@ -48,6 +48,12 @@ describe('race wording', () => {
     expect(describeRace(once, twice, ['أنت', 'رامي'])).toBe('مرة أخرى، رميتك: 6، ولا حركة');
   });
 
+  it('says why a third six passes the turn', () => {
+    const names = ['أنت', 'رامي'];
+    const twice = { ...ludo.createGame(2), pieces: [[4, -1, -1, -1], [-1, -1, -1, -1]], sixes: 2 };
+    expect(describeRace(twice, ludo.roll(twice, 6), names)).toBe('رميتك: 6 للمرة الثالثة على التوالي، فانتقل الدور');
+  });
+
   it('tells the reader online when the computer has their seat', () => {
     const seat = (n: number, away = false): CardTable['seats'][number] => ({ seat: n, player: null, bot: false, away });
     const table = (away: boolean): CardTable =>
