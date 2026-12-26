@@ -39,19 +39,17 @@ describe('the scales', () => {
 });
 
 describe('the sounds of a game', () => {
-  it('are loud enough to hear and never so loud they crackle, in every game', () => {
-    for (const world of SOUND_WORLDS) {
-      for (const sound of GAME_SOUNDS) {
-        const notes = notesOf(world, sound, { value: 4, force: 1, pan: 0.4 });
-        // The deal is the opening of a card table.
-        if (sound === 'open' && (world === 'tarneeb' || world === 'trix')) {
-          expect(notes).toEqual([]);
-          continue;
-        }
-        const loudest = peak(heard(notes));
-        expect(loudest, `${world} ${sound}`).toBeGreaterThan(0.04);
-        expect(loudest, `${world} ${sound}`).toBeLessThan(0.95);
+  it.each(SOUND_WORLDS)('are loud enough to hear and never so loud they crackle in %s', (world) => {
+    for (const sound of GAME_SOUNDS) {
+      const notes = notesOf(world, sound, { value: 4, force: 1, pan: 0.4 });
+      // The deal is the opening of a card table.
+      if (sound === 'open' && (world === 'tarneeb' || world === 'trix')) {
+        expect(notes).toEqual([]);
+        continue;
       }
+      const loudest = peak(heard(notes));
+      expect(loudest, `${world} ${sound}`).toBeGreaterThan(0.04);
+      expect(loudest, `${world} ${sound}`).toBeLessThan(0.95);
     }
   });
 

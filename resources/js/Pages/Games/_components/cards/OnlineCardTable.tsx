@@ -6,11 +6,12 @@ import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
 import { readLargeCards } from '../../_lib/cardDisplay';
 import { useCardFlight } from '../../_lib/cardFlight';
-import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, seatAt, seatName, sortHand, statusText, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
+import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, screenPosition, seatAt, seatName, sortHand, statusText, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
 import { points as pointsText, signedPoints } from '../../_lib/points';
 import { teamOf } from '../../_lib/tarneeb';
-import { TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
+import { CONTRACT_INFO, TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
 import { useCardDrag } from '../../_lib/useCardDrag';
+import { useDoubling } from '../../_lib/useDoubling';
 import { useFocusRescue } from '../../_lib/useFocusRescue';
 import { slapsFeared, slapsTrump } from '../../_lib/slaps';
 import { useShownTrick } from '../../_lib/useShownTrick';
@@ -19,6 +20,7 @@ import { bidMoment } from '../../_lib/gameSounds';
 import { useSoundOn } from '../../_lib/useSoundOn';
 import ContractBar from '../table/ContractBar';
 import ContractMark from '../table/ContractMark';
+import { DoublePanel, DoubleReveal, OpenDoubles } from '../table/Doubling';
 import Lanes from '../table/Lanes';
 import Face, { type Mood } from '../table/Face';
 import { CardGhost, SEAT_POSITIONS, TableHand, TableSeat } from '../table/TableParts';
@@ -59,14 +61,20 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
 
   const hand = useMemo(() => sortHand(game, table.hand ?? []), [game, table.hand]);
   const trick = useShownTrick(round?.trick ?? deal?.trick ?? [], round?.last_trick ?? deal?.last_trick ?? null);
-  const legalIds = new Set(busy ? [] : (legal?.cards ?? []));
+  const doubles = (deal?.doubled ?? []).map((double) => ({ ...double, card: cardOf(double.card) }));
+  const doubling = useDoubling(
+    active && deal && deal.phase !== 'doubling' ? `${trix?.kingdom}${deal.contract}` : null,
+    doubles,
+    !!deal && (deal.trick.length > 0 || deal.last_trick !== null),
+  );
+  const legalIds = new Set(busy || doubling.revealing ? [] : (legal?.cards ?? []));
   const lead = trick.plays[0] && cardOf(trick.plays[0].card).suit;
   const slapped = round ? slapsTrump(round.trump, lead, round.tricks[0] + round.tricks[1]) : deal ? slapsFeared(deal.contract) : undefined;
 
   const said = round?.actions.at(-1);
   useSoundOn(round?.actions.length, said && 'pass' in said ? 'pass' : 'bid', bidMoment(said, BOLD, me ?? 0));
   useSoundOn(round?.trump ?? (deal && `${trix?.kingdom}${deal.contract}`), 'named');
-  useSoundOn(active && me !== null && table.turn === me, 'turn');
+  useSoundOn(active && me !== null && (table.turn === me || !!legal?.doubles.length), 'turn');
   useSoundOn(!!table.result && me !== null && !viewerWon(table), 'loss');
 
   const { depart, departure } = useCardFlight();
@@ -93,7 +101,11 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
   const lanes = active && deal?.contract === 'trix' && !roundOver ? deal : null;
   const auction = active && (round?.phase === 'bidding' || round?.phase === 'trump') ? round : null;
   const kingPicks = active && !!legal && legal.contracts.length > 0;
-  const centred = !active || roundOver || auction !== null || !!trix?.choosing;
+  /** The viewer's king or queens, while they may still be doubled. */
+  const toDouble = active && me !== null && !table.seats[me].away ? (legal?.doubles ?? []).map(cardOf) : [];
+  const doublingNow = toDouble.length > 0 || doubling.revealing;
+  const lifted = new Set([...toDouble, ...(doubling.revealing ? doubles.filter(({ seat }) => seat === me).map(({ card }) => card) : [])].map(({ id }) => id));
+  const centred = !active || roundOver || auction !== null || !!trix?.choosing || doublingNow;
 
   /** What stands by a seat's name. */
   const seatNote = (seat: number): React.ReactNode => {
@@ -135,7 +147,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
   const seatPlate = (position: number) => {
     const seat = seatAt(position, me);
     const entry = table.seats[seat];
-    const turn = active && table.turn === seat;
+    const turn = active && table.turn === seat && !doubling.revealing;
     const note = seatNote(seat);
     return (
       <TableSeat
@@ -157,6 +169,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
         note={note ?? undefined}
         noteKey={`${entry.away}${auction?.actions.length}${deal?.points?.[seat]}${lanes?.out.includes(seat)}`}
         turn={turn}
+        open={active && !roundOver && <OpenDoubles cards={doubling.openAt(seat)} />}
         fuse={turn && timeLeft !== null && !entry.bot && !entry.away ? timeLeft / TURN_MS : undefined}
       />
     );
@@ -216,7 +229,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
       )}
 
       <div className="sz-tbl" dir="ltr">
-        <div className={cn('sz-tbl__stage', (lanes || kingPicks || roundOver || !active || (round?.phase === 'trump' && legal?.trump)) && 'sz-tbl__stage--open',
+        <div className={cn('sz-tbl__stage', (lanes || kingPicks || doublingNow || roundOver || !active || (round?.phase === 'trump' && legal?.trump)) && 'sz-tbl__stage--open',
             (roundOver || hand.length === 0) && 'sz-tbl__stage--bare', me === null && 'sz-tbl__stage--watch')}>
           {active && round?.trump && !roundOver && (
             <div key={round.trump} className="sz-tbl__emblem">
@@ -247,6 +260,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
                   sweeping={trick.sweeping}
                   large={large}
                   slapped={slapped}
+                  doubled={doubling.sealed}
                   taken={round && trick.winner !== null && teamOf(trick.winner) === teamOf(me ?? 0) ? round.tricks[teamOf(me ?? 0)] : 0}
                   departure={departure}
                 />
@@ -272,6 +286,21 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
               <AuctionPanel table={table} busy={busy} timeLeft={timeLeft} send={send} round={auction} />
             ) : trix?.choosing ? (
               <KingPanel table={table} busy={busy} timeLeft={timeLeft} send={send} king={trix.king} />
+            ) : deal && toDouble.length > 0 ? (
+              <DoublePanel
+                cards={toDouble}
+                worth={CONTRACT_INFO[deal.contract].worth}
+                large={large}
+                disabled={busy}
+                clock={<TurnClock ms={timeLeft} />}
+                onSay={(cards) => send({ type: 'double', cards })}
+              />
+            ) : doubling.revealing ? (
+              <DoubleReveal
+                shown={doubles.map(({ seat, card }) => ({ card, position: SEAT_POSITIONS[screenPosition(seat, me)], name: seat === me ? 'أنت' : seatName(table, seat) }))}
+                large={large}
+                onSkip={doubling.skip}
+              />
             ) : legal?.pass ? (
               <>
                 <button type="button" disabled={busy} onClick={() => send({ type: 'pass' })} className="sz-tbl__go">
@@ -282,7 +311,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             ) : (
               <>
                 <p>{legal && legal.cards.length > 0 ? 'دورك — نزّل ورقة' : statusText(table)}</p>
-                {legal && legal.cards.length > 0 && <TurnClock ms={timeLeft} />}
+                {(!!legal?.cards.length || deal?.phase === 'doubling') && <TurnClock ms={timeLeft} />}
               </>
             )}
           </div>
@@ -290,13 +319,22 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
           {viewerWon(table) && <WinBurst marks={SUITS.map((suit) => <SuitMark key={suit} suit={suit} />)} />}
 
           {me !== null && (
-            <TableHand cards={roundOver ? [] : hand} large={large} legalIds={legalIds} selected={selected} onPress={startDrag} onTap={tapCard} />
+            <TableHand
+              cards={roundOver ? [] : hand}
+              large={large}
+              legalIds={legalIds}
+              selected={selected}
+              doubled={doubling.sealed}
+              lifted={lifted}
+              onPress={startDrag}
+              onTap={tapCard}
+            />
           )}
         </div>
       </div>
 
       <OnlineFoot table={table} signedIn={signedIn} syncError={syncError} />
-      {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} />}
+      {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} doubled={doubling.sealed.has(drag.payload.id)} />}
     </div>
   );
 }

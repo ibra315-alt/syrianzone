@@ -19,6 +19,8 @@ interface PlayingCardProps {
   large?: boolean;
   picked?: boolean;
   hinted?: boolean;
+  /** تركس: worth twice, with a gold coin on it (`table/doubling.css`). */
+  doubled?: boolean;
   /** Extra classes for a board-specific state (a legal-to-play glow, say). */
   className?: string;
   onClick?: () => void;
@@ -41,6 +43,7 @@ export default function PlayingCard({
   large,
   picked,
   hinted,
+  doubled,
   className: extra,
   onClick,
   onDoubleClick,
@@ -53,11 +56,11 @@ export default function PlayingCard({
   const className = `sz-card sz-card--face ${large ? 'sz-card--large' : ''} ${isRed(card) ? 'sz-card--red' : 'sz-card--black'} ${
     interactive ? 'cursor-grab active:cursor-grabbing' : ''
   } ${picked ? 'sz-card--picked' : ''} ${hinted ? 'sz-card--hinted' : ''} ${
-    dropTarget ? 'sz-card--drop' : ''
-  } ${extra ?? ''}`;
+    doubled ? 'sz-card--doubled' : ''
+  } ${dropTarget ? 'sz-card--drop' : ''} ${extra ?? ''}`;
 
   // The picked state is exposed by aria-pressed, so the name does not repeat it.
-  const accessibleLabel = cardName(card);
+  const accessibleLabel = `${cardName(card)}${doubled ? '، دبل' : ''}`;
 
   const body = (
     <span aria-hidden="true" className="contents">

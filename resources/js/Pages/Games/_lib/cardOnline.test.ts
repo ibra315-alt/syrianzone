@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CardTable } from '@/Domain/cards/types';
-import { cardOf, describeChange, endText, screenPosition, seatAt, sortHand, statusText, unitName, unitOf } from './cardOnline';
+import { cardOf, describeChange, doublesText, endText, screenPosition, seatAt, sortHand, statusText, unitName, unitOf } from './cardOnline';
 
 const base = (over: Partial<CardTable> = {}): CardTable => ({
   code: 'abcd1234',
@@ -70,10 +70,27 @@ describe('card online helpers', () => {
   });
 
   it('announces the other seats\' cards, never the viewer\'s own', () => {
-    const deal = { contract: 'queens' as const, phase: 'playing' as const, turn: 2, trick: [{ seat: 0, card: 'S2' }], last_trick: null, taken: [0, 0, 0, 0], laid: {}, out: [], points: [0, 0, 0, 0] };
+    const deal = { contract: 'queens' as const, phase: 'playing' as const, turn: 2, trick: [{ seat: 0, card: 'S2' }], last_trick: null, taken: [0, 0, 0, 0], doubled: [], laid: {}, out: [], points: [0, 0, 0, 0] };
     const view = { teams: false, kingdom: 0, king: 0, scores: [0, 0, 0, 0], remaining: [], choosing: false, history: [], deal, hand_sizes: [12, 13, 13, 13], last_deal: null };
     const prev = base({ state: view, turn: 1 });
     const next = base({ version: 2, state: { ...view, deal: { ...deal, trick: [...deal.trick, { seat: 1, card: 'S5' }] } }, turn: 2 });
     expect(describeChange(prev, next)).toBe('هادي: 5 بستوني (♠)');
+  });
+
+  it('keeps the doubling secret until all have said, then tells whose cards count twice', () => {
+    const asked = { contract: 'queens' as const, phase: 'doubling' as const, turn: 0, trick: [], last_trick: null, taken: [0, 0, 0, 0], doubled: [], laid: {}, out: [], points: [0, 0, 0, 0] };
+    const view = { teams: false, kingdom: 0, king: 0, scores: [0, 0, 0, 0], remaining: [], choosing: false, history: [], deal: asked, hand_sizes: [13, 13, 13, 13], last_deal: null };
+    const legal = { cards: [], doubles: ['S12'], bids: [], contracts: [], pass: false, trump: false, roll: false, moves: [] };
+    const named = base({ state: { ...view, deal: null, choosing: true }, turn: 0 });
+    const waiting = base({ version: 2, state: view, turn: null });
+    expect(statusText(waiting)).toBe('التدبيل…');
+    expect(describeChange(named, waiting)).toBe('الطلب البنات، الملك sami');
+    const mine = base({ version: 2, state: view, turn: null, legal });
+    expect(describeChange(named, mine)).toBe('الطلب البنات، الملك sami، دبل؟ Q بستوني (♠)');
+    expect(describeChange(mine, waiting)).toBe('');
+    const doubled = [{ seat: 0, card: 'S12', held: true }, { seat: 1, card: 'H12', held: true }];
+    const shown = base({ version: 3, state: { ...view, deal: { ...asked, phase: 'playing', doubled } }, turn: 0 });
+    expect(describeChange(mine, shown)).toBe('دبلك: Q بستوني (♠)، دبل هادي: Q كبة (♥)، دورك');
+    expect(doublesText([])).toBe('بلا دبل');
   });
 });

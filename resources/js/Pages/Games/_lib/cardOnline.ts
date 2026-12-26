@@ -65,6 +65,20 @@ export function unitName(table: Pick<CardTableSummary, 'seats' | 'status' | 'tea
   return unitsOf(table)[unit].map((seat) => seatName(table, seat)).reduce(bothNames);
 }
 
+/** What a holder hears when they are asked. */
+export const doubleQuestion = (cards: readonly Card[]): string => `دبل؟ ${cards.map(cardName).join('، ')}`;
+
+/** What everyone hears once the doubled cards are shown. The viewer's own come without a name. */
+export function doublesText(doubles: readonly { card: Card; name: string | null }[]): string {
+  if (doubles.length === 0) return 'بلا دبل';
+  return doubles.map(({ card, name }) => `${name === null ? 'دبلك' : `دبل ${name}`}: ${cardName(card)}`).join('، ');
+}
+
+/** What the table shows to everyone who is not asked, while the holders say in secret. */
+export const DOUBLING_TEXT = 'التدبيل…';
+
+const isDoubling = (table: CardTable): boolean => isTrix(table) && table.state?.deal?.phase === 'doubling';
+
 /** The status line, worded for the viewer. */
 export function statusText(table: CardTable): string {
   if (table.status === 'waiting') {
@@ -72,7 +86,7 @@ export function statusText(table: CardTable): string {
   }
   if (table.status !== 'active') return endText(table);
   const turn = table.turn;
-  if (turn === null) return 'انتهى الدست، يُوزَّع الورق بعد لحظات…';
+  if (turn === null) return isDoubling(table) ? DOUBLING_TEXT : 'انتهى الدست، يُوزَّع الورق بعد لحظات…';
   if (turn === table.my_seat) {
     if (table.seats[turn].away) return 'دورك، والحاسوب يلعب عنك حتى تعود.';
     return 'دورك';
@@ -160,10 +174,12 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     if (after.trump && (!sameRound || before.trump !== after.trump)) parts.push(`الطرنيب ${SUIT_NAME_AR[after.trump]}`);
   }
   if (isTrix(next) && next.state?.deal) {
+    const { deal } = next.state;
     const before = (prev.state as TrixView | null)?.deal;
-    if (!before || before.contract !== next.state.deal.contract) {
-      parts.push(`الطلب ${CONTRACT_NAME[next.state.deal.contract]}، الملك ${seatName(next, next.state.king)}`);
+    if (!before || before.contract !== deal.contract) {
+      parts.push(`الطلب ${CONTRACT_NAME[deal.contract]}، الملك ${seatName(next, next.state.king)}`);
     }
+    if (isDoubling(prev) && !isDoubling(next)) parts.push(doublesText(deal.doubled.map(({ seat, card }) => ({ card: cardOf(card), name: seat === me ? null : seatName(next, seat) }))));
   }
 
   const prevPlays = trickPlays(prev);
@@ -173,6 +189,8 @@ export function describeChange(prev: CardTable | null, next: CardTable): string 
     if (play.seat !== me) parts.push(`${seatName(next, play.seat)}: ${cardName(cardOf(play.card))}`);
   }
 
+  const mine = next.legal?.doubles ?? [];
+  if (mine.length > 0 && !prev.legal?.doubles.length) parts.push(doubleQuestion(mine.map(cardOf)));
   if (next.status === 'active' && next.turn === me && prev.turn !== me) parts.push('دورك');
   parts.push(awayText(prev, next));
   if (prev.status === 'active' && next.status !== 'active') parts.push(endText(next));

@@ -19,8 +19,9 @@
     box-shadow: 0 0 0 0.15rem hsl(var(--world-lamp));
 }
 
-/* Kings and only kings, at every table and in its band. */
+/* The crown, at every table and in its band, and the coin on a doubled card. */
 .sz-tbl,
+.sz-tbl__ghost,
 .sz-bar {
     --sz-gold: #ffc93c;
 }

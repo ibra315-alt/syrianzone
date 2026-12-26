@@ -14,6 +14,11 @@ final class TrixAi
     /** What the thirteen cards of an ordinary hand add up to. */
     private const ORDINARY_HAND = 104;
 
+    /** Small cards of its suit behind a card before doubling it, and with another suit nearly empty. */
+    private const SAFE_BEHIND = 3;
+
+    private const ENOUGH_WITH_A_SHORT_SUIT = 2;
+
     /**
      * The card to play, or null when the only move is to pass (trix contract).
      *
@@ -55,6 +60,35 @@ final class TrixAi
     }
 
     /**
+     * The cards the computer doubles.
+     *
+     * @param  Deal  $deal
+     * @return list<string>
+     */
+    public static function chooseDoubles(array $deal, int $seat): array
+    {
+        $hand = $deal['hands'][$seat];
+
+        return array_values(array_filter(Trix::doublable($deal, $seat), fn (string $card) => self::worthDoubling($hand, $card)));
+    }
+
+    /**
+     * Whether a card in this hand is likely to end with somebody else, so
+     * doubling it pays. `_lib/trixAi.ts` says where the numbers come from.
+     *
+     * @param  list<string>  $hand
+     */
+    private static function worthDoubling(array $hand, string $card): bool
+    {
+        $suits = Cards::bySuit($hand);
+        $suit = Cards::suit($card);
+        $behind = count(array_filter($suits[$suit], fn (string $other) => Cards::power($other) < Cards::power($card)));
+        $shortest = min(array_map('count', array_diff_key($suits, [$suit => true])));
+
+        return $behind >= self::SAFE_BEHIND || ($behind >= self::ENOUGH_WITH_A_SHORT_SUIT && $shortest <= 1);
+    }
+
+    /**
      * The contract the kingdom holder names for its hand.
      *
      * @param  list<string>  $hand
@@ -79,12 +113,13 @@ final class TrixAi
     {
         $above = array_sum(array_map(Cards::power(...), $hand)) - self::ORDINARY_HAND;
         $count = fn (callable $is): int => count(array_filter($hand, $is));
+        $doubled = count(array_filter(Trix::doublesIn($hand, $contract), fn (string $card) => self::worthDoubling($hand, $card)));
 
         return match ($contract) {
-            'queens' => -0.85 * $above - 5 * ($count(fn (string $c) => Cards::rank($c) === 12) - 1),
+            'queens' => -1.3 * $above - 9 * ($count(fn (string $c) => Cards::rank($c) === 12) - 1) + 34 * ($doubled - 0.5),
             'diamonds' => -1.35 * $above + 5 * ($count(fn (string $c) => Cards::suit($c) === 'D') - 3.25),
             'tricks' => -2 * $above,
-            'kingOfHearts' => -0.7 * $above + (in_array('H13', $hand, true) ? 13.5 : -4.5),
+            'kingOfHearts' => -1.1 * $above + (in_array('H13', $hand, true) ? 8 + 88 * $doubled : -19),
             default => 32 * (2 - $count(fn (string $c) => Cards::power($c) <= 3)),
         };
     }

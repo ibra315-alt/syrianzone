@@ -3,6 +3,7 @@ import { cardName, type Card, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
 import { power } from '../_lib/cardGames/hand';
 import { matchTalk, trixTalk } from '../_lib/banter';
+import { DOUBLING_TEXT, cardOf, doubleQuestion, doublesText } from '../_lib/cardOnline';
 import { slapsFeared } from '../_lib/slaps';
 import { TABLE_NAMES, bothNames, toName } from '../_lib/cast';
 import {
@@ -13,6 +14,8 @@ import {
   beginDeal,
   chooseContract,
   createGame,
+  doublable,
+  doubleCards,
   finishDeal,
   kingOf,
   legalPlays,
@@ -24,7 +27,7 @@ import {
   type TrixDeal,
   type TrixGame,
 } from '../_lib/trix';
-import { chooseContractFor, choosePlay } from '../_lib/trixAi';
+import { chooseContractFor, choosePlay, doubleForComputers } from '../_lib/trixAi';
 import MatchEnd from './match/MatchEnd';
 import type { GameResult } from './match/ResultCard';
 import ContractBar from './table/ContractBar';
@@ -32,6 +35,7 @@ import ContractMark from './table/ContractMark';
 import ContractPicker from './table/ContractPicker';
 import Crowning, { CROWNING_MS, SeatFace } from './table/Kingdom';
 import DealScores from './table/DealScores';
+import { DoublePanel, DoubleReveal, OpenDoubles } from './table/Doubling';
 import Lanes from './table/Lanes';
 import Face, { type Mood } from './table/Face';
 import ModeSwitch from './table/ModeSwitch';
@@ -43,6 +47,7 @@ import WinBurst from './table/WinBurst';
 import { readTrixTeams, writeTrixTeams } from '../_lib/trixWay';
 import { points as pointsText, signedPoints } from '../_lib/points';
 import { useBanter, useImpatience } from '../_lib/useBanter';
+import { useDoubling, type Double } from '../_lib/useDoubling';
 import { useFocusRescue } from '../_lib/useFocusRescue';
 import { useHandPlay } from '../_lib/useHandPlay';
 import { useLargeCards } from '../_lib/useLargeCards';
@@ -60,9 +65,15 @@ const AI_DELAY = 700;
 
 const turnOf = (deal: TrixDeal) => (deal.contract === 'trix' ? deal.turn : deal.round.turn);
 
+/** The doubled cards once every seat has said; until then nobody knows of any. */
+function doublesOf(deal: TrixDeal | null): Double[] {
+  if (!deal || deal.contract === 'trix' || deal.phase === 'doubling') return [];
+  return deal.doubled.map(({ seat, card }) => ({ seat, card: cardOf(card), held: deal.round.hands[seat].some(({ id }) => id === card) }));
+}
+
 /**
  * What changed at the table since the last state, as one sentence for the
- * polite live region: the contract, the other seats' cards and passes, who took
+ * polite live region: the contract, the doubled cards, the other seats' cards and passes, who took
  * each trick, who went out, and the player's turn. The player's own moves are
  * not repeated.
  */
@@ -113,8 +124,12 @@ function describeTrix(prev: TrixGame | null, next: TrixGame): string {
     }
   }
 
+  const mine = doublable(deal, HUMAN);
+  if (mine.length > 0) parts.push(doubleQuestion(mine));
+  const said = same?.phase === 'doubling' && deal.phase !== 'doubling';
+  if (said) parts.push(doublesText(doublesOf(deal).map(({ seat, card }) => ({ card, name: seat === HUMAN ? null : names[seat] }))));
   if (deal.phase === 'complete' && same?.phase !== 'complete') parts.push('انتهى الطلب');
-  if (deal.phase === 'playing' && turnOf(deal) === HUMAN && (!same || turnOf(same) !== HUMAN)) parts.push('دورك');
+  if (deal.phase === 'playing' && turnOf(deal) === HUMAN && (!same || said || turnOf(same) !== HUMAN)) parts.push('دورك');
   return parts.join('، ');
 }
 
@@ -158,6 +173,10 @@ export default function Trix() {
   /** The running trick of an avoidance contract; a finished one stays for a moment and nobody plays until it is gone. */
   const running = deal && deal.contract !== 'trix' ? deal.round : null;
   const trick = useShownTrick(running?.trick ?? [], running?.history.at(-1) ?? null);
+  /** The reader's king or queens, while they may still be doubled. */
+  const toDouble = deal ? doublable(deal, HUMAN) : [];
+  const doubles = doublesOf(deal);
+  const doubling = useDoubling(deal && deal.phase !== 'doubling' ? `${game?.kingdom}${deal.contract}` : null, doubles, false);
   /** The seat that has just passed in التركس, until somebody lays a card. */
   const [passed, setPassed] = useState<number | null>(null);
   const [record, finish] = useMatchRecord('trix');
@@ -208,7 +227,7 @@ export default function Trix() {
 
   // One effect drives the table: the next AI seat acts after a beat.
   useEffect(() => {
-    if (!game || game.complete || crowning || !trick.clear) return;
+    if (!game || game.complete || crowning || !trick.clear || doubling.revealing) return;
 
     // The kingdom holder names the next contract.
     if (game.hands) {
@@ -220,6 +239,10 @@ export default function Trix() {
     }
 
     const d = game.deal;
+    if (d?.phase === 'doubling' && doublable(d, HUMAN).length === 0) {
+      const timer = window.setTimeout(() => setGame((g) => (g === game ? { ...g, deal: doubleForComputers(d) } : g)), AI_DELAY);
+      return () => window.clearTimeout(timer);
+    }
     if (!d || d.phase !== 'playing') return;
     const seat = d.contract === 'trix' ? d.turn : d.round.turn;
     if (seat === HUMAN) return;
@@ -229,7 +252,7 @@ export default function Trix() {
       setGame((g) => (g === game ? { ...g, deal: card ? playCard(d, seat, card) : pass(d, seat) } : g));
     }, AI_DELAY);
     return () => window.clearTimeout(timer);
-  }, [game, crowning, trick.clear]);
+  }, [game, crowning, trick.clear, doubling.revealing]);
 
   // The king sees the hand before naming the contract.
   const hand = useMemo(() => {
@@ -248,7 +271,7 @@ export default function Trix() {
     if (text) setAnnouncement(text);
   }, [game, say]);
 
-  const theirTurn = !!deal && deal.phase === 'playing' && turnOf(deal) === HUMAN && trick.clear;
+  const theirTurn = !!deal && deal.phase === 'playing' && turnOf(deal) === HUMAN && trick.clear && !doubling.revealing;
   useImpatience(theirTurn, say);
   useSoundOn(crowning && `${kingdom}`, 'crowned');
   useSoundOn(game?.deal && `${game.kingdom}${game.deal.contract}`, 'named');
@@ -287,6 +310,10 @@ export default function Trix() {
     setGame((g) => (g?.deal ? { ...g, deal: pass(g.deal, HUMAN) } : g));
   };
 
+  /** The others say at the same moment, so nobody hears what the reader chose. */
+  const sayDoubles = (cards: string[]) =>
+    setGame((g) => (g?.deal && doublable(g.deal, HUMAN).length > 0 ? { ...g, deal: doubleForComputers(doubleCards(g.deal, HUMAN, cards)) } : g));
+
   const nameContract = (contract: Contract) =>
     setGame((g) => (g && g.hands ? chooseContract(g, contract) : g));
 
@@ -307,6 +334,11 @@ export default function Trix() {
   const isKing = game.hands !== null && king === HUMAN && !crowning;
   const dealOver = deal?.phase === 'complete' && trick.clear;
   const over = game.complete || dealOver;
+  const doublingNow = toDouble.length > 0 || doubling.revealing;
+  /** The reader's cards that are in the middle of the table, not in the hand. */
+  const lifted = new Set(
+    [...toDouble, ...(doubling.revealing ? doubles.filter(({ seat }) => seat === HUMAN).map(({ card }) => card) : [])].map(({ id }) => id),
+  );
   /** What the deal on the table brings each seat; an avoidance contract already costs while it runs. */
   const brought = deal && (deal.contract !== 'trix' || dealOver) ? scoreDeal(deal) : null;
   /** The same per side: partners together, or every seat alone. */
@@ -374,7 +406,7 @@ export default function Trix() {
       />
 
       <div className="sz-tbl" dir="ltr">
-        <div className={cn('sz-tbl__stage', (lanes || isKing || crowning || over) && 'sz-tbl__stage--open', over && 'sz-tbl__stage--bare')}>
+        <div className={cn('sz-tbl__stage', (lanes || isKing || crowning || over || doublingNow) && 'sz-tbl__stage--open', over && 'sz-tbl__stage--bare')}>
           {deal && !lanes && !dealOver && (
             <div key={deal.contract} className="sz-tbl__emblem">
               <ContractMark contract={deal.contract} />
@@ -394,7 +426,8 @@ export default function Trix() {
               ours={teams && seat === 2}
               total={teams || game.complete ? undefined : pointsText(sides[seat].total)}
               says={!game.complete && line?.seat === seat ? line : undefined}
-              turn={deal?.phase === 'playing' ? turnSeat === seat && trick.clear : game.hands !== null && king === seat}
+              open={<OpenDoubles cards={doubling.openAt(seat)} />}
+              turn={deal?.phase === 'playing' ? turnSeat === seat && trick.clear && !doubling.revealing : game.hands !== null && king === seat}
             />
           ))}
 
@@ -416,13 +449,14 @@ export default function Trix() {
                 sweeping={trick.sweeping}
                 large={large}
                 slapped={deal ? slapsFeared(deal.contract) : undefined}
+                doubled={doubling.sealed}
                 departure={departure}
               />
             )}
           </div>
 
           <div
-            className={cn('sz-tbl__actions', (over || isKing || !deal) && 'sz-tbl__actions--centre')}
+            className={cn('sz-tbl__actions', (over || isKing || !deal || doublingNow) && 'sz-tbl__actions--centre')}
             data-focus-group="actions"
             dir="rtl"
           >
@@ -454,6 +488,16 @@ export default function Trix() {
                   {finishDeal(game).complete ? 'النتيجة النهائية' : 'الطلب الجاي'}
                 </button>
               </div>
+            ) : deal && toDouble.length > 0 ? (
+              <DoublePanel cards={toDouble} worth={CONTRACT_INFO[deal.contract].worth} large={large} onSay={sayDoubles} />
+            ) : doubling.revealing ? (
+              <DoubleReveal
+                shown={doubles.map(({ seat, card }) => ({ card, position: SEAT_POSITIONS[seat], name: names[seat] }))}
+                large={large}
+                onSkip={doubling.skip}
+              />
+            ) : deal?.phase === 'doubling' ? (
+              <p>{DOUBLING_TEXT}</p>
             ) : deal ? (
               canPass ? (
                 <button type="button" onClick={doPass} className="sz-tbl__go">
@@ -474,13 +518,15 @@ export default function Trix() {
             large={large}
             legalIds={legalIds}
             selected={selected}
+            doubled={doubling.sealed}
+            lifted={lifted}
             onPress={startDrag}
             onTap={tapCard}
           />
         </div>
       </div>
 
-      {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} />}
+      {drag && <CardGhost drag={drag} ghostRef={ghostRef} large={large} doubled={doubling.sealed.has(drag.payload.id)} />}
     </div>
   );
 }
@@ -496,6 +542,10 @@ export function TrixRules() {
       </ul>
       <ul className="list-disc space-y-1 ps-5">
         <li>البنات: كل بنت −25. الديناري: كل دينارية −10. اللطوش: كل لطش −15. شيخ الكبة: من يأخذه −75.</li>
+        <li>
+          الدبل: في البنات وشيخ الكبة، من معه بنت أو الشيخ له أن يدبلها قبل أول ورقة، والكل يختار بالسر معًا. من يأكل المدبّلة يخسر
+          ضعفها، وتُضاف قيمتها لمن دبلها. وإن أكلها صاحبها أضيفت لمن بدأ الأكلة.
+        </li>
         <li>التركس: ابدأ من الشاب، ومن أنهى أوراقه أولًا +200 ثم +150 ثم +100 ثم +50.</li>
         <li>يمشي الدور إلى اليمين، ويجب اتباع اللون. وفي شيخ الكبة لا تبدأ بالكبة إلا إن كانت كل أوراقك كبة.</li>
         <li>شراكة: المتقابلان شريكان وتُجمع نقاطهما. فردي: كل لاعب لنفسه.</li>

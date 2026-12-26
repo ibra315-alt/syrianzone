@@ -14,7 +14,7 @@ import {
   type TrixGame,
   type TrixOptions,
 } from './trix';
-import { chooseContractFor, choosePlay, fit } from './trixAi';
+import { chooseContractFor, chooseDoubles, choosePlay, doubleForComputers, fit } from './trixAi';
 
 const card = (rank: number, suit: Suit): Card => ({ id: `${suit}${rank}`, rank, suit, faceUp: true });
 
@@ -33,6 +33,8 @@ function avoidDeal(
       history: [],
       collected: [[], [], [], []],
     },
+    asked: [],
+    doubled: [],
     phase: 'playing',
     ...over,
   } as TrixDeal;
@@ -48,7 +50,7 @@ function seeded(seed: number): () => number {
 
 /** Every seat plays like the computer, to the end of the deal. */
 function playOut(deal: TrixDeal): TrixDeal {
-  let d = deal;
+  let d = doubleForComputers(deal);
   let guard = 0;
   while (d.phase !== 'complete' && guard++ < 500) {
     const seat = d.contract === 'trix' ? d.turn : d.round.turn;
@@ -104,6 +106,38 @@ describe('avoidance play', () => {
     // Would normally dump H13; in coop the partner is winning, so it plays low.
     expect(choosePlay(deal, 3, { teams: true })?.id).toBe('S2');
     expect(choosePlay(deal, 3, DEFAULT_TRIX)?.id).toBe('H13');
+  });
+});
+
+describe('doubling', () => {
+  const asked = (contract: 'kingOfHearts' | 'queens', ...hand: Card[]) =>
+    avoidDeal(contract, {
+      round: { players: 4, hands: [[], hand, [], []], leader: 0, turn: 0, trick: [], history: [], collected: [[], [], [], []] },
+      asked: [1],
+      phase: 'doubling',
+    });
+
+  it('doubles a card with small ones behind it, and leaves a bare one', () => {
+    expect(chooseDoubles(asked('kingOfHearts', card(13, 'H'), card(2, 'H'), card(4, 'H'), card(6, 'H')), 1)).toEqual(['H13']);
+    expect(chooseDoubles(asked('kingOfHearts', card(13, 'H'), card(2, 'H'), card(5, 'S'), card(6, 'S'), card(5, 'D'), card(6, 'D'), card(5, 'C'), card(6, 'C')), 1)).toEqual([]);
+    expect(chooseDoubles(asked('queens', card(12, 'S'), card(12, 'D'), card(2, 'D'), card(3, 'D'), card(4, 'D'), card(5, 'C'), card(6, 'C'), card(7, 'C')), 1)).toEqual(['D12']);
+  });
+
+  it('needs one small card less when another suit is nearly empty', () => {
+    const queen = [card(12, 'S'), card(2, 'S'), card(3, 'S')];
+    expect(chooseDoubles(asked('queens', ...queen, card(5, 'H'), card(6, 'D'), card(7, 'D'), card(6, 'C'), card(7, 'C')), 1)).toEqual(['S12']);
+    expect(chooseDoubles(asked('queens', ...queen, card(5, 'H'), card(6, 'H'), card(6, 'D'), card(7, 'D'), card(6, 'C'), card(7, 'C')), 1)).toEqual([]);
+  });
+
+  it('leaves the reader to say what they double', () => {
+    const hands = [[card(12, 'S')], [card(12, 'H')], [card(12, 'D')], [card(12, 'C')]];
+    const deal = avoidDeal('queens', {
+      round: { players: 4, hands, leader: 0, turn: 0, trick: [], history: [], collected: [[], [], [], []] },
+      asked: [0, 1, 2, 3],
+      phase: 'doubling',
+    });
+    expect(doubleForComputers(deal, 0)).toMatchObject({ asked: [0], phase: 'doubling' });
+    expect(doubleForComputers(deal)).toMatchObject({ asked: [], phase: 'playing' });
   });
 });
 

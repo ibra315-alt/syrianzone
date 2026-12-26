@@ -6,6 +6,7 @@ import { bid41, bidOf, createRound41, tricksOf } from './tarneeb41';
 import { choosePlay as chooseTarneebPlay } from './tarneebAi';
 import { beginDeal, chooseContract, createGame, playCard as layCard, pass as passTrix, type TrixGame } from './trix';
 import { choosePlay } from './trixAi';
+import type { TrixDeal } from './trix';
 
 const card = (suit: Suit, rank: number): Card => ({ id: `${suit}${rank}`, suit, rank, faceUp: true });
 /** Seats 0 to 3 in turn, from `first`. */
@@ -122,6 +123,18 @@ describe('talk during a real round', () => {
     expect(passes.length).toBeGreaterThan(0);
     expect(by('stuck')).toEqual(passes);
     expect(said).toHaveLength(by('done').length + by('stuck').length);
+  });
+
+  it('in التدبيل hears from a computer player who doubled, once the cards are shown', () => {
+    const random = seeded(5);
+    const start = beginDeal(createGame({ teams: false }, random), random);
+    const asked = chooseContract(start, 'queens');
+    const deal = asked.deal as Exclude<TrixDeal, { contract: 'trix' }>;
+    const played = (seats: number[]): TrixGame => ({ ...asked, deal: { ...deal, asked: [], phase: 'playing', doubled: seats.map((seat) => ({ seat, card: 'H12' })) } });
+    expect(deal.phase).toBe('doubling');
+    expect(trixTalk(start, asked)).toEqual([]);
+    expect(trixTalk(asked, played([0, 3]))).toEqual([{ seat: 3, moment: 'doubled', chance: 0.8 }]);
+    expect(trixTalk(asked, played([0]))).toEqual([]);
   });
 
   it('leaves the last word to the winner, or to the partner of a reader who won', () => {

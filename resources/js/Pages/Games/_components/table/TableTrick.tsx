@@ -15,13 +15,15 @@ interface TableTrickProps {
   large: boolean;
   /** A card worth slapping down: it cuts, or ends the hand. */
   slapped?: (card: Card) => boolean;
+  /** تركس: the doubled cards of the deal. */
+  doubled?: ReadonlySet<string>;
   /** Tricks the reader's side has, when this one is theirs. */
   taken?: number;
   departure?: ReturnType<typeof useCardFlight>['departure'];
 }
 
 /** The four cards of a trick around the middle of the table. */
-export default function TableTrick({ places, winner, sweeping, large, slapped, taken = 0, departure }: TableTrickProps): React.ReactElement {
+export default function TableTrick({ places, winner, sweeping, large, slapped, doubled, taken = 0, departure }: TableTrickProps): React.ReactElement {
   useSoundOn(sweeping, 'sweep', { value: taken, pan: winner ? SIDE[winner] : 0 });
   return (
     <div
@@ -37,6 +39,7 @@ export default function TableTrick({ places, winner, sweeping, large, slapped, t
           card={card}
           win={winner === position}
           large={large}
+          doubled={card && doubled?.has(card.id)}
           force={card && slapped?.(card) ? 1 : winner === position ? 0.45 : 0.15}
           departure={position === 's' ? departure : undefined}
         />
