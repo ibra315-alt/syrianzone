@@ -11,6 +11,8 @@ const lineMs = (text: string): number => Math.max(2_600, 1_400 + text.length * 8
 
 /** A line in the air, with a key that changes every time and how long it stands. */
 interface Spoken extends Line {
+  /** Whose words they are: somebody else may be called to the seat while they stand. */
+  who: number;
   key: number;
   ms: number;
   /** Said about the end of the match, not during play. */
@@ -32,7 +34,10 @@ interface Banter {
   say: (talks: readonly Talk[], last?: boolean) => void;
 }
 
-const spoken = (line: Line, last: boolean): Spoken => ({ ...line, key: Date.now(), ms: lineMs(line.text), last });
+const spoken = (line: Line, last: boolean, cast: readonly number[]): Spoken => ({ ...line, who: cast[line.seat], key: Date.now(), ms: lineMs(line.text), last });
+
+/** The line, as long as whoever said it still sits there. */
+export const saidHere = <T extends Pick<Spoken, 'seat' | 'who'>>(line: T | null, cast: readonly number[]): T | null => (line && cast[line.seat] === line.who ? line : null);
 
 /** Lets the computer players talk: one line at a time, not at every card, and none twice in a match. `cast` says who has each seat. */
 export function useBanter(cast: readonly number[] = FULL_TABLE): Banter {
@@ -55,18 +60,19 @@ export function useBanter(cast: readonly number[] = FULL_TABLE): Banter {
     quietUntil.current = now + QUIET_MS;
     heard.current = { ...before, [next.text]: now };
     writeHeard(heard.current);
-    setLine(spoken(next, last));
+    setLine(spoken(next, last, table.current));
   }, []);
 
   useEffect(() => {
     if (!line) return;
     // The end of a match has its own tune.
     if (!line.last) playWords(table.current[line.seat], line.text, line.seat);
-    const timer = window.setTimeout(() => setLine(line.answer ? spoken(line.answer, line.last) : null), line.ms);
+    const timer = window.setTimeout(() => setLine(line.answer ? spoken(line.answer, line.last, table.current) : null), line.ms);
     return () => window.clearTimeout(timer);
   }, [line]);
 
-  return { line: line?.last ? null : line, lastWord: line?.last ? line : null, say };
+  const here = saidHere(line, cast);
+  return { line: here?.last ? null : here, lastWord: here?.last ? here : null, say };
 }
 
 /** How long the reader may think before somebody says something. */
