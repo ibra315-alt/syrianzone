@@ -121,3 +121,7 @@ test('the install dialog on Android can show the description and every screensho
         expect(array_unique(array_column($manifest['screenshots'], 'sizes')))->toHaveCount(1);
     }
 });
+
+test('a game manifest starts no session, so a shared cache can keep it', function () {
+    expect($this->get('/games/2048/manifest.json')->assertOk()->headers->getCookies())->toBe([]);
+});

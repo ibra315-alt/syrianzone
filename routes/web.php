@@ -285,7 +285,8 @@ foreach (['tarneeb', 'trix', 'ludo', 'barsis'] as $cardGame) {
         ->defaults('game', $cardGame)->where('handle', '[^/]{1,40}');
 }
 // The games a phone can install as apps of their own (docs/modules/pwa.md).
-Route::get('/games/{game}/manifest.json', [\App\Http\Controllers\GameAppController::class, 'manifest']);
+Route::get('/games/{game}/manifest.json', [\App\Http\Controllers\GameAppController::class, 'manifest'])
+    ->withoutMiddleware('web');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');
