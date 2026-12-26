@@ -1054,7 +1054,9 @@ it changes when the game does.
 - **A tile grows into its game.** `openWorld.ts` asks Inertia for a view
   transition and gives the tapped tile the name `.sz-world--page` has in
   `world.css`. With reduced motion, or in a browser without view transitions,
-  the page simply opens.
+  the page simply opens. It also brings the code of the game together with its
+  data, not after it: when a mouse rests on the tile, or with the tap. A finger
+  that scrolls past downloads nothing.
 
 ## 8. Discovery
 
