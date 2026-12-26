@@ -310,13 +310,17 @@ that column, and `CardPresenter::table()` adds one hand: the viewer's own,
 with the actions it may take (`legal`). Every other seat is a card count.
 Lobby lists carry no state at all, and the realtime event carries only the
 table's version, so the socket never sees a card. Each action (bid, pass,
-trump, contract, play) is checked by the PHP rules and carries the `step` its
+trump, contract, double, play) is checked by the PHP rules and carries the `step` its
 client saw; a stale step is refused. Writes hold the table row in a
-transaction.
+transaction. Being asked to double gives away the king or a queen, so a Trix deal is
+doubled in one window of 12 s, the same whoever holds what (`CardGame::asked`): `turn`
+is null for everyone, only `legal.doubles` tells a holder, an answer leaves `version`,
+`step` and `updated_at` as they were, and a holder who says nothing doubles nothing and
+is not marked away.
 
 **Clocks and the computer.** Each action has 30 s. The table acts by itself
 at `due_at_ms`: a computer seat plays 0.9 s after its turn begins (2.5 s after
-a finished trick, so people see it), a deal is scored and the next dealt 6 s
+a finished trick or a doubling, so people see it), a deal is scored and the next dealt 6 s
 after it ends, and a player whose time runs out is marked away. The computer
 then plays that seat, with the offline opponent's logic, until the player
 taps «رجعت» or simply acts on their turn. When every player at the table is
@@ -381,10 +385,12 @@ abandonment, sweep, Elo and pages. What differs:
   piece home wins; the others are compared by progress for Elo.
 
 **Ludo rules.** 52-square track, colour c starts on square 13c; a 6 to leave
-base; another roll after a 6; landing on an opponent sends every opponent
-piece on that square home except on the eight safe squares (starts and stars);
-a five-square home column and an exact roll to finish. No blockades and no
-three-sixes rule.
+base; another roll after a 6, but the third 6 in a row (`sixes` counts them)
+passes the turn unplayed; landing on an opponent sends its piece home, except
+on the eight safe squares (starts and stars); two pieces of one colour on any
+other square guard it (no opponent may land there, all may pass); a
+five-square home column and an exact roll to finish. The third six and the
+guarded square follow Jawaker's published rules.
 
 **Barsis rules.** A cross of four 3x8 arms around the kitchen. A piece enters
 down the middle of its own arm, goes once round anticlockwise and back up the
@@ -394,10 +400,10 @@ many and end the throwing; شكّة (0) 6, دست (1) 10 and a خال, بنج (5
 throwing sequence is one `roll`; the values form a pool the player spends one
 at a time, in any order; what cannot move is dropped. The خال (one step) is the
 only way onto the board. Captures send pieces off the board; the eight شيرة
-squares (row 4 of each outer column) are safe, and a piece may not land on a
-شيرة an opponent holds. Exact count into the kitchen. With four players, a
-seat whose four pieces are home moves its partner's. Seven-shell variants
-are not offered.
+squares (row 5 of each outer column, the third from the end, where a خال and
+a دست bring a piece) are safe, and a piece may not land on a شيرة an opponent
+holds. Exact count into the kitchen. With four players, a seat whose four
+pieces are home moves its partner's. Seven-shell variants are not offered.
 
 **Code.** Rules: `_lib/ludo.ts`, `_lib/barsis.ts` and their PHP ports
 `app/Support/Race/{Ludo,Barsis}.php`; table adapters
@@ -604,6 +610,14 @@ A deal stops with the trick that takes the last card that costs: شيخ الكب
 king is taken, البنات after the fourth queen, الديناري after the last diamond.
 اللطوش and التركس always run to the end.
 
+**الدبل** belongs to شيخ الكبة and البنات. Before the first card whoever holds the
+king of hearts, or a queen, may double any of their own. Everyone says at the same
+time, unseen, and the doubled cards are then shown together and stay open in their
+hands. Whoever takes a doubled card pays twice its value, and the plain value goes to
+the player who doubled it. A doubler who takes their own card back gives that value to
+whoever led the trick, and pays only the plain value when the lead was theirs too. So
+a deal still costs −75 or −100 in all, partners or not.
+
 Two ways to play: **شراكة**, where opposite seats are partners and their scores
 combine, or **فردي**, every player alone. Against the computer the table asks
 before the first match (`TrixWays.tsx`), keeps the answer on the device
@@ -621,6 +635,10 @@ crown stays on the king's name plate and on their face in the band.
   the kingdom/session structure (`createGame` → `beginDeal` → `chooseContract` →
   `finishDeal`). A deal is dealt *first* and the king names the contract from it,
   as at a real table.
+- Doubling is a phase of the deal (`phase: 'doubling'`): `asked` holds the seats that
+  have yet to say, `doubled` the cards. `_lib/useDoubling.ts` shows them for two seconds
+  (or until a tap), and `table/Doubling.tsx` draws the question, that moment and the
+  marks on the other players' cards.
 - `_lib/trixAi.ts` is the opponent: it names the contract its hand gains most from
   against an ordinary hand (`fit`), so the order changes with the cards, and plays each
   avoidance contract by ducking and shedding the penalty card, sparing a winning
@@ -630,9 +648,8 @@ crown stays on the king's name plate and on their face in the band.
   shedding layout in the middle.
 
 `scores.ts` tallies both tarneeb and trix (`GAMES_MATCH_KEYS`). The conventions
-in `_lib/trix.ts` use the common numbers; doubling (التدبيل), showing
-the twos to a partner in التركس, the complex (الكومبلكس) and redeal conditions
-are not modelled.
+in `_lib/trix.ts` use the common numbers; showing the twos to a partner in
+التركس, the complex (الكومبلكس) and redeal conditions are not modelled.
 
 ## Game worlds
 
@@ -771,7 +788,8 @@ size, worked out from the room that is left, so nothing scrolls.
 - **The three to beat.** Against the computer the reader meets Makdous, then
   Hadi, then Nour (`_lib/duelMatch.ts`). Whoever loses gives up the seat to the
   next, `RivalTrack` in the header marks them, and the reader changes sides after
-  every game. The computer plays at the chosen level whoever sits there. They
+  every game. A press on any of the three faces calls that player to the board: the
+  game goes on against them, and after a result a new one starts. The computer plays at the chosen level whoever sits there. They
   talk as at the other tables (`arbaaTalk.ts`, `chessTalk.ts`).
 - **«الأربعة تربح»** is a tin of sweets: برازق against غريبة (`arbaa/Disc.tsx`).
   The sweet to play waits over the column under the pointer or the focus, then
