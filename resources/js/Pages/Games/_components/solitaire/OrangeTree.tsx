@@ -46,7 +46,7 @@ export default function OrangeTree({ suit, count, still = false, className = '' 
       <path d="M30 99H70L66 125Q65.6 127.500 63 127.500H37Q34.400 127.500 34 125Z" fill="#fbfaf4" />
       <path d="M30 99H70L69.200 104H30.800Z" fill="#1c6f98" />
       <path d="M33.400 121H66.600L66 125Q65.600 127.500 63 127.500H37Q34.400 127.500 34 125Z" fill="#1c6f98" />
-      <svg x="42" y="104.500" width="16" height="16" className={suit === 'H' || suit === 'D' ? 'sz-tree__suit sz-tree__suit--red' : 'sz-tree__suit'}>
+      <svg x="42" y="104.500" width="16" height="16" color={suit === 'H' || suit === 'D' ? '#c02626' : '#17324d'}>
         <SuitMark suit={suit} />
       </svg>
     </svg>

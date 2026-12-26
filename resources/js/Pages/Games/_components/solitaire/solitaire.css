@@ -404,14 +404,6 @@
     animation: sz-tbl-pop 460ms var(--world-spring) backwards;
 }
 
-.sz-tree__suit {
-    color: #17324d;
-}
-
-.sz-tree__suit--red {
-    color: #c02626;
-}
-
 /* ---- A wide screen: the trees stand around the cards ---------------------- */
 @container (min-aspect-ratio: 5/4) {
     .sz-solo__yard {
