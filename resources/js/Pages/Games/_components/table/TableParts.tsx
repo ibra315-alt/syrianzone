@@ -51,12 +51,14 @@ interface TableSeatProps {
   /** Remounts the note, so a new one pops in. */
   noteKey?: string | number;
   turn?: boolean;
+  /** What lies open on the seat's cards. */
+  open?: React.ReactNode;
   /** Online: how much of the turn is left, 1 to 0, drawn as a line running out under the name. */
   fuse?: number;
 }
 
 /** Another player: their cards reaching in from the edge, and a plate with the name and the last word. */
-export function TableSeat({ position, name, avatar, ours, ring, king, total, says, count, note, noteKey, turn, fuse }: TableSeatProps): React.ReactElement {
+export function TableSeat({ position, name, avatar, ours, ring, king, total, says, count, note, noteKey, turn, open, fuse }: TableSeatProps): React.ReactElement {
   return (
     <div className={cn('sz-tbl__seat', `sz-tbl__seat--${position}`, turn && 'sz-tbl__seat--turn')}>
       <div className="sz-tbl__fan" aria-hidden="true" style={{ '--n': count } as CSSProperties}>
@@ -64,6 +66,7 @@ export function TableSeat({ position, name, avatar, ours, ring, king, total, say
           <div key={i} className="sz-card sz-card--back" style={fanned(i, count)} />
         ))}
       </div>
+      {open}
       <div className="sz-tbl__plate" dir="rtl">
         {avatar && <span className={cn('sz-tbl__avatar', ours && 'sz-tbl__avatar--ours')}>{avatar}</span>}
         {ring}
@@ -105,24 +108,25 @@ interface TrickSlotProps {
   card?: Card;
   win: boolean;
   large: boolean;
+  doubled?: boolean;
   /** How hard the card is put down, 0 to 1. */
   force: number;
   departure?: Departure;
 }
 
 /** One played card, in front of the seat that played it. */
-export function TrickSlot({ position, seatName, card, win, large, force, departure }: TrickSlotProps): React.ReactElement {
+export function TrickSlot({ position, seatName, card, win, large, doubled, force, departure }: TrickSlotProps): React.ReactElement {
   const landing = useLanding(card?.id, departure);
   useSoundOn(card?.id, 'card', { force, pan: SIDE[position] });
   return (
     <div className={cn('sz-tbl__slot', `sz-tbl__slot--${position}`, win && 'sz-tbl__slot--win')}>
       {card && (
         <div ref={landing} key={card.id} className="sz-tbl__played">
-          <PlayingCard card={card} decorative large={large} />
+          <PlayingCard card={card} decorative large={large} doubled={doubled} />
         </div>
       )}
       {/* The drawn card is decorative; this is what a screen reader hears. */}
-      {card && <span className="sr-only">{`${seatName}: ${cardName(card)}${win ? '، الأعلى' : ''}`}</span>}
+      {card && <span className="sr-only">{`${seatName}: ${cardName(card)}${doubled ? '، دبل' : ''}${win ? '، الأعلى' : ''}`}</span>}
     </div>
   );
 }
@@ -133,12 +137,15 @@ interface TableHandProps {
   /** The cards the rules allow now; when that is only some of them, the others step back. */
   legalIds: ReadonlySet<string>;
   selected: string | null;
+  /** تركس: the doubled cards, and those that are in the middle of the table for now. */
+  doubled?: ReadonlySet<string>;
+  lifted?: ReadonlySet<string>;
   onPress: (event: React.PointerEvent, card: Card) => void;
   onTap: (card: Card) => void;
 }
 
 /** The player's hand: one arc along the bottom, closing up as cards leave it. */
-export function TableHand({ cards, large, legalIds, selected, onPress, onTap }: TableHandProps): React.ReactElement {
+export function TableHand({ cards, large, legalIds, selected, doubled, lifted, onPress, onTap }: TableHandProps): React.ReactElement {
   useSoundOn(cards.length === FULL_HAND && cards[0].id + cards[FULL_HAND - 1].id, 'deal');
   return (
     <div
@@ -149,12 +156,13 @@ export function TableHand({ cards, large, legalIds, selected, onPress, onTap }: 
       {cards.map((card, i) => {
         const legal = legalIds.has(card.id);
         return (
-          <div key={card.id} className="sz-tbl__held" style={fanned(i, cards.length)}>
+          <div key={card.id} className={cn('sz-tbl__held', lifted?.has(card.id) && 'sz-tbl__held--lifted')} style={fanned(i, cards.length)}>
             <PlayingCard
               card={card}
               large={large}
               interactive={legal}
               picked={selected === card.id}
+              doubled={doubled?.has(card.id)}
               className={legal ? 'sz-tbl__playable' : ''}
               onPointerDown={(event) => {
                 if (legal) onPress(event, card);
@@ -172,17 +180,18 @@ interface CardGhostProps {
   drag: { payload: Card; x: number; y: number; w: number };
   ghostRef: RefObject<HTMLDivElement | null>;
   large: boolean;
+  doubled?: boolean;
 }
 
 /** The card following the finger while it is dragged out to play. */
-export function CardGhost({ drag, ghostRef, large }: CardGhostProps): React.ReactElement {
+export function CardGhost({ drag, ghostRef, large, doubled }: CardGhostProps): React.ReactElement {
   return (
     <div
       ref={ghostRef}
       className="sz-tbl__ghost"
       style={{ left: drag.x, top: drag.y, width: drag.w, '--sz-card-w': `${drag.w}px` } as CSSProperties}
     >
-      <PlayingCard card={drag.payload} decorative large={large} />
+      <PlayingCard card={drag.payload} decorative large={large} doubled={doubled} />
     </div>
   );
 }

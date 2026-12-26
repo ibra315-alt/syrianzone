@@ -122,6 +122,20 @@ const SOUNDS = {
   /** تركس: the crown comes down on whoever has the kingdom now. */
   crowned: (scene) => [hit('dum', 0.3), hit('tak', 0.12, 0.17), hit('dum', 0.34, 0.34), ...phrase(scene, [0, 2, 4, 7], 0.1, 0.12, 0.6)],
 
+  /** تركس: the coin pressed onto a card. */
+  seal: () => [hit('copper', 0.17), hit('tak', 0.16, 0.004), hit('cloth', 0.24, 0.01)],
+  /** تركس: the doubled cards, `value` of them, turn over one after the other (`sz-dbl-turn`), and the drum doubles its beat. */
+  doubled: (scene) => {
+    const last = (Math.max(scene.value, 1) - 1) * 0.09;
+    return [
+      ...times(Math.max(scene.value, 1), (i) => hit('flick', 0.24, 0.1 + i * 0.09, vary(4_400, 0.08))),
+      ...[0.24, 0.48].map((at) => hit('dum', 0.38, last + at)),
+      ...[0.36, 0.6].map((at) => hit('tak', 0.16, last + at)),
+      hit('copper', 0.12, last + 0.24),
+      ...phrase(scene, [0, 4, 7], 0.12, 0.11, last + 0.24),
+    ];
+  },
+
   /** Online: the turn has come. */
   turn: (scene) => phrase(scene, [4, 7], 0.12, 0.13),
   /** Online: the last seconds, `value` left, each a little higher. */

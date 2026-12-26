@@ -23,6 +23,11 @@ final class BarsisGame implements CardGame
         return $this->isOver($state) ? null : $state['turn'];
     }
 
+    public function asked(array $state): ?array
+    {
+        return null;
+    }
+
     public function act(array $state, int $seat, array $action): array
     {
         return match ($action['type']) {

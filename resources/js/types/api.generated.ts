@@ -961,7 +961,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Bid, pass, name trump or a contract, play a card, roll, or move a piece, with the `step` the client saw */
+        /** Bid, pass, name trump or a contract, double, play a card, roll, or move a piece, with the `step` the client saw */
         post: operations["v1.cards.tables.actions.store"];
         delete?: never;
         options?: never;
@@ -11079,6 +11079,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -11208,6 +11209,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -11649,6 +11651,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -11795,6 +11798,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -11940,6 +11944,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -12051,13 +12056,14 @@ export interface operations {
                 "application/json": {
                     step: number;
                     /** @enum {string} */
-                    type: "bid" | "pass" | "trump" | "play" | "contract" | "roll" | "move";
+                    type: "bid" | "pass" | "trump" | "play" | "contract" | "double" | "roll" | "move";
                     value?: number;
                     /** @enum {string} */
                     suit?: "S" | "H" | "D" | "C";
                     card?: string;
                     /** @enum {string} */
                     contract?: "queens" | "diamonds" | "tricks" | "kingOfHearts" | "trix";
+                    cards?: string[];
                     piece?: number;
                     index?: number;
                 };
@@ -12101,6 +12107,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -12247,6 +12254,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;
@@ -12392,6 +12400,7 @@ export interface operations {
                             hand: string[] | null;
                             legal: {
                                 cards: string[];
+                                doubles: string[];
                                 bids: number[];
                                 contracts: string[];
                                 pass: boolean;

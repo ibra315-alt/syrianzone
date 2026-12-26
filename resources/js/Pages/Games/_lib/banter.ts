@@ -90,7 +90,7 @@ export function talk41(prev: TarneebRound | null, next: TarneebRound): Talk[] {
   return [...(home ? [{ seat: winner, moment: 'reached' as const, chance: 0.7 }] : []), ...trickTalk(trick, next.trump)];
 }
 
-/** The same for تركس: a costly trick, nothing to lay, or who emptied their hand first. */
+/** The same for تركس: a doubled card, a costly trick, nothing to lay, or who emptied their hand first. */
 export function trixTalk(prev: TrixGame | null, next: TrixGame): Talk[] {
   if (!prev) return next.options.teams ? [{ seat: PARTNER, moment: 'hello', chance: 1 }] : [];
   const { deal } = next;
@@ -102,6 +102,9 @@ export function trixTalk(prev: TrixGame | null, next: TrixGame): Talk[] {
     if (out !== undefined) return deal.out.length === 1 && isAi(out) ? [{ seat: out, moment: 'done', chance: 1 }] : [];
     // A turn that laid nothing.
     return last && last.layout === deal.layout && last.turn !== deal.turn && isAi(last.turn) ? [{ seat: last.turn, moment: 'stuck', chance: 0.3 }] : [];
+  }
+  if (before?.phase === 'doubling' && deal.phase === 'playing') {
+    return deal.doubled.filter(({ seat }) => isAi(seat)).map(({ seat }) => ({ seat, moment: 'doubled', chance: 0.8 }));
   }
   const trick = grown(before && before.contract !== 'trix' ? before.round.history : [], deal.round.history);
   return trick ? penaltyTalk(trick, deal.contract) : [];
