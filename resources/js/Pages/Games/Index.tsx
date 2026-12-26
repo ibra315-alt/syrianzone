@@ -23,6 +23,7 @@ const WORLDS: readonly { slug: WorldSlug; tall: boolean }[] = [
   { slug: 'tarneeb', tall: true },
   { slug: 'trix', tall: false },
   { slug: 'barsis', tall: false },
+  { slug: 'microbus', tall: false },
   { slug: 'ludo', tall: false },
   { slug: 'chess', tall: true },
   { slug: 'arbaa', tall: false },

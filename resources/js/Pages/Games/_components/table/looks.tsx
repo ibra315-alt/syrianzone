@@ -19,6 +19,8 @@ export interface Look {
   iris: [string, string];
   /** What stands out past the head, for the line around him. */
   edge: string[];
+  /** Hair that falls behind the head. */
+  behind?: React.ReactNode;
   /** His clothes, over the body. */
   dress: React.ReactNode;
   /** On his skin. */
@@ -29,7 +31,7 @@ export interface Look {
   stern?: boolean;
 }
 
-const NEAR = 'translate(.35 1.1) scale(.0427)';
+export const NEAR = 'translate(.35 1.1) scale(.0427)';
 /** His ears need the room. */
 const WHOLE = 'translate(4.42 3.42) scale(.03654)';
 
@@ -39,7 +41,7 @@ const K_SIDE_L = 'M300 466c-10 40-4 80 12 116 20-4 38-14 54-30-4-36 2-70 14-100z
 const K_SIDE_R = 'M868 468c4 36 0 70-14 104-12-6-20-14-26-26 2-30 0-60-8-88z';
 
 // ---- Hadi: hair up on top, short at the sides, and glasses ------------------
-const QUIFF = 'M326 440c-50-88-18-206 96-250 60-62 246-78 352-6 104 22 136 142 88 262-8 16-20 28-34 34-6-46-28-84-68-106-66 26-136 22-196 0-66 24-124 24-156 58-14 34-22 72-28 112-28-22-46-62-54-104z';
+export const QUIFF = 'M326 440c-50-88-18-206 96-250 60-62 246-78 352-6 104 22 136 142 88 262-8 16-20 28-34 34-6-46-28-84-68-106-66 26-136 22-196 0-66 24-124 24-156 58-14 34-22 72-28 112-28-22-46-62-54-104z';
 const H_SIDE_L = 'M326 440c-16 44-18 90-6 138 24-4 44-14 60-34 6-40 14-78 28-112z';
 const H_SIDE_R = 'M862 446c6 40 0 88-10 126-14-8-22-20-26-34 2-20 2-40 2-58z';
 

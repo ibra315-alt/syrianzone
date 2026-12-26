@@ -19,6 +19,10 @@ export const GAMES_RECORD_KEYS = {
   '2048': `${RECORD_PREFIX}2048-best`,
   solitare: `${RECORD_PREFIX}solitaire-best-time`,
   officials: `${RECORD_PREFIX}officials-best-percent`,
+  // One for each of the bus's levels, in their order.
+  'microbus-0': `${RECORD_PREFIX}microbus-0-riders`,
+  'microbus-1': `${RECORD_PREFIX}microbus-1-riders`,
+  'microbus-2': `${RECORD_PREFIX}microbus-2-riders`,
 } as const;
 
 /** Games whose record is a win/loss tally. */
@@ -36,6 +40,8 @@ export const GAMES_SAVE_KEYS = {
   '2048': `${SAVE_PREFIX}2048`,
   solitare: `${SAVE_PREFIX}solitaire`,
   'solitare-today': `${SAVE_PREFIX}solitaire-today`,
+  // Not a run: the choices and the album of the bus.
+  microbus: `${SAVE_PREFIX}microbus`,
 } as const;
 
 type GameSlug = keyof typeof GAMES_RECORD_KEYS;

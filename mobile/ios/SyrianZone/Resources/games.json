@@ -40,6 +40,15 @@
   "icon": "ludo"
  },
  {
+  "slug": "microbus",
+  "title": "ورا الشوفير",
+  "app": {
+   "icon": "microbus-v1",
+   "color": "#190f34"
+  },
+  "icon": "microbus"
+ },
+ {
   "slug": "officials",
   "title": "وجوه الدولة",
   "icon": "officials"

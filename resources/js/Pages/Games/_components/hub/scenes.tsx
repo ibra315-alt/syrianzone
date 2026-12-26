@@ -132,6 +132,16 @@ export const SCENES = {
       <SoapPicture tiles={TRAY} size={400} />
     </span>
   ),
+  microbus: (
+    <>
+      <img className="sz-hub__street" src="/assets/games/microbus/street.webp" alt="" loading="lazy" />
+      <span className="sz-hub__cars">
+        {['suzuki', 'truck', 'ours', 'tuk', 'saba'].map((name) => (
+          <img key={name} src={`/assets/games/microbus/${name}.webp`} alt="" loading="lazy" />
+        ))}
+      </span>
+    </>
+  ),
 } as const;
 
 export type WorldSlug = keyof typeof SCENES;

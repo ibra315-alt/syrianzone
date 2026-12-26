@@ -75,6 +75,18 @@
     --world-lamp-ink: 230 60% 9%;
 }
 
+/* Inside a microbus on a summer day: violet, with the yellow of its writings. */
+.sz-world--microbus {
+    --world-ground: 256 44% 17%;
+    --world-glow: 250 40% 30%;
+    --world-deep: 257 56% 13%;
+    --world-raised: 254 36% 23%;
+    --world-ink: 42 100% 96%;
+    --world-soft: 250 30% 82%;
+    --world-lamp: 45 100% 59%;
+    --world-lamp-ink: 257 56% 13%;
+}
+
 /* Walnut, bone and mother of pearl: a Damascus marquetry table. */
 .sz-world--chess {
     --world-ground: 20 46% 14%;

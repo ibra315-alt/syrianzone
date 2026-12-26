@@ -1,5 +1,5 @@
 {
-  "recipe": "14a09e8a2a2950c6",
+  "recipe": "dfc686707bde82fb",
   "cards": {
     "home": "d1fe0c7881",
     "tierlist": "687c774380",
@@ -64,6 +64,7 @@
     "games-officials": "17aba93d0c",
     "games-ludo": "f0901a265e",
     "games-ludo-leaderboard": "ce0572b86d",
+    "games-microbus": "bedb965727",
     "games-barsis": "7fac8739b2",
     "games-barsis-leaderboard": "6ca791f080",
     "games-jisr": "22fce11686",

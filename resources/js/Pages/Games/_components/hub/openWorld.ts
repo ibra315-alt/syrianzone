@@ -8,6 +8,7 @@ const PAGES: Record<WorldSlug, () => Promise<unknown>> = {
   trix: () => import('../../Trix/Index'),
   barsis: () => import('../../Barsis/Index'),
   ludo: () => import('../../Ludo/Index'),
+  microbus: () => import('../../Microbus/Index'),
   arbaa: () => import('../../Arbaa/Index'),
   chess: () => import('../../Chess/Index'),
   solitare: () => import('../../Solitare/Index'),

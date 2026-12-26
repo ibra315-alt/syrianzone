@@ -28,6 +28,12 @@ describe('readHubFacts', () => {
     });
   });
 
+  it('tells the most passengers of the three levels of the bus', () => {
+    recordResult('microbus-0', 9, 'higher');
+    recordResult('microbus-2', 21, 'higher');
+    expect(readHubFacts()).toEqual({ microbus: { kind: 'best', name: 'أكتر ركّاب: ', value: '21' } });
+  });
+
   it('puts a game that waits to go on before its best', () => {
     recordResult('2048', 14_008, 'higher');
     writeSave('2048', { v: 1, tiles: [[2, 0, 0]], score: 4, keepPlaying: false });

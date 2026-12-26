@@ -267,6 +267,9 @@ Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageCont
 Route::get('/games/ludo', function () {
     return Inertia::render('Games/Ludo/Index');
 });
+Route::get('/games/microbus', function () {
+    return Inertia::render('Games/Microbus/Index');
+});
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
 });

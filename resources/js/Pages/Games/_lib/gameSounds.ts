@@ -61,6 +61,7 @@ const SHOWER: Record<SoundWorldName, () => Note[]> = {
   arbaa: () => times(16, (i) => hit('sweet', 0.09, 0.8 + 0.8 * (i / 16) ** 0.8, vary(1_250, 0.25), Math.random() * 1.2 - 0.6)),
   solitare: () => times(14, (i) => hit('sweet', 0.12, 0.8 + 0.9 * (i / 14) ** 0.8, vary(520, 0.2), Math.random() * 1.4 - 0.7)),
   2048: () => times(9, (i) => hit('sweet', 0.16, 0.8 + 0.95 * (i / 9) ** 0.8, vary(430, 0.25), Math.random() * 1.2 - 0.6)),
+  microbus: () => times(12, (i) => hit('jingle', 0.09, 0.8 + i * 0.05, vary(2_400, 0.2), Math.random() * 1.2 - 0.6)),
   chess: () => [...placed(1, 0.86), ...placed(0.2, 1.05)],
 };
 
@@ -95,6 +96,7 @@ const OPENING: Record<SoundWorldName, Draw> = {
   solitare: () => times(7, (row) => times(7 - row, (i) => hit('flick', vary(0.13, 0.2), 0.16 + (row * 8 + i) * 0.021, vary(4_400, 0.08), (row + i - 3) / 5))).flat(),
   // The tray set down, and the first two bars poured into it.
   2048: () => [hit('board', 0.26, 0.05, 120), hit('wood', 0.12, 0.06, 300), hit('sweet', 0.2, 0.32, 470), hit('sweet', 0.2, 0.43, 400)],
+  microbus: () => [hit('tin', 0.2, 0.05, 240), hit('dum', 0.3, 0.06)],
   chess: () => [hit('board', 0.2, 0, 130), hit('felt', 0.12, 0.05), ...times(8, (i) => hit('chessman', 0.08, 0.24 + i * 0.05, vary(1_000, 0.1), i % 2 ? 0.35 : -0.35))],
 };
 

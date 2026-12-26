@@ -313,6 +313,66 @@
     transition: rotate 480ms var(--world-spring);
 }
 
+/* The street of the microbus, as wide as the page: ours in the middle of the painted ones. */
+.sz-hub__tile--microbus {
+    --world-ground: 206 74% 60%;
+    --world-glow: 204 80% 78%;
+    --world-deep: 257 56% 13%;
+    --world-ink: 42 100% 96%;
+    --world-lamp: 45 100% 59%;
+    grid-column: 1 / -1;
+    grid-row: span 3;
+}
+
+.sz-hub__street {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sz-hub__cars {
+    display: flex !important;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5cqh;
+}
+
+.sz-hub__cars > img {
+    flex: none;
+    height: 60cqh;
+    margin-inline: -1.5cqh;
+    transition: translate 420ms var(--world-spring);
+}
+
+.sz-hub__cars > img:nth-child(3) {
+    z-index: 1;
+    height: 90cqh;
+    animation: sz-hub-drive 1100ms var(--world-ease) 250ms backwards;
+}
+
+/* No room for five: ours and one on each side, whole, a little further down the road. */
+@container (max-aspect-ratio: 36 / 10) {
+    .sz-hub__cars > img {
+        height: min(60cqh, 21.5cqw);
+        margin-block-end: 6cqh;
+    }
+
+    .sz-hub__cars > img:nth-child(3) {
+        height: min(90cqh, 43cqw);
+        margin-block-end: 0;
+    }
+
+    .sz-hub__cars > img:is(:first-child, :last-child) {
+        display: none;
+    }
+}
+
+@keyframes sz-hub-drive {
+    from {
+        translate: 70cqw 0;
+    }
+}
+
 /* ---- «دست اليوم» ------------------------------------------------------------ */
 .sz-hub__daily {
     grid-column: 1 / -1;
@@ -426,7 +486,7 @@
 
     /* Under ludo, beside the chess tile that comes before it. */
     .sz-hub__tile--arbaa {
-        grid-area: 7 / 1 / span 2;
+        grid-area: 10 / 1 / span 2;
     }
 
     .sz-hub__title {
@@ -472,6 +532,10 @@
     .sz-hub__tile:hover .sz-hub__shells > span {
         translate: 0 calc(var(--i) * -3cqw + 2cqw);
         rotate: calc(var(--i) * 47deg + 30deg);
+    }
+
+    .sz-hub__tile:hover .sz-hub__cars > img:nth-child(odd) {
+        translate: 0 -6cqh;
     }
 
     .sz-hub__tile:hover .sz-hub__tray {
