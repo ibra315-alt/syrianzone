@@ -5,7 +5,7 @@ import type { RaceGameSlug } from '@/Domain/cards/types';
 const PAWNS = [
   { name: 'الأبيض', base: '#f4e6c8', shade: '#cfb283', light: '#fffdf6', line: '#5b3a20' },
   { name: 'الفيروزي', base: '#2fb3aa', shade: '#157a76', light: '#a6ece3', line: '#083a3b' },
-  { name: 'الأسود', base: '#40302b', shade: '#1d1210', light: '#a78a7d', line: '#0d0605' },
+  { name: 'الأسود', base: '#40302b', shade: '#1d1210', light: '#a78a7d', line: 'var(--sz-ebony-edge, #0d0605)' },
   { name: 'الأصفر', base: '#eab535', shade: '#b07a16', light: '#ffeaa6', line: '#563606' },
 ] as const;
 

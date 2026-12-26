@@ -10,10 +10,15 @@ import { GAMES } from '../games';
 
 const css = readFileSync(fileURLToPath(new URL('./world.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-const WORLDS = [...css.matchAll(/\.sz-world--([\w-]+)\s*\{([^{}]*--world-ground:[^{}]*)\}/g)].map(([, slug, body]) => ({
+const SETS = [...css.matchAll(/(\[data-scheme='dark'\] )?\.sz-world--([\w-]+)\s*\{([^{}]*--world-ground:[^{}]*)\}/g)].map(([, dark, slug, body]) => ({
   slug,
+  time: dark ? 'at night' : 'by day',
   colours: Object.fromEntries([...body.matchAll(/--world-([\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])),
 }));
+const WORLDS = SETS.filter(({ time }) => time === 'by day');
+
+/** How light the stage is, 0 to 100, where it is lit the most. */
+const light = ({ glow }: Record<string, string>): number => Number(/(\d+)%$/.exec(glow)![1]);
 
 const READABLE = [
   ['ink', 'ground'], ['ink', 'glow'], ['ink', 'deep'], ['ink', 'raised'],
@@ -29,9 +34,16 @@ describe('game worlds', () => {
     for (const { slug } of WORLDS) expect(slugs).toContain(slug);
   });
 
-  it.each(WORLDS)('$slug is readable in every pair of its colours', ({ colours }) => {
+  it.each(SETS)('$slug is readable in every pair of its colours $time', ({ colours }) => {
     for (const [text, behind] of READABLE) {
       expect(contrastRatio(colours[text], colours[behind]), `${text} on ${behind}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('are never a bright page for a reader who chose the dark scheme', () => {
+    for (const { slug, colours } of WORLDS) {
+      const night = SETS.find((set) => set.slug === slug && set.time === 'at night');
+      expect(light(night?.colours ?? colours), slug).toBeLessThanOrEqual(35);
     }
   });
 

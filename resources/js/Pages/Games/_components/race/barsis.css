@@ -1,4 +1,10 @@
 /* «برسيس»: a cloth that fills the screen, and the shells thrown on it. */
+
+/* After dark the black pieces stand on a dark garden: the light catches their edge. */
+[data-scheme='dark'] .sz-world--barsis {
+    --sz-ebony-edge: #c4a798;
+}
+
 .sz-race--barsis .sz-race__stage {
     --keys: 4.5rem;
     --bw: calc(100cqw - 0.75rem);
@@ -371,6 +377,10 @@
 .sz-throw__name > span {
     color: #f0c56b;
     font-size: 0.62em;
+}
+
+[data-scheme='dark'] .sz-throw__name > span {
+    color: #8d1c3a;
 }
 
 /* A small phone: the name stays clear of what the partner says. */

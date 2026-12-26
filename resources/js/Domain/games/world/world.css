@@ -2,9 +2,10 @@
    Game worlds.
 
    Each game plays in one colour that fills its whole page, the way a board has
-   its own box. A world is a fixed stage, independent of the reader's theme and
-   scheme (like `.sz-nights-stage` in app.css), so a table looks the same to
-   everyone sitting at it. It redefines the shared tokens inside `.sz-world`, so
+   its own box. A world is a fixed stage, independent of the reader's theme (like
+   `.sz-nights-stage` in app.css), so a table looks the same to everyone sitting
+   at it. Most are dark already; the three in daylight have a night of their own
+   for the dark scheme. It redefines the shared tokens inside `.sz-world`, so
    every button, dialog and panel in it takes the world's colours by itself.
 
    A world names seven colours, as HSL triplets:
@@ -50,6 +51,18 @@
     --world-lamp-ink: 40 70% 95%;
 }
 
+/* The same garden after dark. */
+[data-scheme='dark'] .sz-world--barsis {
+    --world-ground: 128 30% 13%;
+    --world-glow: 122 26% 25%;
+    --world-deep: 132 38% 8%;
+    --world-raised: 126 26% 19%;
+    --world-ink: 84 45% 94%;
+    --world-soft: 96 24% 78%;
+    --world-lamp: 350 88% 78%;
+    --world-lamp-ink: 346 62% 11%;
+}
+
 /* A courtyard at night, lit through coloured glass. */
 .sz-world--ludo {
     --world-ground: 229 50% 15%;
@@ -86,6 +99,18 @@
     --world-lamp-ink: 60 60% 95%;
 }
 
+/* The shop in the evening, lit from inside. */
+[data-scheme='dark'] .sz-world--arbaa {
+    --world-ground: 342 40% 15%;
+    --world-glow: 344 38% 28%;
+    --world-deep: 340 48% 9%;
+    --world-raised: 342 34% 21%;
+    --world-ink: 350 60% 96%;
+    --world-soft: 348 30% 81%;
+    --world-lamp: 92 56% 68%;
+    --world-lamp-ink: 340 60% 10%;
+}
+
 /* The yard of a house in Damascus in the morning: blue tiles, and the red of a ripe orange. */
 .sz-world--solitare {
     --world-ground: 196 46% 78%;
@@ -96,6 +121,18 @@
     --world-soft: 211 46% 25%;
     --world-lamp: 16 90% 28%;
     --world-lamp-ink: 42 90% 95%;
+}
+
+/* The yard under the moon, and the oranges still bright. */
+[data-scheme='dark'] .sz-world--solitare {
+    --world-ground: 208 56% 15%;
+    --world-glow: 204 50% 27%;
+    --world-deep: 211 62% 9%;
+    --world-raised: 206 44% 21%;
+    --world-ink: 42 60% 95%;
+    --world-soft: 202 34% 80%;
+    --world-lamp: 28 96% 65%;
+    --world-lamp-ink: 211 62% 9%;
 }
 
 /* A soap khan in Aleppo: olive stone in the shade, and the yellow of its lamp. */

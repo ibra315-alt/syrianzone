@@ -27,6 +27,11 @@
     mask-composite: intersect;
 }
 
+[data-scheme='dark'] .sz-solo::before {
+    background: hsl(var(--world-soft));
+    opacity: 0.16;
+}
+
 .sz-solo__yard {
     --pad: 0.5rem;
     --gap: 0.25rem;
