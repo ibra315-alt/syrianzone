@@ -64,6 +64,7 @@ The group comes from `resources/data/site-modules.json`. Colours are the nili (l
 | `solitaire` | سوليتير | interactive | Cascading playing cards |
 | `tarneeb` | طرنيب | interactive | Trump spade emblem |
 | `trix` | تركس | interactive | Kingdom crown with jewel |
+| `microbus` | ورا الشوفير | interactive | Microbus from the side |
 | `guesswho` | من هو؟ | interactive | Mystery silhouette with a question mark |
 | `fakenews` | هل تميّزها؟ | interactive | Magnifier that spots something |
 | `tierlist` | تقييم الحكومة | interactive | Podium |

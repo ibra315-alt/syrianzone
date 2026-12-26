@@ -1031,6 +1031,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/ludo/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/ludo/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/ludo` |  | closure |  |
+| GET | `/games/microbus` |  | closure |  |
 | GET | `/games/officials` |  | OfficialsGameController@show |  |
 | GET | `/games/solitaire` |  | closure |  |
 | GET | `/games/tarneeb/leaderboard` |  | CardPageController@leaderboard |  |
@@ -1041,6 +1042,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/trix/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/trix/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/trix` |  | closure |  |
+| GET | `/games/{game}/manifest.json` |  | GameAppController@manifest |  |
 | GET | `/games` |  | closure |  |
 | GET | `/ghars/advisor` |  | GharsController@advisor |  |
 | GET | `/ghars/campaigns` |  | GharsController@campaigns |  |

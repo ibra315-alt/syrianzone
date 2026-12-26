@@ -267,6 +267,9 @@ Route::get('/games/chess/players/{handle}', [\App\Http\Controllers\ChessPageCont
 Route::get('/games/ludo', function () {
     return Inertia::render('Games/Ludo/Index');
 });
+Route::get('/games/microbus', function () {
+    return Inertia::render('Games/Microbus/Index');
+});
 Route::get('/games/barsis', function () {
     return Inertia::render('Games/Barsis/Index');
 });
@@ -284,6 +287,9 @@ foreach (['tarneeb', 'trix', 'ludo', 'barsis'] as $cardGame) {
     Route::get("/games/{$cardGame}/players/{handle}", [\App\Http\Controllers\CardPageController::class, 'player'])
         ->defaults('game', $cardGame)->where('handle', '[^/]{1,40}');
 }
+// The games a phone can install as apps of their own (docs/modules/pwa.md).
+Route::get('/games/{game}/manifest.json', [\App\Http\Controllers\GameAppController::class, 'manifest'])
+    ->withoutMiddleware('web');
 Route::get('/phonebook', [PhonebookController::class, 'index']);
 Route::get('/shawarma', function () {
     return Inertia::render('Shawarma/Index');
