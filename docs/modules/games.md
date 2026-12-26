@@ -538,8 +538,8 @@ choosing trump, and trick-by-trick play driving `trick.ts`. A round is a plain
 value and every transition returns a new one (`bid`, `pass`, `chooseTrump`,
 `playCard`), so the table treats it like solitaire's `Deal`. Scoring is a single
 exported rule, `tarneebScore(bid, declarerTeam, tricks, options)` — the contract
-team scores the tricks it took when it reaches the bid, and the defenders score
-the bid when it does not.
+team scores the tricks it took when it reaches the bid. When it does not, it loses
+the bid and the defenders score the tricks they took, so a total can go below zero.
 
 **Conventions.** Tarneeb varies from table to table, so everything variable is
 an option in `DEFAULT_TARNEEB`: `target` (41), the bid range (7–13), and the
@@ -548,20 +548,19 @@ table that scores differently can swap it.
 
 **Kaboot** is the whole hand. Bidding it (the maximum bid) and making it scores
 `kabootMade` (26); failing it costs the declarer's team `kabootLoss` (16) while
-the defenders score `kabootDefence` (2) times their own tricks. A team that
-sweeps all thirteen on a lower bid is paid its tricks plus a `sweepBonus` (3).
-A kaboot loss is the one case where the declarer's entry is negative, which the
-match model carries directly. The doubles some tables allow are still not
-modelled.
+the defenders score `kabootDefence` (2) times their own tricks. Either team that
+sweeps all thirteen on a lower bid is paid its tricks plus a `sweepBonus` (3). The
+doubles some tables allow are still not modelled.
 
 `_lib/tarneebAi.ts` is the opponent, built on the shared hand reads in
 `cardGames/hand.ts` (`power`, `groupBySuit`, `topSequence`). It is a small,
 readable table policy — `estimateTricks` / `bestTrump` for the auction,
-`chooseBid` and `chooseTrump`, and `choosePlay`, which wins a trick with the
-cheapest card that beats the table, dumps low while partner is safe, and cashes
-an ace in a side suit when leading. It is pure, so the same functions drive one
-opponent or all four seats; `tarneebAi.test.ts` plays 200 AI-vs-AI rounds and
-asserts every one ends in thirteen tricks with a legal score.
+`chooseBid`, which never raises its own partner, `chooseTrump`, and `choosePlay`,
+which wins a trick with the cheapest card that beats the table, dumps low while
+partner is safe, and cashes an ace in a side suit when leading. It is pure, so
+the same functions drive one opponent or all four seats; `tarneebAi.test.ts`
+plays 200 AI-vs-AI rounds and asserts every one ends in thirteen tricks with a
+legal score.
 
 `_components/Tarneeb.tsx` is the table. Seat 0 is the player and the other three
 are driven by `tarneebAi` through a timed effect, so a turn is followable. It
@@ -616,7 +615,8 @@ time, unseen, and the doubled cards are then shown together and stay open in the
 hands. Whoever takes a doubled card pays twice its value, and the plain value goes to
 the player who doubled it. A doubler who takes their own card back gives that value to
 whoever led the trick, and pays only the plain value when the lead was theirs too. So
-a deal still costs −75 or −100 in all, partners or not.
+a deal still costs −75 or −100 in all, partners or not. The result names whoever doubled
+each card, so a −150 and the +75 beside it explain themselves (`SettledDoubles`).
 
 Two ways to play: **شراكة**, where opposite seats are partners and their scores
 combine, or **فردي**, every player alone. Against the computer the table asks
@@ -640,9 +640,10 @@ crown stays on the king's name plate and on their face in the band.
   (or until a tap), and `table/Doubling.tsx` draws the question, that moment and the
   marks on the other players' cards.
 - `_lib/trixAi.ts` is the opponent: it names the contract its hand gains most from
-  against an ordinary hand (`fit`), so the order changes with the cards, and plays each
-  avoidance contract by ducking and shedding the penalty card, sparing a winning
-  partner in coop; the التركس contract is shed by building the longest suit.
+  against an ordinary hand (`fit`), so the order changes with the cards (التركس opens a
+  kingdom only on a hand without a two or a three), and plays each avoidance contract
+  by ducking and shedding the penalty card, sparing a winning partner in coop; the
+  التركس contract is shed by building the longest suit.
 - `_components/Trix.tsx` is the table; it shares the four-seat table boundary
   with tarneeb (`.sz-tbl*`, formerly `.sz-tar*`), and shows the trick plus or the
   shedding layout in the middle.
@@ -807,12 +808,17 @@ size, worked out from the room that is left, so nothing scrolls.
 Every sound is worked out in code, so there is no file to load and none to
 license. Four files, from the ground up:
 
-- `samples.ts`: recordings as numbers, no audio context: `struck` (wood, glass,
-  tin, a drum: each rings at its own overtones), `plucked` (a pair of oud
-  strings), `rushed` (paper, cloth, a lid) and `murmured` (one syllable of a
-  mumble). The tests measure them: in tune, silent at the end, never too loud.
+- `samples.ts`: recordings as numbers for two ears, no audio context: `struck`
+  (wood, glass, tin, a drum: each rings at its own overtones, and every overtone
+  is two that beat against each other), `plucked` (a pair of oud strings and the
+  bowl that answers them), `rushed` (paper, cloth, a lid) and `murmured` (one
+  syllable of a mumble). The tests measure them: in tune, silent at the end,
+  never too loud. One is worked out the first time it is heard, so keep it
+  cheap: an oud note is the dearest, at about 10 ms.
 - `soundBank.ts`: what the games are made of, by name (`cloth`, `shell`,
-  `sweet`, `chessman`…), each recorded once and then played faster or slower.
+  `sweet`, `chessman`…). What is hit or slid has `TAKES` recordings, one picked
+  at random, so two cards in a row are two cards; the first is exactly in tune.
+  Strings and bells have one for every few semitones and play faster or slower.
 - `soundWorlds.ts`: every game's own place: its scale, the instrument that
   carries its phrases, what its buttons are made of, and the room.
 
@@ -849,7 +855,8 @@ spoken.
 Nothing sounds before the player's first tap or key, as browsers require. One
 button in the header mutes every game, and the choice is kept on the device
 (`sz-chess-muted`: chess had sounds first). A sound is never the only sign of an
-event. Everything leaves through one limiter (`gameAudio.ts`).
+event. Everything leaves through one desk (`gameAudio.ts`): a little more low and
+high, a compressor that holds many sounds together, and a soft ceiling.
 
 A few of them are felt too: the sounds in `TOUCH` also give a short tap of the
 phone's motor where the browser has one (Android), under the same button.
