@@ -27,9 +27,19 @@ const vary = (value: number, by: number): number => value * (1 + (Math.random() 
 const hit = (material: Material, gain: number, at = 0, hz?: number, pan?: number): Note => ({ material, gain, at, hz, pan });
 const times = <T>(count: number, make: (i: number) => T): T[] => Array.from({ length: count }, (_, i) => make(i));
 
-/** Notes of the game's own scale on its own instrument, one after the other. */
-const phrase = ({ world }: Scene, degrees: readonly number[], step: number, gain: number, at = 0): Note[] =>
-  degrees.map((degree, i) => hit(world.lead, vary(gain * world.leadLevel, 0.08), at + i * step, pitch(world.maqam, world.root, degree)));
+/** Below this a small speaker has nothing left of a string. */
+const LOWEST_HZ = 90;
+
+/** Notes of the game's own scale on its own instrument, one after the other as a hand plays them: not all as hard, not on the clock, and the last one with its octave below. */
+const phrase = ({ world }: Scene, degrees: readonly number[], step: number, gain: number, at = 0): Note[] => {
+  const last = degrees.length - 1;
+  const notes = degrees.map((degree, i) => {
+    const hard = gain * world.leadLevel * (i % 2 && i < last ? 0.84 : 1);
+    return hit(world.lead, vary(hard, 0.08), at + i * step + (i ? Math.random() * 0.007 : 0), pitch(world.maqam, world.root, degree), last ? 0.4 * (i / last) - 0.2 : 0);
+  });
+  const end = notes[last];
+  return last && end.hz && end.hz / 2 > LOWEST_HZ ? [...notes, { ...end, hz: end.hz / 2, gain: end.gain * 0.5, pan: 0 }] : notes;
+};
 
 const touch = ({ world }: Scene, gain: number, at = 0, higher = 1): Note => hit(world.touch, gain * world.touchLevel, at, world.touchHz && world.touchHz * higher);
 
@@ -62,7 +72,7 @@ const step: Draw = (scene) => {
 };
 
 const capture: Draw = ({ name }) => {
-  if (name === 'ludo') return [hit('dum', 0.4), ...times(8, (i) => hit('glass', 0.16 * 0.86 ** i, i * 0.032, vary(3_100 * 0.86 ** i, 0.08), Math.random() - 0.5))];
+  if (name === 'ludo') return [hit('dum', 0.4), ...times(8, (i) => hit('glass', 0.11 * 0.86 ** i, i * 0.032, vary(3_100 * 0.86 ** i, 0.08), Math.random() - 0.5))];
   return [hit('wood', 0.34, 0, 700), hit('tak', 0.24, 0.004), hit('dum', 0.42, 0.01), hit('wood', 0.2, 0.06, 470), hit('sweep', 0.09, 0.05)];
 };
 
@@ -79,7 +89,7 @@ const OPENING: Record<SoundWorldName, Draw> = {
   tarneeb: () => [],
   trix: () => [],
   barsis: () => [hit('unroll', 0.12, 0.1), hit('copper', 0.04), ...times(8, (i) => hit('wood', 0.09, 0.74 + i * 0.056, vary(600, 0.1), (i % 4) * 0.3 - 0.45))],
-  ludo: (scene) => phrase(scene, [0, 2, 4, 7], 0.11, 0.075, 0.18).map((note, i) => ({ ...note, pan: [-0.5, 0.5, 0.5, -0.5][i] })),
+  ludo: (scene) => phrase(scene, [0, 2, 4, 7], 0.11, 0.08, 0.18).map((note, i) => ({ ...note, pan: [-0.5, 0.5, 0.5, -0.5][i] })),
   arbaa: () => [hit('tin', 0.07, 0.02, 560), hit('lid', 0.13, 0.62), hit('tin', 0.17, 0.66, 700), hit('tin', 0.05, 1.3, 980)],
   // Twenty-eight cards out of the stock, each as it lands (`sz-solo-deal`).
   solitare: () => times(7, (row) => times(7 - row, (i) => hit('flick', vary(0.13, 0.2), 0.16 + (row * 8 + i) * 0.021, vary(4_400, 0.08), (row + i - 3) / 5))).flat(),
@@ -92,35 +102,36 @@ const SOUNDS = {
   /** A button. */
   tap: (scene) => [touch(scene, 0.17)],
   /** The rules opened like a book. */
-  page: () => [hit('page', 0.1)],
+  page: () => [hit('page', 0.15)],
   open: (scene) => OPENING[scene.name](scene),
 
-  /** A card put down; one that cuts, or ends the hand, is slapped on the table. */
+  /** A card put down: it leaves the hand, its edge snaps, and it meets the cloth. One that cuts, or ends the hand, is slapped on the table. */
   card: ({ force }) => [
     hit('flick', 0.2 + 0.1 * force, 0, vary(4_600, 0.12)),
-    hit('cloth', 0.3 + 0.3 * force, 0.075, vary(128, 0.08)),
-    ...(force > 0.6 ? [hit('board', 0.36 * force, 0.077, vary(172, 0.05)), hit('tak', 0.2 * force, 0.075, 320)] : []),
+    hit('snap', 0.24 + 0.2 * force, 0.07, vary(1_180, 0.1)),
+    hit('cloth', 0.34 + 0.28 * force, 0.075, vary(128, 0.08)),
+    ...(force > 0.6 ? [hit('board', 0.36 * force, 0.077, vary(172, 0.05)), hit('tak', 0.16 * force, 0.075, 320), hit('dum', 0.13 * force, 0.078, 80)] : []),
   ],
   /** A hand dealt: thirteen cards across the table, then squared up. */
   deal: () => [
-    ...times(13, (i) => hit('flick', vary(0.2, 0.15), i * 0.042, vary(4_300 + i * 60, 0.06), i / 12 - 0.5)),
-    hit('cloth', 0.2, 0.6),
-    hit('board', 0.07, 0.6),
+    ...times(13, (i) => [hit('flick', vary(0.14, 0.15), i * 0.042, vary(4_300 + i * 60, 0.06), i / 12 - 0.5), hit('snap', vary(0.05, 0.3), i * 0.042 + 0.012, vary(1_300, 0.1), i / 12 - 0.5)]).flat(),
+    ...[0.62, 0.72].flatMap((at) => [hit('cloth', 0.16, at), hit('snap', 0.07, at, vary(860, 0.05)), hit('board', 0.08, at)]),
   ],
   /** A finished trick gathered up. `value` is how many the reader's side has when it is theirs: each one a note higher. */
-  sweep: (scene) => [hit('sweep', 0.17), ...(scene.value > 0 ? phrase(scene, [Math.min(scene.value - 1, 14)], 0, 0.15, 0.14) : [])],
+  sweep: (scene) => [hit('sweep', 0.19), ...times(3, (i) => hit('flick', 0.07, 0.06 + i * 0.05, vary(3_600, 0.1), 0.3 - i * 0.3)), hit('cloth', 0.16, 0.24), ...(scene.value > 0 ? phrase(scene, [Math.min(scene.value - 1, 14)], 0, 0.15, 0.14) : [])],
   /** A bid is knocked on the table, higher for a higher one; a bold one twice, with the drum. */
   bid: ({ value, force }) => [
     hit('board', 0.5, 0, vary(196 * 1.035 ** value, 0.02)),
+    hit('wood', 0.1, 0.001, vary(330 * 1.035 ** value, 0.03)),
     ...(force > 0.6 ? [hit('board', 0.4, 0.11, 230 * 1.035 ** value), hit('dum', 0.4, 0.11)] : []),
   ],
   /** A pass is a flat hand on the cloth. */
-  pass: () => [hit('cloth', 0.5, 0, vary(118, 0.05)), hit('board', 0.2, 0, 150)],
+  pass: () => [hit('cloth', 0.38, 0, vary(118, 0.05)), hit('board', 0.2, 0, 150)],
   /** The trump or the contract is named. */
-  named: (scene) => [hit('dum', 0.36), hit('tak', 0.13, 0.2), ...phrase(scene, [0, 2, 4], 0.1, 0.17)],
+  named: (scene) => [hit('dum', 0.36), hit('tak', 0.13, 0.2), hit('jingle', 0.03, 0.2), ...phrase(scene, [0, 2, 4], 0.1, 0.17)],
 
   /** تركس: the crown comes down on whoever has the kingdom now. */
-  crowned: (scene) => [hit('dum', 0.3), hit('tak', 0.12, 0.17), hit('dum', 0.34, 0.34), ...phrase(scene, [0, 2, 4, 7], 0.1, 0.12, 0.6)],
+  crowned: (scene) => [hit('dum', 0.3), hit('tak', 0.12, 0.17), hit('dum', 0.34, 0.34), hit('jingle', 0.05, 0.34), ...phrase(scene, [0, 2, 4, 7], 0.1, 0.12, 0.6)],
 
   /** تركس: the coin pressed onto a card. */
   seal: () => [hit('copper', 0.17), hit('tak', 0.16, 0.004), hit('cloth', 0.24, 0.01)],
@@ -147,15 +158,15 @@ const SOUNDS = {
 
   /** Six cowries shaken, thrown on the cloth and settling; a throw that enters a piece is sung. */
   shells: (scene) => [
-    ...shells(5, 0.1, 0, 0.16),
+    ...shells(5, 0.08, 0, 0.16),
     hit('cloth', 0.24, 0.19),
-    ...shells(15, 0.3, 0.19, 0.5),
+    ...shells(15, 0.22, 0.19, 0.5),
     ...(scene.force > 0.6 ? phrase(scene, [0, 2, 4], 0.09, 0.14, 0.82) : []),
   ],
   /** A die tumbling over glass; a six rings. */
   dice: (scene) => [
     ...[0, 0.1, 0.19, 0.27, 0.34, 0.4, 0.45].flatMap((at, i) => [
-      hit('wood', 0.26 - i * 0.026, at, vary(980 + (i % 2) * 190, 0.05), 0.3 - i * 0.05),
+      hit('wood', 0.19 - i * 0.019, at, vary(980 + (i % 2) * 190, 0.05), 0.3 - i * 0.05),
       hit('glass', 0.05, at, vary(1_180, 0.06)),
     ]),
     ...(scene.value === 6 ? phrase(scene, [4, 7], 0.09, 0.12, 0.6) : []),
@@ -181,7 +192,7 @@ const SOUNDS = {
   /** Four in a row light up one after the other (`sz-tin-won`). */
   line: (scene) => phrase(scene, [0, 2, 4, 7], 0.13, 0.2, 0.36),
   /** The bottom of the tin opens. */
-  empty: () => [hit('tin', 0.14, 0, 520), ...times(14, (i) => hit('sweet', vary(0.24, 0.4), 0.05 + 0.5 * (i / 14) ** 0.8, vary(1_180, 0.2), Math.random() - 0.5))],
+  empty: () => [hit('tin', 0.14, 0, 520), ...times(14, (i) => hit('sweet', vary(0.16, 0.4), 0.05 + 0.5 * (i / 14) ** 0.8, vary(1_180, 0.2), Math.random() - 0.5))],
 
   /** Chess: a piece set down, heavier for a bigger one. */
   move: ({ force }) => placed(force),
@@ -191,7 +202,7 @@ const SOUNDS = {
   /** Chess: the half step above the first note, and back. */
   check: (scene) => [...placed(scene.force), ...phrase(scene, [8, 7], 0.12, 0.17, 0.07)],
   promotion: (scene) => [...placed(0.8), ...phrase(scene, [0, 2, 4, 7], 0.08, 0.16, 0.07)],
-  undo: (scene) => [hit('felt', 0.16), ...phrase(scene, [2, 0], 0.09, 0.08, 0.04)],
+  undo: (scene) => [hit('felt', 0.18), ...phrase(scene, [2, 0], 0.09, 0.1, 0.04)],
 
   /** A card goes home and an orange grows, `value` from the ace up: every one the next note, and a full tree rings. */
   fruit: (scene) => [
@@ -221,12 +232,13 @@ const SOUNDS = {
   win: (scene) => [
     ...[0, 0.46].map((at) => hit('dum', 0.5, at)),
     ...[0.115, 0.345, 0.69].map((at) => hit('tak', 0.2, at)),
+    ...times(7, (i) => hit('jingle', vary(i % 2 ? 0.055 : 0.035, 0.2), i * 0.115, vary(5_300, 0.04), i % 2 ? 0.35 : -0.35)),
     ...phrase(scene, [0, 2, 4, 5, 6, 7], 0.115, 0.2),
     ...phrase(scene, [4, 7, 9], 0.02, 0.13, 0.7),
     ...SHOWER[scene.name](),
   ],
   /** The third win in a row and every one after it: the tune goes on, an octave up. */
-  streak: (scene) => [...phrase(scene, [7, 9, 11, 14], 0.115, 0.13, 0.95), hit('dum', 0.4, 0.95), hit('tak', 0.2, 1.18), hit('tak', 0.2, 1.295)],
+  streak: (scene) => [...phrase(scene, [7, 9, 11, 14], 0.115, 0.13, 0.95), hit('dum', 0.4, 0.95), ...[1.18, 1.295].flatMap((at) => [hit('tak', 0.2, at), hit('jingle', 0.06, at)])],
   /** A loss, in «صبا»: the scale of a sad song. */
   loss: ({ world }) => [
     ...[4, 3, 2, 1, 0].map((degree, i) => hit(world.lead, (0.15 - i * 0.01) * world.leadLevel, i * 0.19, pitch('saba', world.root, degree))),

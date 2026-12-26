@@ -9,7 +9,8 @@ import { MAQAMAT, SOUND_WORLDS, pitch, soundWorld, worldNamed, type Maqam } from
 function heard(notes: readonly Note[]): Float32Array {
   const parts = notes.map((note) => {
     const { rate, record } = takeOf(note.material, note.hz, note.kind);
-    return { note, rate, samples: record() };
+    const [left, right] = record();
+    return { note, rate, samples: left.map((x, i) => (x + right[i]) / 2) };
   });
   const length = Math.max(...parts.map(({ note, rate, samples }) => Math.ceil(note.at * RATE + samples.length / rate)));
   const out = new Float32Array(length);

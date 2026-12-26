@@ -1,5 +1,5 @@
 import { RATE } from './samples';
-import { takeOf, type Material } from './soundBank';
+import { TAKES, takeOf, type Material } from './soundBank';
 import type { Room } from './soundWorlds';
 
 // The one audio context every game plays through, its room and its mute. There
@@ -57,12 +57,12 @@ export interface Note {
   hz?: number;
   /** Where on the table, −1 left to 1 right. */
   pan?: number;
-  /** For a voice: which vowel. */
+  /** For a voice: which vowel. Anything else is another take every time. */
   kind?: number;
 }
 
-/** A phone's speaker is small: the whole table is turned up, and the limiter holds the few loudest. */
-const LOUD = 1.7;
+/** How loud the whole table is. The gains in `gameSounds` are set against it, and the desk holds the few loudest. */
+const LOUD = 0.95;
 
 /** Everything leaves through here: straight, and by way of the room. */
 interface Desk {
@@ -83,38 +83,62 @@ function deskOf(audio: BaseAudioContext, room: Room): Desk {
   return desk;
 }
 
+/** A shelf of the desk: how much of what is below or above a pitch, in decibels. */
+function shelf(audio: BaseAudioContext, type: 'lowshelf' | 'highshelf', hz: number, db: number): BiquadFilterNode {
+  const filter = audio.createBiquadFilter();
+  filter.type = type;
+  filter.frequency.value = hz;
+  filter.gain.value = db;
+  return filter;
+}
+
+/** Loud moments lean on the edge of what a speaker can do and round off, instead of crackling. */
+const ROUND = Float32Array.from({ length: 1_025 }, (_, i) => Math.tanh((i / 512 - 1) * 1.25) / Math.tanh(1.25));
+
 function makeDesk(audio: BaseAudioContext): Desk {
-  // Many sounds at once are held back together instead of crackling.
-  const limit = audio.createDynamicsCompressor();
-  limit.threshold.value = -9;
-  limit.knee.value = 8;
-  limit.ratio.value = 8;
-  limit.attack.value = 0.002;
-  limit.release.value = 0.14;
-  limit.connect(audio.destination);
+  // Many sounds at once are held together, slowly enough to let a knock through.
+  const glue = audio.createDynamicsCompressor();
+  glue.threshold.value = -14;
+  glue.knee.value = 12;
+  glue.ratio.value = 4;
+  glue.attack.value = 0.006;
+  glue.release.value = 0.16;
+  const round = audio.createWaveShaper();
+  round.curve = ROUND;
+  round.oversample = '2x';
+  const warm = shelf(audio, 'lowshelf', 170, 2.5);
+  warm.connect(shelf(audio, 'highshelf', 6_500, 2)).connect(glue).connect(round).connect(audio.destination);
   const dry = audio.createGain();
   dry.gain.value = LOUD;
-  dry.connect(limit);
+  dry.connect(warm);
   const echo = audio.createConvolver();
   const level = audio.createGain();
-  dry.connect(echo).connect(level).connect(limit);
+  dry.connect(echo).connect(level).connect(warm);
   const desk: Desk = { dry, echo, level, room: null };
   desks.set(audio, desk);
   return desk;
 }
 
-/** A room as it answers one clap: noise that dies away, the high pitches first, and differently in each ear. */
+/** How many walls answer before the room fills, and by when the last of them has. */
+const WALLS = 7;
+const WALLS_S = 0.045;
+
+/** A room as it answers one clap: a few walls one after the other, then noise that dies away, the high pitches first, and differently in each ear. */
 function echoOf(audio: BaseAudioContext, { seconds, hz }: Room): AudioBuffer {
   const length = Math.ceil(audio.sampleRate * seconds);
   const buffer = audio.createBuffer(2, length, audio.sampleRate);
   for (let ear = 0; ear < 2; ear++) {
     const out = buffer.getChannelData(ear);
     let soft = 0;
-    for (let i = Math.round(audio.sampleRate * (0.008 + ear * 0.003)); i < length; i++) {
+    for (let i = Math.round(audio.sampleRate * (0.012 + ear * 0.003)); i < length; i++) {
       const share = i / length;
       const open = 1 - Math.exp((-2 * Math.PI * hz * (1 - 0.7 * share)) / audio.sampleRate);
       soft += open * (Math.random() * 2 - 1 - soft);
-      out[i] = soft * Math.exp(-6.9 * share);
+      out[i] = soft * Math.min(1, i / audio.sampleRate / WALLS_S) * Math.exp(-6.9 * share);
+    }
+    for (let wall = 1; wall <= WALLS; wall++) {
+      const at = Math.round(audio.sampleRate * (0.005 + (WALLS_S * (wall + 0.6 * Math.random())) / WALLS));
+      if (at < length) out[at] += ((wall + ear) % 2 ? 0.9 : -0.9) * 0.78 ** wall;
     }
   }
   return buffer;
@@ -126,12 +150,12 @@ const recordings = new Map<string, AudioBuffer>();
 export function playNotes(audio: BaseAudioContext, notes: readonly Note[], room: Room, at: number, gain = 1): void {
   const desk = deskOf(audio, room);
   for (const note of notes) {
-    const { key, rate, record } = takeOf(note.material, note.hz, note.kind);
+    const { key, rate, record } = takeOf(note.material, note.hz, note.kind ?? Math.floor(Math.random() * TAKES));
     let buffer = recordings.get(key);
     if (!buffer) {
-      const samples = record();
-      buffer = audio.createBuffer(1, samples.length, RATE);
-      buffer.copyToChannel(samples, 0);
+      const ears = record();
+      buffer = audio.createBuffer(2, ears[0].length, RATE);
+      ears.forEach((samples, ear) => buffer!.copyToChannel(samples, ear));
       recordings.set(key, buffer);
     }
     const source = audio.createBufferSource();
