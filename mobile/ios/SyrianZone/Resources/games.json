@@ -3,24 +3,40 @@
   "slug": "chess",
   "title": "شطرنج",
   "online": true,
+  "app": {
+   "icon": "chess-v1",
+   "color": "#1f100a"
+  },
   "icon": "chess"
  },
  {
   "slug": "arbaa",
   "title": "الأربعة تربح",
   "online": true,
+  "app": {
+   "icon": "arbaa-v1",
+   "color": "#e3a1af"
+  },
   "icon": "arbaa"
  },
  {
   "slug": "barsis",
   "title": "برسيس",
   "online": true,
+  "app": {
+   "icon": "barsis-v1",
+   "color": "#a6c48d"
+  },
   "icon": "barsis"
  },
  {
   "slug": "ludo",
   "title": "لودو",
   "online": true,
+  "app": {
+   "icon": "ludo-v1",
+   "color": "#0a0e24"
+  },
   "icon": "ludo"
  },
  {
@@ -31,22 +47,40 @@
  {
   "slug": "2048",
   "title": "2048",
+  "app": {
+   "icon": "2048-v1",
+   "color": "#1b1f0f"
+  },
   "icon": "game_2048"
  },
  {
   "slug": "solitare",
   "href": "/games/solitaire",
   "title": "سوليتير",
+  "app": {
+   "icon": "solitare-v1",
+   "color": "#98c3d7"
+  },
   "icon": "solitaire"
  },
  {
   "slug": "tarneeb",
   "title": "طرنيب",
+  "online": true,
+  "app": {
+   "icon": "tarneeb-v1",
+   "color": "#052529"
+  },
   "icon": "tarneeb"
  },
  {
   "slug": "trix",
   "title": "تركس",
+  "online": true,
+  "app": {
+   "icon": "trix-v1",
+   "color": "#210e25"
+  },
   "icon": "trix"
  },
  {

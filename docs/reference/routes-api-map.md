@@ -1041,6 +1041,7 @@ Request and response shapes live in [api.md](api.md) and the generated [openapi.
 | GET | `/games/trix/play/{code}` |  | CardPageController@play |  |
 | GET | `/games/trix/players/{handle}` |  | CardPageController@player |  |
 | GET | `/games/trix` |  | closure |  |
+| GET | `/games/{game}/manifest.json` |  | GameAppController@manifest |  |
 | GET | `/games` |  | closure |  |
 | GET | `/ghars/advisor` |  | GharsController@advisor |  |
 | GET | `/ghars/campaigns` |  | GharsController@campaigns |  |
