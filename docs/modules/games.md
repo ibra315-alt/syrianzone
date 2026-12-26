@@ -59,8 +59,11 @@ shares the new link back. The page replays the moves on load and rejects an
 illegal list with an error toast. A shared position keeps the canonical URL of
 `/games/arbaa` (the canonical path drops the query), so it does not become a
 separate search page. The computer
-opponent is a small negamax search in `_lib/arbaa.ts` with three levels and
-runs on the main thread.
+opponent is a small negamax search in `_lib/arbaa.ts` and runs on the main
+thread. It looks 2, 4 or 8 moves ahead (easy also plays a random column a third
+of the time), and scores a line of three by the row its empty square is on: the
+first player gets the odd rows late in the game, the second the even ones. A test
+plays the levels against each other, so each stays stronger than the one below.
 
 ### Arbaa online
 
@@ -655,19 +658,24 @@ in `_lib/trix.ts` use the common numbers; showing the twos to a partner in
 ## Game worlds
 
 A game that passes `world` to `GameShell` plays in its own colour: the page, the
-header band, the dialogs and the game's own parts all take the seven colours of
-`.sz-world--<slug>` in `resources/js/Domain/games/world/world.css`. A world is a
-fixed stage: it looks the same in every theme and scheme, so everyone at an
-online table sees one table. `.sz-world` redefines the shared tokens inside
+header band, the dialogs and the game's own parts all take the eight colours of
+`.sz-world--<slug>` in `resources/js/Domain/games/world/world.css`. A world looks
+the same in every theme. Most are dark already; the three in daylight (Barsis,
+Arbaa and Solitaire) have a second set under `[data-scheme='dark']`, the same
+place at night, and a new light world needs one too. `.sz-world` redefines the shared tokens inside
 itself (and restates the `--color-*` that `@theme` resolves on `:root`), so a
 component needs no special case. A dialog opens outside the page's element and
 reads the classes from `_components/gameWorld.ts`. `world.test.ts` holds every
-text pair of every world to 4.5:1.
+text pair of every world, day and night, to 4.5:1.
 
 In a world the header is one row on a phone: the title, then every action as a
 round icon that keeps its name for screen readers (put a link's words in a
-`<span>`, as `HeaderButton` does). `ScorePortal` puts a game's score in the band
-under it. The game itself runs edge to edge. On a phone held on its side the site
+`<span>`, as `HeaderButton` does). When the title and the icons do not fit, the
+icons take a second row. `ScorePortal` puts a game's score in the band under it;
+pass `scored` when the score is there from the first screen, so the header keeps
+its place and nothing moves when the game loads. The game itself runs edge to
+edge. On a phone set to enlarge pages (a window under 17rem) the table keeps a
+height it can be played at, and the page scrolls. On a phone held on its side the site
 header goes too, and the title carries the way back to `/games`. No page under
 `/games/` shows the site's popup (`ConditionalLayout`): it would open over the
 hand.
