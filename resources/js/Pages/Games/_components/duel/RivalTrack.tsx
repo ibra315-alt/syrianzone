@@ -1,38 +1,39 @@
 import React from 'react';
 import { cn } from '@/Lib/utils';
 import { castName } from '../../_lib/cast';
-import { RIVALS } from '../../_lib/duelMatch';
+import { RIVALS, type Sitting } from '../../_lib/duelMatch';
 import Face from '../table/Face';
 import './duel.css';
 
 interface RivalTrackProps {
-  /** Which of the three sits across the board. */
-  rival: number;
-  /** The one across has just been beaten too. */
-  beaten: boolean;
+  sitting: Sitting<unknown>;
   /** What the reader plays with. */
   mark: React.ReactNode;
+  onChoose: (rival: number) => void;
 }
 
-/** The three to beat, in order: the reader's mark lands on everyone who lost their seat. */
-export default function RivalTrack({ rival, beaten, mark }: RivalTrackProps): React.ReactElement {
+/** The three to play against: a press calls one of them to the board, and the reader's mark lands on whoever was beaten. */
+export default function RivalTrack({ sitting, mark, onChoose }: RivalTrackProps): React.ReactElement {
   return (
-    <ol className="sz-rivals">
+    <div className="sz-rivals" role="group" aria-label="الخصم">
       {RIVALS.map((face, i) => {
-        const done = i < rival || (i === rival && beaten);
+        const beaten = sitting.beaten.includes(i);
+        const now = i === sitting.rival;
         return (
-          <li key={face} className={cn('sz-rivals__one', i === rival && 'sz-rivals__one--now', i > rival && 'sz-rivals__one--next')}>
-            <Face seat={face} mood={done ? 'sad' : 'calm'} />
-            {done && (
-              <span className="sz-rivals__mark">{mark}</span>
-            )}
-            <span className="sr-only">
-              {castName(face)}
-              {done ? '، خسر' : i === rival ? '، الآن' : ''}
-            </span>
-          </li>
+          <button
+            key={face}
+            type="button"
+            aria-pressed={now}
+            aria-label={`${castName(face)}${beaten ? '، خسر' : ''}`}
+            title={castName(face)}
+            onClick={() => onChoose(i)}
+            className={cn('sz-rivals__one', now && 'sz-rivals__one--now')}
+          >
+            <Face seat={face} mood={beaten ? 'sad' : 'calm'} />
+            {beaten && <span className="sz-rivals__mark">{mark}</span>}
+          </button>
         );
       })}
-    </ol>
+    </div>
   );
 }

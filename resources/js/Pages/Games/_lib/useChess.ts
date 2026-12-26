@@ -6,8 +6,9 @@ import { describeMove, other, outcomeText, replay, type Colour, type Outcome } f
 import { chooseMove, type Level } from './chessAi';
 import { playMove } from './chessSounds';
 import { playSound } from './gameSounds';
+import { castName } from './cast';
 import { chessTalk } from './chessTalk';
-import { RIVALS, addResult, newSitting, nextSitting, outcomeFor, type DuelMode, type Sitting } from './duelMatch';
+import { RIVALS, chooseRival, newSitting, nextSitting, outcomeFor, withResult, type DuelMode, type Sitting } from './duelMatch';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
 import { useMatchRecord, type MatchRecord } from './useMatchRecord';
 
@@ -55,11 +56,13 @@ export interface ChessTable {
   announcement: string;
   move: (uci: string) => void;
   takeBack: () => void;
+  /** Play against this one of the three. */
+  choose: (rival: number) => void;
   /** Another game, or the same page played another way. */
   startOver: (mode?: DuelMode) => Promise<void>;
 }
 
-/** Chess on this device: against the three computer players one after the other, or between two friends. */
+/** Chess on this device: against one of the three computer players, or between two friends. */
 export function useChess(): ChessTable {
   const [moves, setMoves] = useState<readonly string[]>([]);
   const [match, setMatch] = useState(0);
@@ -85,11 +88,10 @@ export function useChess(): ChessTable {
     return () => window.clearTimeout(timer);
   }, [moves, outcome]);
 
-  /** Whoever sits across says hello, once for every game. */
-  const fresh = mode === 'computer' && moves.length === 0;
+  /** Whoever sits down across says hello, and again at every new game, when the reader changes sides. */
   useEffect(() => {
-    if (fresh) say(chessTalk(undefined, null, human));
-  }, [fresh, human, say]);
+    if (mode === 'computer') say(chessTalk(undefined, null, human));
+  }, [mode, human, rival, say]);
   useImpatience(mode === 'computer' && canMove, say, RIVAL_SEAT, PATIENCE_MS);
 
   const near = mode === 'computer' ? human : 'w';
@@ -103,7 +105,8 @@ export function useChess(): ChessTable {
     setAnnouncement(`${describeMove(played)}${next.outcome ? ` ${outcomeText(next.outcome)}` : ''}`);
     if (mode === 'computer') say(chessTalk(played, next.outcome, human), next.outcome !== null);
     if (!next.outcome) return;
-    setSitting({ ...sitting, tally: addResult(sitting, next.outcome.winner, 'w') });
+    const { winner } = next.outcome;
+    setSitting((now) => withResult(now, winner, 'w'));
     if (mode === 'computer') finish(outcomeFor(next.outcome.winner, human));
   };
 
@@ -125,6 +128,12 @@ export function useChess(): ChessTable {
     },
     [human, mode, moves.length, outcome, sitting],
   );
+
+  const choose = (next: number): void => {
+    if (outcome) void startOver();
+    setSitting((now) => chooseRival(now, next));
+    setAnnouncement(`${outcome ? 'بدأت لعبة جديدة. ' : ''}مقابلك ${castName(RIVALS[next])}.`);
+  };
 
   const takeBack = (): void => {
     let next = moves.slice(0, -1);
@@ -161,6 +170,7 @@ export function useChess(): ChessTable {
     announcement,
     move: (uci) => canMove && advance(uci),
     takeBack,
+    choose,
     startOver,
   };
 }

@@ -255,7 +255,7 @@
     font-weight: 800;
 }
 
-/* ---- The three to beat, in the band --------------------------------------------- */
+/* ---- The three to choose from, in the band --------------------------------------------- */
 .sz-rivals {
     display: flex;
     justify-content: center;
@@ -269,11 +269,21 @@
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 50%;
-    transition: box-shadow 300ms, opacity 300ms;
+    transition: box-shadow 300ms, transform 160ms var(--world-ease);
 }
 
 .sz-rivals__one > svg {
     border-radius: 50%;
+}
+
+.sz-rivals__one:active {
+    transform: scale(0.92);
+}
+
+@media (hover: hover) {
+    .sz-rivals__one:hover:not(.sz-rivals__one--now) {
+        box-shadow: 0 0 0 0.16rem hsl(var(--world-deep)), 0 0 0 0.3rem hsl(var(--world-ink) / 0.5);
+    }
 }
 
 /* A small phone on its side: the band is one short row. */
@@ -290,10 +300,6 @@
 
 .sz-rivals__one--now {
     box-shadow: 0 0 0 0.16rem hsl(var(--world-deep)), 0 0 0 0.36rem hsl(var(--world-lamp));
-}
-
-.sz-rivals__one--next {
-    opacity: 0.55;
 }
 
 /* Beaten: what the reader plays with, on them. */

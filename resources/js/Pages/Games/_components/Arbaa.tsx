@@ -35,7 +35,7 @@ const LEVELS: { value: Level; label: string }[] = [
 export default function Arbaa(): React.ReactElement {
   const table = useArbaa();
   const { game, sitting, face, level, over, ended, canMove, line, record } = table;
-  const { mode, human, rival, tally } = sitting;
+  const { mode, human, tally } = sitting;
   const friends = mode === 'friend';
   const near: Player = friends ? 1 : human;
   const far: Player = near === 1 ? 2 : 1;
@@ -67,7 +67,7 @@ export default function Arbaa(): React.ReactElement {
       <ScorePortal>
         <div className="sz-bar">
           <BarScore label={names[0]} value={tally[0]} lamp />
-          {friends ? <span /> : <RivalTrack rival={rival} beaten={outcome === 'win'} mark={<Disc player={human} />} />}
+          {friends ? <span /> : <RivalTrack sitting={sitting} mark={<Disc player={human} />} onChoose={table.choose} />}
           <BarScore label={others} value={tally[1]} />
         </div>
       </ScorePortal>
