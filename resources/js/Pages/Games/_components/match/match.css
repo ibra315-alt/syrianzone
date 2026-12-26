@@ -224,7 +224,7 @@
     background: hsl(var(--world-ink));
     color: hsl(var(--world-deep));
     font-weight: 700;
-    transition: transform 160ms var(--world-ease);
+    transition: transform 160ms var(--world-ease), box-shadow 160ms;
 }
 
 .sz-end__share:active {

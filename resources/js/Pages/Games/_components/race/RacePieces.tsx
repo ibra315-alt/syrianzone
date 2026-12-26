@@ -12,8 +12,11 @@ import RacePiece, { pieceName } from './RacePiece';
 
 /** Steps closer together than this are heard as one. */
 const STEP_GAP_MS = 70;
-/** A tap this close to a piece that can move, in pixels, is meant for it. */
+/** A tap this close to a piece that can move, or to where it goes, in pixels, is meant for it. */
 const NEAR = 44;
+
+const seatOf = (piece: number): number => Math.floor(piece / PIECES);
+const sameSpot = (a: Spot, b: Spot): boolean => Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
 
 interface Placed {
   id: number;
@@ -30,7 +33,7 @@ function placePieces(state: RaceState, view: RaceView): Placed[] {
     row.map((position, k) => ({ id: seat * PIECES + k, look: view.look(seat), position, at: view.spot(seat, k, position) })),
   );
   return all.map((piece) => {
-    const sharing = all.filter(({ at }) => Math.hypot(at.x - piece.at.x, at.y - piece.at.y) < 0.001);
+    const sharing = all.filter(({ at }) => sameSpot(at, piece.at));
     return { ...piece, off: crowdOffset(sharing.indexOf(piece), sharing.length), crowded: sharing.length > 1 };
   });
 }
@@ -98,7 +101,7 @@ export default function RacePieces({ game, from, state, settled, view, moves, on
 
   const placed = placePieces(state, view);
   const movable = new Map(moves.map((move) => [move.piece, move]));
-  const spotOf = (piece: number, position: number): Spot => view.spot(Math.floor(piece / PIECES), piece % PIECES, position);
+  const spotOf = (piece: number, position: number): Spot => view.spot(seatOf(piece), piece % PIECES, position);
 
   useLayoutEffect(() => {
     const node = board.current;
@@ -109,7 +112,7 @@ export default function RacePieces({ game, from, state, settled, view, moves, on
     const timers = walks
       .filter(({ delay }) => delay === 0)
       .flatMap((walk) => {
-        const home = state.pieces[Math.floor(walk.piece / PIECES)].filter((position) => position === goalOf(state)).length;
+        const home = state.pieces[seatOf(walk.piece)].filter((position) => position === goalOf(state)).length;
         const points = walk.path.map((position) => spotOf(walk.piece, position));
         return soundsOf(walk, points, captured ? 'capture' : walk.path.at(-1) === goalOf(state) ? 'home' : null, home);
       });
@@ -128,20 +131,26 @@ export default function RacePieces({ game, from, state, settled, view, moves, on
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key stands for both states; the page fetches them as new objects
   }, [key, settled]);
 
+  const distinct = [...new Map(moves.map((move) => [`${seatOf(move.piece)}:${move.from}`, move])).values()];
+  /** Where a tap stands for a move: on its piece, and on the ring it goes to unless another piece goes there too. */
+  const placesOf = (move: RaceMove): Spot[] => {
+    const shared = distinct.filter(({ piece, to }) => to === move.to && seatOf(piece) === seatOf(move.piece)).length > 1;
+    return (shared ? [move.from] : [move.from, move.to]).map((position) => spotOf(move.piece, position));
+  };
+
   /** A finger is wider than a square: a tap beside a piece that can move is a tap on it. */
   const tapNear = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (event.target instanceof Element && event.target.closest('button')) return;
     const box = event.currentTarget.getBoundingClientRect();
     const near = moves
       .map((move) => {
-        const { x, y } = spotOf(move.piece, move.from);
-        return { move, far: Math.hypot(box.left + x * box.width - event.clientX, box.top + y * box.height - event.clientY) };
+        const far = placesOf(move).map(({ x, y }) => Math.hypot(box.left + x * box.width - event.clientX, box.top + y * box.height - event.clientY));
+        return { move, far: Math.min(...far) };
       })
       .toSorted((a, b) => a.far - b.far)[0];
     if (near && near.far <= NEAR) onMove(near.move);
   };
 
-  const distinct = [...new Map(moves.map((move) => [`${Math.floor(move.piece / PIECES)}:${move.from}`, move])).values()];
   const shown = aimed === null ? (distinct.length === 1 ? distinct[0] : undefined) : movable.get(aimed);
   const trail = shown ? Array.from({ length: shown.to - Math.max(shown.from, 0) - 1 }, (_, i) => spotOf(shown.piece, Math.max(shown.from, 0) + i + 1)) : [];
   const percent = ({ x, y }: Spot): CSSProperties => ({ left: `${x * 100}%`, top: `${y * 100}%` });
@@ -172,22 +181,28 @@ export default function RacePieces({ game, from, state, settled, view, moves, on
       {hit && <span key={key} className="sz-hit" style={{ ...percent(hit), animationDelay: `${walksBetween(from, state)[0]?.ms ?? 0}ms` }} aria-hidden="true" />}
       {placed.map(({ id, look, position, at, off, crowded }) => {
         const move = movable.get(id);
+        /** A piece that stands where just one other can go covers its ring: a click on it is that move. */
+        const coming = move ? [] : distinct.filter(({ piece, to }) => sameSpot(spotOf(piece, to), at));
+        const landing = coming.length === 1 ? coming[0] : undefined;
+        const plays = move ?? landing;
         const label = `${game === 'barsis' ? 'حجر' : 'قطعة'} ${pieceName(game, look)} ${(id % PIECES) + 1}، ${where(state, position)}`;
         return (
           <button
             key={id}
             type="button"
             data-piece={id}
-            disabled={!move}
+            disabled={!plays}
+            aria-disabled={landing && true}
+            tabIndex={landing && -1}
             aria-label={move ? `${label}: حرّك ${whereTo(state, move.to)}` : label}
-            className={cn('sz-piece', move && 'sz-piece--ready', crowded && 'sz-piece--crowded', position === goalOf(state) && 'sz-piece--home')}
+            className={cn('sz-piece', move && 'sz-piece--ready', landing && 'sz-piece--landing', crowded && 'sz-piece--crowded', position === goalOf(state) && 'sz-piece--home')}
             style={{
               translate: `calc(${(at.x * 100).toFixed(3)}cqw + ${off.x} * var(--piece)) calc(${(at.y * 100).toFixed(3)}cqh + ${off.y} * var(--piece))`,
               zIndex: Math.round((at.y + off.y * 0.02) * 1000) + (move ? 2000 : 0),
               '--i': id,
             } as CSSProperties}
-            onClick={() => move && onMove(move)}
-            onPointerEnter={(event) => event.pointerType === 'mouse' && move && setAimed(id)}
+            onClick={() => plays && onMove(plays)}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && plays && setAimed(plays.piece)}
             onPointerLeave={() => setAimed(null)}
             onFocus={(event) => event.currentTarget.matches(':focus-visible') && move && setAimed(id)}
             onBlur={() => setAimed(null)}

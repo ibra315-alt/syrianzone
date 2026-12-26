@@ -88,17 +88,21 @@ export default function SolitaireBoard({ table, deal }: SolitaireBoardProps): Re
       className={`${extra} ${stuck?.id === card.id ? 'sz-solo__stuck' : ''}`}
       onClick={act(() => table.tap(from))}
       onPointerDown={(event) => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
         const run = liftable(deal, from);
         if (run) startDrag(event, { from, run });
       }}
     />
   );
 
+  /** One tap already sends a card home, so the second half of a double click must not send the card that was under it. */
+  const oncePerCard = (event: React.MouseEvent): void => {
+    if (event.detail > 1 && event.target instanceof Element && event.target.closest('.sz-card--face')) event.stopPropagation();
+  };
+
   const waste = deal.waste.slice(-FANNED);
   return (
     <>
-      <div ref={root} className="sz-solo__cards">
+      <div ref={root} className="sz-solo__cards" onClickCapture={oncePerCard}>
         <div className="sz-solo__pack">
           <button
             type="button"

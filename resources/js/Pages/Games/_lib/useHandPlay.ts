@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent, type RefObject } from 'react';
 import type { Card } from '@/Domain/games/cards';
 import { useCardFlight } from './cardFlight';
-import { useCardDrag } from './useCardDrag';
+import { droppedOnTable, useCardDrag } from './useCardDrag';
 
 interface HandPlay {
   /** The cards that may be played now. */
@@ -28,8 +28,8 @@ export function useHandPlay(legal: readonly Card[], onPlay: (card: Card) => void
   // A drop can land after a render, so it reaches the current `play` by a ref.
   const playRef = useRef<(card: Card) => void>(() => {});
   const { drag, ghostRef, startDrag, isTouchPick } = useCardDrag<Card>({
-    onDrop: (element, card) => {
-      if (element?.closest('.sz-tbl')) playRef.current(card);
+    onDrop: (element, card, raised) => {
+      if (droppedOnTable(element, raised)) playRef.current(card);
     },
   });
 

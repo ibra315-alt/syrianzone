@@ -35,7 +35,7 @@
     color: hsl(var(--world-deep));
     font-size: 1rem;
     font-weight: 700;
-    transition: transform 160ms var(--world-ease);
+    transition: transform 160ms var(--world-ease), box-shadow 160ms;
 }
 
 .sz-app__go:active {
