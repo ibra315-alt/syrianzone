@@ -1,5 +1,5 @@
 {
-  "version": "c47f9276",
+  "version": "73efb3ee",
   "aliases": {
     "places": "mishwar",
     "polls": "tierlist"
@@ -136,6 +136,10 @@
     "martyrs": {
       "light": "6c213f64",
       "dark": "789caaa4"
+    },
+    "microbus": {
+      "light": "38b27cfb",
+      "dark": "4f558449"
     },
     "ministries": {
       "light": "98b05cbc",

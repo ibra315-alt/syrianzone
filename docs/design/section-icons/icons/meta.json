@@ -213,6 +213,12 @@
    "object": "kingdom crown with jewel"
   },
   {
+   "id": "microbus",
+   "group": "interactive",
+   "label": "ورا الشوفير",
+   "object": "microbus from the side"
+  },
+  {
    "id": "guesswho",
    "group": "interactive",
    "label": "من هو؟",
