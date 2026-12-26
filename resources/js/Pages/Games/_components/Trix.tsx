@@ -35,7 +35,7 @@ import ContractMark from './table/ContractMark';
 import ContractPicker from './table/ContractPicker';
 import Crowning, { CROWNING_MS, SeatFace } from './table/Kingdom';
 import DealScores from './table/DealScores';
-import { DoublePanel, DoubleReveal, OpenDoubles } from './table/Doubling';
+import { DoublePanel, DoubleReveal, OpenDoubles, SettledDoubles } from './table/Doubling';
 import Lanes from './table/Lanes';
 import Face, { type Mood } from './table/Face';
 import ModeSwitch from './table/ModeSwitch';
@@ -483,6 +483,7 @@ export default function Trix() {
             ) : deal && dealOver ? (
               <div className="sz-tbl__result">
                 <p className="sz-tbl__result-title">{CONTRACT_INFO[deal.contract].name}</p>
+                <SettledDoubles doubles={doubles.map(({ seat, card }) => ({ card, name: seat === HUMAN ? null : names[seat] }))} />
                 <DealScores rows={sides} />
                 <button type="button" onClick={nextDeal} className="sz-tbl__go">
                   {finishDeal(game).complete ? 'النتيجة النهائية' : 'الطلب الجاي'}

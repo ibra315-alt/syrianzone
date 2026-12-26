@@ -89,14 +89,27 @@ final class TrixAi
     }
 
     /**
-     * The contract the kingdom holder names for its hand.
+     * The twos and threes, the last cards to go down in التركس.
+     *
+     * @param  list<string>  $hand
+     */
+    private static function smallCards(array $hand): int
+    {
+        return count(array_filter($hand, fn (string $card) => Cards::power($card) <= 3));
+    }
+
+    /**
+     * The contract the kingdom holder names for its hand. With all five still to
+     * name, التركس waits unless the hand has no small card at all: on points alone
+     * it would open one kingdom in three.
      *
      * @param  list<string>  $hand
      * @param  list<string>  $remaining
      */
     public static function chooseContract(array $hand, array $remaining): string
     {
-        $sorted = $remaining;
+        $waits = count($remaining) === count(Trix::CONTRACTS) && self::smallCards($hand) > 0;
+        $sorted = array_values($waits ? array_diff($remaining, ['trix']) : $remaining);
         usort($sorted, fn (string $a, string $b) => self::fit($hand, $b) <=> self::fit($hand, $a));
 
         return $sorted[0];
@@ -120,7 +133,7 @@ final class TrixAi
             'diamonds' => -1.35 * $above + 5 * ($count(fn (string $c) => Cards::suit($c) === 'D') - 3.25),
             'tricks' => -2 * $above,
             'kingOfHearts' => -1.1 * $above + (in_array('H13', $hand, true) ? 8 + 88 * $doubled : -19),
-            default => 32 * (2 - $count(fn (string $c) => Cards::power($c) <= 3)),
+            default => 32 * (2 - self::smallCards($hand)),
         };
     }
 

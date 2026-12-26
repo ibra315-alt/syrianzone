@@ -1,6 +1,7 @@
 import React from 'react';
 import { SUIT_NAME_AR, type Suit } from '@/Domain/games/cards';
 import SuitMark from '@/Domain/games/SuitMark';
+import { points } from '../../_lib/points';
 import { ScorePortal } from '../HeaderPortal';
 import BarScore from './BarScore';
 import TrickTrack from './TrickTrack';
@@ -33,13 +34,13 @@ export default function TrickBar({ ours, theirs, contract }: TrickBarProps): Rea
       </p>
       <ScorePortal>
         <div className="sz-bar">
-          <BarScore label={ours.label} value={ours.score} lamp />
+          <BarScore label={ours.label} value={points(ours.score)} lamp />
           <TrickTrack
             ours={ours.tricks}
             theirs={theirs.tricks}
             flag={contract && { ...contract, mark: contract.suit && <SuitMark suit={contract.suit} className="size-3.5" /> }}
           />
-          <BarScore label={theirs.label} value={theirs.score} />
+          <BarScore label={theirs.label} value={points(theirs.score)} />
         </div>
       </ScorePortal>
     </>

@@ -3,6 +3,7 @@ import { cardName, isRed, type Card } from '@/Domain/games/cards';
 import PlayingCard from '@/Domain/games/PlayingCard';
 import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
+import { doublesText } from '../../_lib/cardOnline';
 import { playSound } from '../../_lib/gameSounds';
 import { signedPoints } from '../../_lib/points';
 import type { SeatPosition } from './TableParts';
@@ -113,16 +114,38 @@ export function DoubleReveal({ shown, large, onSkip }: DoubleRevealProps): React
   );
 }
 
+function DoubleMark({ card }: { card: Card }): React.ReactElement {
+  return (
+    <span className={cn('sz-dbl__mark', isRed(card) && 'sz-dbl__mark--red')} aria-hidden="true">
+      <SuitMark suit={card.suit} />
+      <span>×2</span>
+    </span>
+  );
+}
+
+/** The doubled cards of a deal that has ended, each with whoever doubled it: why somebody paid twice. `name` is null for the reader. */
+export function SettledDoubles({ doubles }: { doubles: { card: Card; name: string | null }[] }): React.ReactElement | null {
+  if (doubles.length === 0) return null;
+  return (
+    <div className="sz-dbl__settled">
+      <p className="sr-only">{doublesText(doubles)}</p>
+      {doubles.map(({ card, name }) => (
+        <span key={card.id} className="sz-dbl__by" aria-hidden="true">
+          <DoubleMark card={card} />
+          <bdi>{name ?? 'أنت'}</bdi>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** The doubled cards another player still holds, small and open on the backs of the rest. */
 export function OpenDoubles({ cards }: { cards: Card[] }): React.ReactElement | null {
   if (cards.length === 0) return null;
   return (
     <div className="sz-dbl__open">
       {cards.map((card) => (
-        <span key={card.id} className={cn('sz-dbl__mark', isRed(card) && 'sz-dbl__mark--red')} aria-hidden="true">
-          <SuitMark suit={card.suit} />
-          <span>×2</span>
-        </span>
+        <DoubleMark key={card.id} card={card} />
       ))}
       <span className="sr-only" dir="rtl">
         دبل: {cards.map(cardName).join('، ')}

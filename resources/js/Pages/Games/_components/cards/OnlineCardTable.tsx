@@ -6,11 +6,11 @@ import SuitMark from '@/Domain/games/SuitMark';
 import { cn } from '@/Lib/utils';
 import { readLargeCards } from '../../_lib/cardDisplay';
 import { useCardFlight } from '../../_lib/cardFlight';
-import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, screenPosition, seatAt, seatName, sortHand, statusText, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
+import { AWAY_TEXT, CONTRACT_NAME, TURN_MS, cardOf, screenPosition, seatAt, seatName, sortHand, statusText, tarneebTotals, unitName, unitOf, unitsOf } from '../../_lib/cardOnline';
 import { points as pointsText, signedPoints } from '../../_lib/points';
 import { teamOf } from '../../_lib/tarneeb';
 import { CONTRACT_INFO, TRIX_PLAYERS, TRIX_POSITION } from '../../_lib/trix';
-import { useCardDrag } from '../../_lib/useCardDrag';
+import { droppedOnTable, useCardDrag } from '../../_lib/useCardDrag';
 import { useDoubling } from '../../_lib/useDoubling';
 import { useFocusRescue } from '../../_lib/useFocusRescue';
 import { slapsFeared, slapsTrump } from '../../_lib/slaps';
@@ -85,8 +85,8 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
     send({ type: 'play', card: card.id });
   };
   const { drag, ghostRef, startDrag, isTouchPick } = useCardDrag<Card>({
-    onDrop: (element, card) => {
-      if (element?.closest('.sz-tbl')) play(card);
+    onDrop: (element, card, raised) => {
+      if (droppedOnTable(element, raised)) play(card);
     },
   });
   const tapCard = (card: Card) => {
@@ -181,6 +181,7 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
   /** Partnerships in the band's order: the viewer's first. */
   const sides = (myUnit === 1 ? [1, 0] : [0, 1]).map((unit) => ({ unit, label: sideLabel(unit) }));
 
+  const totals = tarneeb ? tarneebTotals(tarneeb, roundOver) : [];
   const units = trix
     ? unitsOf(table).map((seats, unit) => {
         const brought = deal?.points ? seats.reduce((sum, seat) => sum + (deal.points?.[seat] ?? 0), 0) : null;
@@ -199,8 +200,8 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
     <div ref={tableRef} className="flex h-full select-none flex-col">
       {tarneeb && round && (
         <TrickBar
-          ours={{ label: sides[0].label, score: tarneeb.match.scores[sides[0].unit], tricks: round.tricks[sides[0].unit] }}
-          theirs={{ label: sides[1].label, score: tarneeb.match.scores[sides[1].unit], tricks: round.tricks[sides[1].unit] }}
+          ours={{ label: sides[0].label, score: totals[sides[0].unit], tricks: round.tricks[sides[0].unit] }}
+          theirs={{ label: sides[1].label, score: totals[sides[1].unit], tricks: round.tricks[sides[1].unit] }}
           contract={
             round.declarer !== null && round.high_bid !== null
               ? {
@@ -272,9 +273,9 @@ export default function OnlineCardTable({ table, busy, timeLeft, syncError, sign
             {!active ? (
               <MatchResult table={table} />
             ) : roundOver && tarneeb && round ? (
-              <RoundResult table={table} round={round} scores={tarneeb.match.scores} sides={sides} />
+              <RoundResult table={table} round={round} totals={totals} sides={sides} />
             ) : roundOver && deal ? (
-              <DealResult deal={deal} rows={units} />
+              <DealResult deal={deal} doubles={doubles.map(({ seat, card }) => ({ card, name: seat === me ? null : seatName(table, seat) }))} rows={units} />
             ) : me !== null && table.seats[me].away ? (
               <>
                 <p>{AWAY_TEXT}</p>
