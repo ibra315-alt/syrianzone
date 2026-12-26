@@ -238,6 +238,24 @@ html:has(.sz-world--fit) {
     scale: 0.86;
 }
 
+/* ---- Under the mouse ------------------------------------------------------ */
+/* The hand points only at what can be used now. */
+.sz-world :is(button:disabled, [aria-disabled='true']) {
+    cursor: default;
+}
+
+/* A card or a piece is being carried (`useCardDrag`). */
+.sz-dragging,
+.sz-dragging * {
+    cursor: grabbing !important;
+}
+
+@media (hover: hover) {
+    :is(.sz-tbl__go, .sz-key, .sz-end__share, .sz-app__go):not(:disabled):hover {
+        box-shadow: 0 0 0 0.3rem hsl(var(--world-ink) / 0.3);
+    }
+}
+
 /* A card's back in a world: its own colour, with the site's mark in the lamp's. */
 .sz-world .sz-card--back {
     background: linear-gradient(150deg, hsl(var(--world-lamp)), color-mix(in srgb, hsl(var(--world-lamp)) 78%, hsl(var(--world-deep))));

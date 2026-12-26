@@ -50,6 +50,8 @@ export default function ArbaaBoard({ state, playable, onDrop, winning, previewPl
   const columnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** When a finger or a mouse last let go: the click that follows must not drop another disc. */
   const released = useRef(-Infinity);
+  /** A press that began on the tin and has not left it: only that one lets a disc go. */
+  const pressed = useRef(false);
 
   // Only a new disc falls: going back a move leaves the ones before it where they are,
   // and a new game empties the tin.
@@ -83,7 +85,10 @@ export default function ArbaaBoard({ state, playable, onDrop, winning, previewPl
   };
 
   const onPointerDown = (event: React.PointerEvent): void => {
-    if (event.button === 0) setAim(columnAt(event));
+    // The second press of a double click is not the friend's turn.
+    if (event.button !== 0 || event.timeStamp - released.current < CLICK_MS) return;
+    pressed.current = true;
+    setAim(columnAt(event));
   };
   const onPointerMove = (event: React.PointerEvent): void => {
     if (event.pointerType === 'mouse' || event.buttons > 0) setAim(columnAt(event));
@@ -91,8 +96,14 @@ export default function ArbaaBoard({ state, playable, onDrop, winning, previewPl
   const onPointerUp = (event: React.PointerEvent): void => {
     const col = columnAt(event);
     released.current = event.timeStamp;
-    if (event.pointerType !== 'mouse') setAim(null);
-    if (event.button === 0 && col !== null) drop(col);
+    // A mouse stays over its column: the click moved the focus, and with it went the aim.
+    setAim(event.pointerType === 'mouse' ? col : null);
+    if (event.button === 0 && col !== null && pressed.current) drop(col);
+    pressed.current = false;
+  };
+  const leave = (): void => {
+    pressed.current = false;
+    setAim(null);
   };
 
   // The board reads right to left, so the right arrow moves to the lower-numbered column.
@@ -167,8 +178,8 @@ export default function ArbaaBoard({ state, playable, onDrop, winning, previewPl
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => setAim(null)}
-        onPointerLeave={() => setAim(null)}
+        onPointerCancel={leave}
+        onPointerLeave={leave}
       >
         {Array.from({ length: COLS }, (_, col) => {
           const free = landingRow(state.board, col) + 1;

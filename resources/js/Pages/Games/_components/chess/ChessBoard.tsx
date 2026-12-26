@@ -272,6 +272,7 @@ export default function ChessBoard({
         className={cn(
           'sz-chess-board relative grid aspect-square w-full select-none grid-cols-8 overflow-hidden rounded-sm',
           movable && 'touch-none',
+          drag && 'sz-dragging',
         )}
       >
         {squares.map((square, index) => {
@@ -304,8 +305,7 @@ export default function ChessBoard({
                 selected === square && 'sz-chess-sq--selected',
                 checked === square && 'sz-chess-sq--check',
                 slide && 'z-[5]',
-                own(square) && 'cursor-grab',
-                target !== undefined && 'cursor-pointer',
+                target !== undefined ? 'cursor-pointer' : own(square) ? 'cursor-grab' : 'cursor-default',
               )}
             >
               {moving?.captured && moving.to === square && capturedStands(moving) && (

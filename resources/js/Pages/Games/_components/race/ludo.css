@@ -182,6 +182,12 @@
     animation: sz-die-nudge 1280ms ease-in-out infinite;
 }
 
+@media (hover: hover) {
+    .sz-die--ready:hover .sz-cube {
+        scale: 1.12;
+    }
+}
+
 .sz-die--ready:active .sz-cube {
     scale: 0.86;
 }
@@ -265,7 +271,7 @@
 
 /* ---- A phone: the words take the place of the name ----------------------- */
 /* Between the face and the die, which moves over when it lies on that side. */
-@container race not (min-aspect-ratio: 1/1) {
+@container race not (min-aspect-ratio: 6/5) {
     .sz-race--ludo .sz-place:has(> .sz-place__says) .sz-place__plate {
         padding: 0.2rem;
     }
@@ -366,12 +372,13 @@
 }
 
 /* ---- A wide screen: the players in columns beside the window ------------- */
-@container race (min-aspect-ratio: 1/1) {
+@container race (min-aspect-ratio: 6/5) {
     .sz-race--ludo .sz-race__stage {
         --row: 3.5rem;
         --die: min(4.75rem, 20cqh);
         --col: min(12rem, (100cqw - var(--bw)) / 2 - 2rem);
-        --bw: calc(100cqh - 1.25rem);
+        /* A name and the die fit on each side, however near to a square the screen is. */
+        --bw: min(100cqh - 1.25rem, 100cqw - 20rem);
     }
 
     .sz-race--ludo .sz-place {

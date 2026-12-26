@@ -113,6 +113,12 @@
     transition: transform 140ms var(--world-ease);
 }
 
+@media (hover: hover) {
+    .sz-solo__stock:hover:not(:disabled) {
+        transform: scale(1.05);
+    }
+}
+
 .sz-solo__stock:active:not(:disabled) {
     transform: scale(0.95);
 }

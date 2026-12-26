@@ -87,6 +87,11 @@
     background: rgb(20 5 10 / 0.38);
 }
 
+/* Disabled for the keyboard only: stronger than the world's rule for a disabled button. */
+.sz-board__pieces .sz-piece--landing[aria-disabled='true'] {
+    cursor: pointer;
+}
+
 /* May move now: it stands in a ring of light and does not stand still. */
 .sz-piece--ready {
     cursor: pointer;
@@ -152,6 +157,8 @@
     width: calc(var(--piece) * 0.95);
     height: calc(var(--piece) * 0.95);
     border: 0.15rem dashed rgb(255 255 255 / 0.85);
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 .sz-landing--shown {

@@ -1,5 +1,6 @@
 import React from 'react';
 import { TARNEEB_HAND } from '../../_lib/tarneeb';
+import './trick-track.css';
 
 interface TrickTrackProps {
   /** Tricks filling from the start of the line, in the lamp's colour, and from its end. */
