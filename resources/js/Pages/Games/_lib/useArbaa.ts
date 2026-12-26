@@ -5,7 +5,7 @@ import { useComputerMove } from '../_components/useComputerMove';
 import { SWEET_NAME, chooseMove, decodeMoves, encodeMoves, isOver, landingRow, newGame, other, play, undo, type ArbaaState, type Level, type Player } from './arbaa';
 import { arbaaTalk } from './arbaaTalk';
 import { castName, toName, toThe } from './cast';
-import { RIVALS, addResult, newSitting, nextSitting, outcomeFor, type DuelMode, type Sitting } from './duelMatch';
+import { RIVALS, chooseRival, newSitting, nextSitting, outcomeFor, withResult, type DuelMode, type Sitting } from './duelMatch';
 import { dropMoment, playSound } from './gameSounds';
 import { useBanter, useImpatience, type LastWord } from './useBanter';
 import { useMatchRecord, type MatchRecord } from './useMatchRecord';
@@ -60,12 +60,14 @@ export interface ArbaaTable {
   announcement: string;
   drop: (col: number) => void;
   takeBack: () => void;
+  /** Play against this one of the three. */
+  choose: (rival: number) => void;
   /** Another game, or the same page played another way. */
   startOver: (mode?: DuelMode) => void;
   share: () => Promise<void>;
 }
 
-/** «الأربعة تربح» on this device: against the three computer players one after the other, or between two friends. */
+/** «الأربعة تربح» on this device: against one of the three computer players, or between two friends. */
 export function useArbaa(): ArbaaTable {
   const [game, setGame] = useState<ArbaaState>(newGame);
   const [sitting, setSitting] = useState<Sitting<Player>>(() => newSitting<Player>(1));
@@ -111,11 +113,10 @@ export function useArbaa(): ArbaaTable {
     opened.current = true;
   }, [game, mode]);
 
-  /** Whoever sits across says hello, once for every game. */
-  const fresh = mode === 'computer' && game.moves.length === 0;
+  /** Whoever sits down across says hello, and again at every new game, when the reader changes sides. */
   useEffect(() => {
-    if (fresh) say(arbaaTalk(null, newGame(), human));
-  }, [fresh, human, say]);
+    if (mode === 'computer') say(arbaaTalk(null, newGame(), human));
+  }, [mode, human, rival, say]);
   useImpatience(mode === 'computer' && canMove, say, [1]);
 
   const advance = (col: number): void => {
@@ -126,7 +127,7 @@ export function useArbaa(): ArbaaTable {
     setAnnouncement(describeMove(next, sitting));
     if (mode === 'computer') say(arbaaTalk(game, next, human), isOver(next));
     if (!isOver(next)) return;
-    setSitting({ ...sitting, tally: addResult(sitting, next.winner, 1) });
+    setSitting((now) => withResult(now, next.winner, 1));
     if (mode === 'computer') finish(outcomeFor(next.winner, human));
   };
 
@@ -144,6 +145,12 @@ export function useArbaa(): ArbaaTable {
     },
     [game, human, mode, sitting],
   );
+
+  const choose = (next: number): void => {
+    if (over) startOver();
+    setSitting((now) => chooseRival(now, next));
+    setAnnouncement(`${over ? 'بدأت لعبة جديدة. ' : ''}مقابلك ${castName(RIVALS[next])}.`);
+  };
 
   const takeBack = (): void => {
     let state = undo(game);
@@ -181,6 +188,7 @@ export function useArbaa(): ArbaaTable {
     announcement,
     drop: (col) => canMove && advance(col),
     takeBack,
+    choose,
     startOver,
     share,
   };

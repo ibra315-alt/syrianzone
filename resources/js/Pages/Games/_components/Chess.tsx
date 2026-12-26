@@ -60,7 +60,7 @@ function Keys({ table, onResult }: { table: ChessTable; onResult?: () => void })
 export default function Chess(): React.ReactElement {
   const table = useChess();
   const { sitting, face, level, outcome, ended, line, record } = table;
-  const { mode, human, rival, tally } = sitting;
+  const { mode, human, tally } = sitting;
   const [{ pieces }] = useChessAppearance();
   const review = useReview(table.history.length);
   /** The game whose result the reader has put aside, to look back over its moves. */
@@ -97,7 +97,7 @@ export default function Chess(): React.ReactElement {
       <ScorePortal>
         <div className="sz-bar">
           <BarScore label={names[0]} value={tally[0]} lamp />
-          {friends ? <span /> : <RivalTrack rival={rival} beaten={result === 'win'} mark={<ChessPiece set={pieces} type="k" colour={human} />} />}
+          {friends ? <span /> : <RivalTrack sitting={sitting} mark={<ChessPiece set={pieces} type="k" colour={human} />} onChoose={table.choose} />}
           <BarScore label={names[1]} value={tally[1]} />
         </div>
       </ScorePortal>
